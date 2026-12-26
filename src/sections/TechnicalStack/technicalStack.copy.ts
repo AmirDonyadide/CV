@@ -35,11 +35,11 @@ export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
     groupLabel: "Technical skill groups",
     evidenceLabel: "Evidence",
     groups: [
-      { ...skillGroups[0], title: "Programming", evidence: "CV · project code · portfolio" },
+      { ...skillGroups[0], title: "Programming", evidence: "LandsatToolkit · SE4G · NL2MAP study interface" },
       { ...skillGroups[1], title: "Geospatial", evidence: "NL2MAP · LayerAlterator · landslide mapping" },
-      { ...skillGroups[2], title: "Data / ML", evidence: "NL2MAP · computer vision · research workflows" },
-      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · WebGIS" },
-      { ...skillGroups[4], title: "Engineering", evidence: "Project repositories · research computing" },
+      { ...skillGroups[2], title: "Data / ML", evidence: "NL2MAP · Car / Not Car classifier · landslide Random Forest" },
+      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · landslide WebGIS" },
+      { ...skillGroups[4], title: "Engineering", evidence: "LandsatToolkit tests · project repositories · research computing" },
     ],
   },
   de: {
@@ -47,11 +47,11 @@ export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
     groupLabel: "Technische Kompetenzgruppen",
     evidenceLabel: "Nachweis",
     groups: [
-      { ...skillGroups[0], title: "Programmierung", evidence: "CV · Projektcode · Portfolio" },
+      { ...skillGroups[0], title: "Programmierung", evidence: "LandsatToolkit · SE4G · NL2MAP-Studienoberfläche" },
       { ...skillGroups[1], title: "Geospatial", evidence: "NL2MAP · LayerAlterator · Hangrutschungskartierung" },
-      { ...skillGroups[2], title: "Daten / ML", evidence: "NL2MAP · Computer Vision · Forschungsworkflows" },
-      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · WebGIS" },
-      { ...skillGroups[4], title: "Engineering", evidence: "Projekt-Repositories · Research Computing" },
+      { ...skillGroups[2], title: "Daten / ML", evidence: "NL2MAP · Car / Not Car Classifier · Random Forest (Hangrutschungen)" },
+      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · Hangrutschungs-WebGIS" },
+      { ...skillGroups[4], title: "Engineering", evidence: "LandsatToolkit-Tests · Projekt-Repositories · Research Computing" },
     ],
   },
   it: {
@@ -59,11 +59,11 @@ export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
     groupLabel: "Gruppi di competenze tecniche",
     evidenceLabel: "Evidenza",
     groups: [
-      { ...skillGroups[0], title: "Programmazione", evidence: "CV · codice dei progetti · portfolio" },
+      { ...skillGroups[0], title: "Programmazione", evidence: "LandsatToolkit · SE4G · interfaccia di studio NL2MAP" },
       { ...skillGroups[1], title: "Geospaziale", evidence: "NL2MAP · LayerAlterator · mappatura frane" },
-      { ...skillGroups[2], title: "Dati / ML", evidence: "NL2MAP · computer vision · workflow di ricerca" },
-      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · WebGIS" },
-      { ...skillGroups[4], title: "Engineering", evidence: "Repository dei progetti · research computing" },
+      { ...skillGroups[2], title: "Dati / ML", evidence: "NL2MAP · Car / Not Car Classifier · Random Forest per le frane" },
+      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · WebGIS delle frane" },
+      { ...skillGroups[4], title: "Engineering", evidence: "Test di LandsatToolkit · repository dei progetti · research computing" },
     ],
   },
 };

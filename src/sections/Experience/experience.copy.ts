@@ -16,7 +16,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Frankfurt am Main, Germany",
         responsibilities: [
           "Process geospatial and environmental data in reproducible Python workflows.",
-          "Support large-scale address geocoding, location linkage, and spatial research computing.",
+          "Develop a Python pipeline that geocodes company addresses: it parses each address, ranks candidate locations, and records why a match is accepted or left unresolved.",
           "Link company locations to environmental and remote-sensing data."
         ],
         focus: ["Python", "Geospatial data engineering", "Environmental data", "Research computing"],
@@ -76,7 +76,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Frankfurt am Main, Deutschland",
         responsibilities: [
           "Geo- und Umweltdaten in reproduzierbaren Python-Workflows verarbeiten.",
-          "Großskaliges Adress-Geocoding, Standortverknüpfung und räumliches Research Computing unterstützen.",
+          "Python-Pipeline zur Geokodierung von Unternehmensadressen entwickeln: Sie parst Adressen, bewertet Kandidatenstandorte und hält fest, warum ein Treffer übernommen oder offen gelassen wird.",
           "Unternehmensstandorte mit Umwelt- und Fernerkundungsdaten verknüpfen."
         ],
         focus: ["Python", "Geodaten-Engineering", "Umweltdaten", "Research Computing"],
@@ -136,7 +136,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Francoforte sul Meno, Germania",
         responsibilities: [
           "Elaboro dati geospaziali e ambientali con workflow Python riproducibili.",
-          "Supporto geocoding di indirizzi, collegamento di località e calcolo spaziale su larga scala.",
+          "Sviluppo una pipeline Python per il geocoding di indirizzi aziendali: analizza ogni indirizzo, ordina le posizioni candidate e registra perché una corrispondenza viene accettata o lasciata irrisolta.",
           "Collego sedi aziendali a dati ambientali e di telerilevamento."
         ],
         focus: ["Python", "Data engineering geospaziale", "Dati ambientali", "Research computing"],

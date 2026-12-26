@@ -14,27 +14,27 @@ export const whatIBuildCopy: Record<Locale, WhatIBuildCopy> = {
     heading: "What I Build",
     supporting: "Remote sensing · GIS · Machine learning",
     stages: [
-      { name: "Spatial", detail: "Coordinates · raster · vector" },
-      { name: "Analysis", detail: "Python · pipelines · models" },
-      { name: "Systems", detail: "APIs · dashboards · WebGIS" },
+      { name: "Spatial data", detail: "Landsat scenes · terrain · buildings" },
+      { name: "Analysis", detail: "Python pipelines · Random Forest · text classification" },
+      { name: "Systems", detail: "Flask APIs · Dash · OpenLayers WebGIS" },
     ],
   },
   de: {
     heading: "Was ich entwickle",
     supporting: "Fernerkundung · GIS · Machine Learning",
     stages: [
-      { name: "Raum", detail: "Koordinaten · Raster · Vektor" },
-      { name: "Analyse", detail: "Python · Pipelines · Modelle" },
-      { name: "Systeme", detail: "APIs · Dashboards · WebGIS" },
+      { name: "Geodaten", detail: "Landsat-Szenen · Gelände · Gebäude" },
+      { name: "Analyse", detail: "Python-Pipelines · Random Forest · Textklassifikation" },
+      { name: "Systeme", detail: "Flask-APIs · Dash · OpenLayers-WebGIS" },
     ],
   },
   it: {
     heading: "Cosa realizzo",
     supporting: "Telerilevamento · GIS · Machine learning",
     stages: [
-      { name: "Spazio", detail: "Coordinate · raster · vettori" },
-      { name: "Analisi", detail: "Python · pipeline · modelli" },
-      { name: "Sistemi", detail: "API · dashboard · WebGIS" },
+      { name: "Dati spaziali", detail: "Scene Landsat · terreno · edifici" },
+      { name: "Analisi", detail: "Pipeline Python · Random Forest · classificazione del testo" },
+      { name: "Sistemi", detail: "API Flask · Dash · WebGIS OpenLayers" },
     ],
   },
 };

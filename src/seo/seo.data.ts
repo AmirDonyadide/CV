@@ -23,7 +23,7 @@ interface LocaleSeoContent {
 
 export const seoContent: Record<Locale, LocaleSeoContent> = {
   en: {
-    downloadCv: "Download CV",
+    downloadCv: "Download CV (PDF, German)",
     quickCvLabel: "Quick CV",
     role: "Geospatial Data & Software Engineer",
     tagline: "I build spatial data pipelines, models, and WebGIS applications.",
@@ -34,7 +34,7 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     quickCv: {
       title: "Quick CV | Amirhossein Donyadidegan",
-      description: "Amirhossein Donyadidegan: experience, education, stack, and geospatial projects. Download the full CV.",
+      description: "Amirhossein Donyadidegan: experience, education, skills, and geospatial projects. Download the full CV.",
       entityName: "Amirhossein Donyadidegan — Quick CV",
     },
     notFound: {
@@ -45,23 +45,23 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     projects: {
       nl2map: {
         title: "NL2MAP Case Study | Amirhossein Donyadidegan",
-        description: "Infer cartographic operations from descriptions of building-map changes, using a public comparison study, text features, and classification.",
+        description: "MSc thesis: predicting map generalization operators and their parameters from short written prompts, then applying them to the geometry. Web study and Python pipeline.",
         entityName: "Inferring Map Generalization Operations from User Prompts",
       },
       se4g: {
         title: "SE4G Case Study | Amirhossein Donyadidegan",
-        description: "Explore hydrogeological indicators and Olympic venues by municipality in a Dash application backed by PostGIS and Flask.",
+        description: "Course team project: a Dash, Flask, and PostGIS dashboard of ISPRA IdroGEO flood-risk indicators for Italian municipalities and the Milano Cortina 2026 venues.",
         entityName: "Geoinformatics Data Visualization Dashboard",
       },
       landslide: {
         title: "Landslide Mapping Case Study | Amirhossein Donyadidegan",
-        description: "Random Forest landslide-susceptibility mapping for Bergamo, combining terrain, vegetation, land use, proximity, and inventory data. Outputs include susceptibility maps, population exposure, and WebGIS.",
+        description: "Team project: Random Forest landslide susceptibility for a 56 km² area in the province of Bergamo, with population exposure per class and an OpenLayers WebGIS.",
         entityName: "AI-Based Landslide Susceptibility Mapping",
       },
     },
   },
   de: {
-    downloadCv: "Lebenslauf herunterladen",
+    downloadCv: "Lebenslauf herunterladen (PDF, Deutsch)",
     quickCvLabel: "Kurzprofil",
     role: "Ingenieur für Geodaten und Software",
     tagline: "Ich entwickle Geodaten-Pipelines, Modelle und WebGIS-Anwendungen.",
@@ -72,7 +72,7 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     quickCv: {
       title: "Kurzprofil | Amirhossein Donyadidegan",
-      description: "Amirhossein Donyadidegan: Erfahrung, Ausbildung, Stack und Geodatenprojekte. Vollständigen Lebenslauf herunterladen.",
+      description: "Amirhossein Donyadidegan: Erfahrung, Ausbildung, Kenntnisse und Geodatenprojekte. Vollständigen Lebenslauf herunterladen.",
       entityName: "Amirhossein Donyadidegan — Kurzprofil",
     },
     notFound: {
@@ -83,23 +83,23 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     projects: {
       nl2map: {
         title: "NL2MAP Fallstudie | Amirhossein Donyadidegan",
-        description: "Generalisierungsoperationen aus Beschreibungen von Kartenänderungen ableiten: öffentliche Vergleichsstudie, Textmerkmale und Klassifikation.",
+        description: "Masterarbeit: Generalisierungsoperatoren und ihre Parameter aus kurzen geschriebenen Prompts vorhersagen und auf die Geometrie anwenden. Webstudie und Python-Pipeline.",
         entityName: "Inferring Map Generalization Operations from User Prompts",
       },
       se4g: {
         title: "SE4G Fallstudie | Amirhossein Donyadidegan",
-        description: "Hydrogeologische Indikatoren und Olympia-Standorte je Gemeinde erkunden: Dash-Anwendung mit PostGIS und Flask.",
+        description: "Kurs-Teamprojekt: Dashboard mit Dash, Flask und PostGIS für Hochwasserrisiko-Indikatoren von ISPRA IdroGEO in italienischen Gemeinden und an den Austragungsorten von Milano Cortina 2026.",
         entityName: "Geoinformatics Data Visualization Dashboard",
       },
       landslide: {
         title: "Hangrutschungskartierung Fallstudie | Amirhossein Donyadidegan",
-        description: "Hangrutschungssuszeptibilität in Bergamo mit Random Forest kartieren: Gelände, Vegetation, Landnutzung, Distanzen und Inventardaten. Ergebnisse: Suszeptibilitätskarten, Bevölkerungsexposition und WebGIS.",
+        description: "Teamprojekt: Hangrutschungssuszeptibilität mit Random Forest für ein 56 km² großes Gebiet in der Provinz Bergamo, mit Bevölkerungsexposition je Klasse und OpenLayers-WebGIS.",
         entityName: "AI-Based Landslide Susceptibility Mapping",
       },
     },
   },
   it: {
-    downloadCv: "Scarica il CV",
+    downloadCv: "Scarica il CV (PDF, tedesco)",
     quickCvLabel: "CV rapido",
     role: "Ingegnere di dati geospaziali e software",
     tagline: "Sviluppo pipeline geospaziali, modelli e applicazioni WebGIS.",
@@ -110,7 +110,7 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     quickCv: {
       title: "CV rapido | Amirhossein Donyadidegan",
-      description: "Amirhossein Donyadidegan: esperienza, formazione, stack e progetti geospaziali. Scarica il CV completo.",
+      description: "Amirhossein Donyadidegan: esperienza, formazione, competenze e progetti geospaziali. Scarica il CV completo.",
       entityName: "Amirhossein Donyadidegan — CV rapido",
     },
     notFound: {
@@ -121,17 +121,17 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     projects: {
       nl2map: {
         title: "Caso studio NL2MAP | Amirhossein Donyadidegan",
-        description: "Inferire operazioni cartografiche dalle descrizioni di variazioni nelle mappe di edifici: studio comparativo pubblico, feature testuali e classificazione.",
+        description: "Tesi magistrale: predire gli operatori di generalizzazione cartografica e i loro parametri da brevi prompt scritti e applicarli alla geometria. Studio web e pipeline Python.",
         entityName: "Inferring Map Generalization Operations from User Prompts",
       },
       se4g: {
         title: "Caso studio SE4G | Amirhossein Donyadidegan",
-        description: "Esplorare indicatori idrogeologici e sedi olimpiche per comune in un’applicazione Dash con PostGIS e Flask.",
+        description: "Progetto di gruppo di un corso: dashboard Dash, Flask e PostGIS con indicatori di rischio alluvione ISPRA IdroGEO per i comuni italiani e le sedi di Milano Cortina 2026.",
         entityName: "Geoinformatics Data Visualization Dashboard",
       },
       landslide: {
         title: "Caso studio sulla suscettibilità alle frane | Amirhossein Donyadidegan",
-        description: "Suscettibilità alle frane a Bergamo con Random Forest: terreno, vegetazione, uso del suolo, prossimità e inventario. Output: mappe di suscettibilità, esposizione della popolazione e WebGIS.",
+        description: "Progetto di gruppo: suscettibilità alle frane con Random Forest per un’area di 56 km² in provincia di Bergamo, con esposizione della popolazione per classe e WebGIS OpenLayers.",
         entityName: "AI-Based Landslide Susceptibility Mapping",
       },
     },

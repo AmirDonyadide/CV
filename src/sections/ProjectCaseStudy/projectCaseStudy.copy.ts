@@ -9,41 +9,47 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     shortTitle: "NL2MAP",
     title: "Map operations from language",
     context: "MSc thesis · University of Bonn + Politecnico di Milano",
-    summary: "Infer cartographic operations from descriptions of building-map changes, using a public comparison study, text features, and classification.",
+    summary: "My MSc thesis infers map generalization operations from short written prompts. A web study collected the prompts; a Python pipeline predicts the operator and its parameters, then applies the operation to the geometry.",
     problem: [
-      "People describe map changes in everyday language; cartographic software needs explicit operations such as removal, merging, or simplification."
+      "People describe map changes in everyday language; cartographic software needs explicit operations such as removal, merging, or simplification.",
+      "Closing that gap takes two steps: recognizing which operation a prompt asks for, then applying it to the geometry. The pipeline does both in sequence: a classifier predicts the operation, and a geometry step carries it out."
     ],
-    contribution: ["Conducted the thesis research and built the public interface for collecting descriptions of paired maps."],
+    contribution: [
+      "Thesis author. I built the web study interface (HTML, CSS, JavaScript; responses saved through Google Apps Script) and the Python pipeline: data preparation, model training, evaluation, and applying the predicted operation to the geometry.",
+      "Supervised by Jan-Henrik Haunert and Daniele Oxoli (University of Bonn, Politecnico di Milano)."
+    ],
     data: [
-      { label: "Maps", detail: "Paired original and generalized building geometries." },
-      { label: "Language", detail: "Participant prompts describing each transformation." }
+      { label: "Maps", detail: "824 pairs of original and generalized building footprints, as GeoJSON and PNG." },
+      { label: "Language", detail: "Participants’ answers to one question per pair: which prompt would produce the generalized map?" }
     ],
     method: [
-      { title: "Collect", detail: "Present paired maps and collect written descriptions." },
-      { title: "Represent", detail: "Structure prompts and map context as model inputs." },
-      { title: "Classify", detail: "Infer an operation category from text features." },
-      { title: "Link", detail: "Associate the operation with the generalized geometry." }
+      { title: "Collect", detail: "Show an original and a generalized map side by side and ask for the prompt that would produce the change." },
+      { title: "Represent", detail: "Combine a text embedding of each prompt with geometric features." },
+      { title: "Classify", detail: "Predict the generalization operator and its parameters with scikit-learn models." },
+      { title: "Apply", detail: "Run the predicted operation on the geometry to produce the generalized map." },
+      { title: "Evaluate", detail: "Test the trained models; the thesis reports the results." }
     ],
     outputs: [
-      "Public map-comparison study and paired building maps.",
-      "Research pipeline connecting descriptions to generalization operations."
+      "Web study interface serving 824 building-map pairs (public repository).",
+      "Python pipeline that predicts the operator and its parameters from a prompt, then applies the operation to the geometry.",
+      "Limits: the study page opens the participant form, which needed an access key. The model code is in a private repository, and its results are reported in the thesis."
     ],
     technologies: ["Python", "Scikit-learn", "GeoPandas", "Shapely", "JavaScript", "GeoJSON"],
-    evidenceIntro: "Study pair 1069 · Source geometry redrawn at equal extent and scale.",
+    evidenceIntro: "Pair 1069 from the study set, redrawn from its source GeoJSON at one extent and scale. It is a stimulus shown to participants, not output from the trained pipeline.",
     evidence: [
-      { visual: "nl2map-input", src: "/assets/projects/evidence/nl2map-input-1069.png", alt: "Original building map from NL2MAP study pair 1069", title: "Original map", caption: "Input building geometry.", featured: true },
+      { visual: "nl2map-input", src: "/assets/projects/evidence/nl2map-input-1069.png", alt: "Original building map from NL2MAP study pair 1069", title: "Original map", caption: "Original building footprints, 441 polygons.", featured: true },
       {
         visual: "nl2map-generalized",
         src: "/assets/projects/evidence/nl2map-generalized-1069.png",
         alt: "Generalized building map from NL2MAP study pair 1069",
         title: "Generalized map",
-        caption: "Corresponding study geometry.",
+        caption: "Generalized version shown beside it, 441 polygons.",
         featured: true
       }
     ],
     links: [
       { label: "Open study", href: "https://amirdonyadide.github.io/Thesis_UserStudy/", kind: "study" },
-      { label: "Source code", href: "https://github.com/AmirDonyadide/Thesis_UserStudy", kind: "repository" }
+      { label: "Study source code", href: "https://github.com/AmirDonyadide/Thesis_UserStudy", kind: "repository" }
     ],
     nextSlug: "se4g",
     nextTitle: "SE4G"
@@ -54,15 +60,18 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     shortTitle: "SE4G",
     title: "Olympic venue hazard dashboard",
     context: "Geoinformatics course project",
-    summary: "Explore hydrogeological indicators and Olympic venues by municipality in a Dash application backed by PostGIS and Flask.",
+    summary: "A dashboard of ISPRA IdroGEO flood-risk indicators for Italian municipalities, built around the venues of the Milano Cortina 2026 Winter Olympics. Dash front end, Flask API, PostGIS database.",
     problem: [
-      "Inspect hazard indicators, venue locations, and user reports together, with city-level queries and downloadable data."
+      "Visitors, residents, and planners at the 2026 Winter Olympics need flood information for the host municipalities. Our team’s requirements: pick a city, read its indicators on a map and in charts, and download the tables."
     ],
-    contribution: ["Contributor · Four-person team"],
+    contribution: [
+      "Developer in a four-person course team. My commits up to the June 2024 release cover the Dash interface (city, parameter, and chart selection, Folium map, CSV export), the Flask API, and the PostGIS setup script.",
+      "Teammates added the user-report feature in later commits. The requirements and design documents are team work."
+    ],
     data: [
-      { label: "Municipalities", detail: "Italian city geometries and hydrogeological indicators." },
-      { label: "Events", detail: "Olympic venues and event records." },
-      { label: "Reports", detail: "Application users and submitted reports." }
+      { label: "Municipalities", detail: "Italian municipal boundaries and 15 flood-risk indicators from the ISPRA IdroGEO API: area, population, families, buildings, and business units at low, medium, and high risk." },
+      { label: "Events", detail: "20 sport and venue records for nine host municipalities." },
+      { label: "Reports", detail: "Registered users and the location-tagged reports they submit." }
     ],
     method: [
       { title: "Store", detail: "Load spatial and tabular records into PostgreSQL/PostGIS." },
@@ -70,16 +79,20 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Connect", detail: "Use Dash callbacks to update Folium maps and Plotly charts by city and parameter." },
       { title: "Export", detail: "Download selected indicator and event tables as CSV." }
     ],
-    outputs: ["Linked maps, tables, and pie/bar charts with city and parameter selection.", "CSV downloads of selected records."],
+    outputs: [
+      "Linked maps, tables, and pie/bar charts with city and parameter selection.",
+      "CSV downloads of selected records.",
+      "Limits: a course prototype that runs on a local machine, so this page shows a static reconstruction. The released data covers flood risk; the landslide indicators named in the requirements were not added."
+    ],
     technologies: ["Python", "Dash", "Flask", "Plotly", "Folium", "GeoPandas", "PostgreSQL", "PostGIS"],
-    evidenceIntro: "Static reconstruction using published Bormio values and original satellite imagery.",
+    evidenceIntro: "Static reconstruction of one documented view: Bormio, parameter Building. The counts and the satellite crop come from the original screenshot.",
     evidence: [
       {
         visual: "se4g",
         src: "/assets/projects/evidence/se4g-dashboard.webp",
         alt: "Implemented SE4G dashboard state with city controls, map, table, and pie chart",
         title: "Bormio dashboard",
-        caption: "City indicators and Olympic venues · Design document, p. 14.",
+        caption: "Reconstructed view. The original image is a screenshot of the running app from the design document, p. 14.",
         featured: true
       }
     ],
@@ -94,10 +107,15 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     number: "03",
     shortTitle: "Landslide",
     title: "Landslide susceptibility mapping",
-    context: "MSc GIS project · Bergamo, Italy",
-    summary: "Random Forest landslide-susceptibility mapping for Bergamo, combining terrain, vegetation, land use, proximity, and inventory data. Outputs include susceptibility maps, population exposure, and WebGIS.",
-    problem: ["Identify susceptible terrain from heterogeneous spatial layers, then assess population exposure."],
-    contribution: ["Team contributor · With Firoozeh Rahimian and Hadi Kheiri"],
+    context: "MSc GIS course project · Province of Bergamo, Italy",
+    summary: "We mapped landslide susceptibility for a 56 km² area in the province of Bergamo with a Random Forest classifier, counted the residents in each susceptibility class, and published the layers in a WebGIS.",
+    problem: [
+      "Find where terrain is prone to landslides from ten terrain, land-use, vegetation, and proximity layers, then count the residents in each susceptibility class.",
+      "The project covers susceptibility (where slopes are prone to fail) and exposure (who lives there). Hazard (how often) and risk (expected loss) are outside its scope."
+    ],
+    contribution: [
+      "Team of three with Firoozeh Rahimian and Hadi Kheiri; the GIS analysis was team work. I committed and published the project site and its OpenLayers WebGIS."
+    ],
     data: [
       { label: "Terrain", detail: "DTM · Slope · Aspect · Plan and profile curvature" },
       { label: "Environment", detail: "DUSAF land use · NDVI · River, road, and fault buffers" },
@@ -107,13 +125,16 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     method: [
       { title: "Align", detail: "Reproject, clip, and rasterize sources; derive terrain variables and build a virtual raster." },
       { title: "Train", detail: "Prepare training/test points; classify with Random Forest in QGIS/Dzetsaka." },
-      { title: "Map", detail: "Convert landslide-class probability to a 0–100 surface and four susceptibility classes." },
-      { title: "Validate", detail: "Evaluate with an error matrix; calculate population exposure with zonal statistics." },
+      { title: "Map", detail: "Derive a 0–100 score for the landslide class from the classification and its confidence map, then reclassify it into four classes." },
+      { title: "Validate", detail: "Check the map against 345 test points in an error matrix; count residents per class with zonal statistics." },
       { title: "Publish", detail: "Present results in an OpenLayers WebGIS." }
     ],
     outputs: [
       "Classification, confidence, and susceptibility rasters, including a four-class map.",
-      "Population exposure analysis and interactive WebGIS."
+      "Population exposure analysis and interactive WebGIS.",
+      "Validation: overall accuracy 0.69 on 345 test points. The map flagged 118 of the 195 landslide points.",
+      "Exposure: the highest class covers the largest area, 31.7 of 56 km², and has the fewest residents per unit area.",
+      "Limits: the 0–100 score is uncalibrated classifier confidence. It ranks terrain within the study area and is not a probability that a landslide will occur."
     ],
     technologies: ["QGIS", "Dzetsaka", "Random Forest", "Python", "Remote sensing", "OpenLayers", "WebGIS"],
     evidenceIntro: "Original raster content · Source colors, values, and study boundaries preserved.",
@@ -126,7 +147,7 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
         src: "/assets/projects/evidence/landslide-confidence.webp",
         alt: "Random Forest classification confidence map from the landslide project",
         title: "Confidence",
-        caption: "QGIS/Dzetsaka classification confidence."
+        caption: "QGIS/Dzetsaka classification confidence, 51–100."
       },
       {
         visual: "reclassified",
@@ -140,7 +161,7 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
         src: "/assets/projects/evidence/landslide-susceptibility.png",
         alt: "Final landslide susceptibility map produced by the project",
         title: "Susceptibility surface",
-        caption: "Continuous 0–100 output.",
+        caption: "Continuous 0–100 score for the landslide class, uncalibrated.",
         featured: true
       }
     ],
@@ -158,50 +179,57 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     ...english.nl2map,
     title: "Kartenoperationen aus Sprache",
     context: "Masterarbeit · Universität Bonn + Politecnico di Milano",
-    summary: "Generalisierungsoperationen aus Beschreibungen von Kartenänderungen ableiten: öffentliche Vergleichsstudie, Textmerkmale und Klassifikation.",
+    summary: "Meine Masterarbeit leitet Generalisierungsoperationen aus kurzen geschriebenen Prompts ab. Eine Webstudie sammelte die Prompts; eine Python-Pipeline sagt den Operator und seine Parameter vorher und wendet die Operation anschließend auf die Geometrie an.",
     problem: [
-      "Menschen beschreiben Kartenänderungen in Alltagssprache; Kartografiesoftware benötigt eindeutige Operationen wie Entfernen, Zusammenführen oder Vereinfachen."
+      "Menschen beschreiben Kartenänderungen in Alltagssprache; Kartografiesoftware benötigt eindeutige Operationen wie Entfernen, Zusammenführen oder Vereinfachen.",
+      "Dafür sind zwei Schritte nötig: erkennen, welche Operation ein Prompt verlangt, und sie dann auf die Geometrie anwenden. Die Pipeline erledigt beides nacheinander: Ein Klassifikator sagt die Operation vorher, ein Geometrieschritt führt sie aus."
     ],
     contribution: [
-      "Thesisforschung durchgeführt und die öffentliche Oberfläche zur Erfassung von Beschreibungen gepaarter Karten entwickelt."
+      "Autor der Masterarbeit. Ich habe die Oberfläche der Webstudie (HTML, CSS, JavaScript; Antworten über Google Apps Script gespeichert) und die Python-Pipeline entwickelt: Datenaufbereitung, Modelltraining, Evaluation und Anwendung der vorhergesagten Operation auf die Geometrie.",
+      "Betreut von Jan-Henrik Haunert und Daniele Oxoli (Universität Bonn, Politecnico di Milano)."
     ],
     data: [
-      { label: "Karten", detail: "Gepaarte originale und generalisierte Gebäudegeometrien." },
-      { label: "Sprache", detail: "Prompts der Teilnehmenden zu jeder Transformation." }
+      { label: "Karten", detail: "824 Paare aus originalen und generalisierten Gebäudegrundrissen, als GeoJSON und PNG." },
+      { label: "Sprache", detail: "Antworten der Teilnehmenden auf eine Frage je Paar: Welcher Prompt würde die generalisierte Karte erzeugen?" }
     ],
     method: [
-      { title: "Erfassen", detail: "Kartenpaare zeigen und Beschreibungen sammeln." },
-      { title: "Aufbereiten", detail: "Prompts und Kartenkontext als Modelleingaben strukturieren." },
-      { title: "Klassifizieren", detail: "Operationskategorie aus Textmerkmalen ableiten." },
-      { title: "Verknüpfen", detail: "Operation der generalisierten Geometrie zuordnen." }
+      { title: "Erfassen", detail: "Originalkarte und generalisierte Karte nebeneinander zeigen und nach dem Prompt fragen, der die Änderung erzeugen würde." },
+      { title: "Aufbereiten", detail: "Text-Embedding jedes Prompts mit geometrischen Merkmalen kombinieren." },
+      { title: "Klassifizieren", detail: "Generalisierungsoperator und Parameter mit scikit-learn-Modellen vorhersagen." },
+      { title: "Anwenden", detail: "Vorhergesagte Operation auf die Geometrie anwenden und so die generalisierte Karte erzeugen." },
+      { title: "Evaluieren", detail: "Trainierte Modelle testen; die Ergebnisse stehen in der Masterarbeit." }
     ],
     outputs: [
-      "Öffentliche Kartenvergleichsstudie und gepaarte Gebäudekarten.",
-      "Forschungspipeline zwischen Beschreibungen und Generalisierungsoperationen."
+      "Oberfläche der Webstudie mit 824 Gebäudekartenpaaren (öffentliches Repository).",
+      "Python-Pipeline, die den Operator und seine Parameter aus einem Prompt vorhersagt und die Operation anschließend auf die Geometrie anwendet.",
+      "Grenzen: Die Studienseite öffnet das Teilnahmeformular, für das ein Zugangsschlüssel nötig war. Der Modellcode liegt in einem privaten Repository; die Ergebnisse stehen in der Masterarbeit."
     ],
-    evidenceIntro: "Studienpaar 1069 · Quellgeometrie mit gleichem Ausschnitt und Maßstab neu dargestellt.",
+    evidenceIntro: "Paar 1069 aus dem Studiensatz, aus dem Quell-GeoJSON mit gleichem Ausschnitt und Maßstab neu gezeichnet. Es ist ein Stimulus aus der Studie, kein Ergebnis der trainierten Pipeline.",
     evidence: english.nl2map.evidence.map((item, index) => ({
       ...item,
       ...[
-        { title: "Originalkarte", caption: "Ursprüngliche Gebäudegeometrie.", alt: "Originalkarte · Studienpaar 1069" },
-        { title: "Generalisierte Karte", caption: "Zugehörige Studiengeometrie.", alt: "Generalisierte Karte · Studienpaar 1069" }
+        { title: "Originalkarte", caption: "Ursprüngliche Gebäudegrundrisse, 441 Polygone.", alt: "Originalkarte · Studienpaar 1069" },
+        { title: "Generalisierte Karte", caption: "Daneben gezeigte generalisierte Version, 441 Polygone.", alt: "Generalisierte Karte · Studienpaar 1069" }
       ][index],
     })),
-    links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Studie öffnen", "Quellcode"][index] })),
+    links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Studie öffnen", "Quellcode der Studie"][index] })),
   },
   se4g: {
     ...english.se4g,
     title: "Gefahren an Olympia-Standorten",
     context: "Geoinformatik-Kursprojekt",
-    summary: "Hydrogeologische Indikatoren und Olympia-Standorte je Gemeinde erkunden: Dash-Anwendung mit PostGIS und Flask.",
+    summary: "Dashboard mit Hochwasserrisiko-Indikatoren von ISPRA IdroGEO für italienische Gemeinden, ausgerichtet auf die Austragungsorte der Olympischen Winterspiele Milano Cortina 2026. Dash-Frontend, Flask-API, PostGIS-Datenbank.",
     problem: [
-      "Gefahrenindikatoren, Veranstaltungsorte und Nutzermeldungen gemeinsam abfragen, je Stadt untersuchen und herunterladen."
+      "Gäste, Einwohner und Planende der Olympischen Winterspiele 2026 brauchen Hochwasserinformationen für die Austragungsgemeinden. Die Anforderungen unseres Teams: Stadt wählen, ihre Indikatoren auf der Karte und in Diagrammen ablesen und die Tabellen herunterladen."
     ],
-    contribution: ["Mitwirkender · Vierköpfiges Team"],
+    contribution: [
+      "Entwickler in einem vierköpfigen Kursteam. Meine Commits bis zum Release im Juni 2024 umfassen die Dash-Oberfläche (Auswahl von Stadt, Parameter und Diagramm, Folium-Karte, CSV-Export), die Flask-API und das PostGIS-Setup-Skript.",
+      "Die Meldefunktion für Nutzende haben Teammitglieder in späteren Commits ergänzt. Anforderungs- und Designdokument sind Teamarbeit."
+    ],
     data: [
-      { label: "Gemeinden", detail: "Italienische Stadtgeometrien und hydrogeologische Indikatoren." },
-      { label: "Events", detail: "Olympische Veranstaltungsorte und Ereignisdaten." },
-      { label: "Meldungen", detail: "Anwendungsnutzende und eingereichte Berichte." }
+      { label: "Gemeinden", detail: "Italienische Gemeindegrenzen und 15 Hochwasserrisiko-Indikatoren aus der ISPRA-IdroGEO-API: Fläche, Bevölkerung, Familien, Gebäude und Betriebsstätten bei niedrigem, mittlerem und hohem Risiko." },
+      { label: "Events", detail: "20 Datensätze zu Sportarten und Austragungsorten in neun Gastgebergemeinden." },
+      { label: "Meldungen", detail: "Registrierte Nutzende und ihre verorteten Meldungen." }
     ],
     method: [
       { title: "Speichern", detail: "Räumliche und tabellarische Datensätze in PostgreSQL/PostGIS laden." },
@@ -211,14 +239,15 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     ],
     outputs: [
       "Verknüpfte Karten, Tabellen, Kreis- und Balkendiagramme mit Stadt- und Parameterauswahl.",
-      "CSV-Downloads ausgewählter Datensätze."
+      "CSV-Downloads ausgewählter Datensätze.",
+      "Grenzen: Kursprototyp, der auf einem lokalen Rechner läuft; deshalb zeigt diese Seite eine statische Rekonstruktion. Die veröffentlichten Daten decken das Hochwasserrisiko ab; die in den Anforderungen genannten Hangrutschungsindikatoren wurden nicht ergänzt."
     ],
-    evidenceIntro: "Statische Rekonstruktion mit veröffentlichten Bormio-Werten und originalem Satellitenbild.",
+    evidenceIntro: "Statische Rekonstruktion einer dokumentierten Ansicht: Bormio, Parameter Gebäude. Zahlen und Satellitenausschnitt stammen aus dem Original-Screenshot.",
     nextTitle: "Hangrutschungskartierung",
     evidence: english.se4g.evidence.map((item, index) => ({
       ...item,
       ...[
-        { title: "Bormio-Dashboard", caption: "Stadtindikatoren und Olympia-Standorte · Designdokument, S. 14.", alt: "Bormio-Dashboard · Bormio · SE4G" }
+        { title: "Bormio-Dashboard", caption: "Rekonstruierte Ansicht. Das Originalbild ist ein Screenshot der laufenden Anwendung aus dem Designdokument, S. 14.", alt: "Bormio-Dashboard · Bormio · SE4G" }
       ][index],
     })),
     links: english.se4g.links.map((link, index) => ({ ...link, label: ["Quellcode"][index] })),
@@ -226,10 +255,15 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   landslide: {
     ...english.landslide,
     title: "Anfälligkeit für Hangrutschungen",
-    context: "MSc-GIS-Projekt · Bergamo, Italien",
-    summary: "Hangrutschungssuszeptibilität in Bergamo mit Random Forest kartieren: Gelände, Vegetation, Landnutzung, Distanzen und Inventardaten. Ergebnisse: Suszeptibilitätskarten, Bevölkerungsexposition und WebGIS.",
-    problem: ["Anfälliges Gelände aus heterogenen Geodaten identifizieren und die Bevölkerungsexposition bewerten."],
-    contribution: ["Teambeitrag · Mit Firoozeh Rahimian und Hadi Kheiri"],
+    context: "MSc-GIS-Kursprojekt · Provinz Bergamo, Italien",
+    summary: "Wir haben die Hangrutschungssuszeptibilität für ein 56 km² großes Gebiet in der Provinz Bergamo mit einem Random-Forest-Klassifikator kartiert, die Einwohner je Suszeptibilitätsklasse gezählt und die Ebenen in einem WebGIS veröffentlicht.",
+    problem: [
+      "Aus zehn Ebenen zu Gelände, Landnutzung, Vegetation und Distanzen ermitteln, wo das Gelände rutschungsanfällig ist, und die Einwohner je Suszeptibilitätsklasse zählen.",
+      "Das Projekt behandelt Suszeptibilität (wo Hänge rutschungsanfällig sind) und Exposition (wer dort lebt). Gefährdung (wie oft) und Risiko (erwarteter Schaden) liegen außerhalb des Projekts."
+    ],
+    contribution: [
+      "Dreiköpfiges Team mit Firoozeh Rahimian und Hadi Kheiri; die GIS-Analyse war Teamarbeit. Ich habe die Projektseite und ihr OpenLayers-WebGIS eingecheckt und veröffentlicht."
+    ],
     data: [
       { label: "Gelände", detail: "DGM · Neigung · Exposition · Plan- und Profilkrümmung" },
       { label: "Umwelt", detail: "DUSAF-Landnutzung · NDVI · Fluss-, Straßen- und Störungspuffer" },
@@ -239,13 +273,16 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     method: [
       { title: "Ausrichten", detail: "Quellen reprojizieren, zuschneiden und rasterisieren; Geländevariablen ableiten und virtuelles Raster erstellen." },
       { title: "Trainieren", detail: "Trainings-/Testpunkte vorbereiten; Random Forest in QGIS/Dzetsaka ausführen." },
-      { title: "Kartieren", detail: "Rutschungswahrscheinlichkeit in eine 0–100-Fläche und vier Suszeptibilitätsklassen überführen." },
-      { title: "Validieren", detail: "Mit Fehlermatrix prüfen; Bevölkerungsexposition per zonaler Statistik berechnen." },
+      { title: "Kartieren", detail: "Aus der Klassifikation und ihrer Konfidenzkarte einen 0–100-Wert für die Rutschungsklasse ableiten und in vier Klassen überführen." },
+      { title: "Validieren", detail: "Karte mit 345 Testpunkten in einer Fehlermatrix prüfen; Einwohner je Klasse per zonaler Statistik zählen." },
       { title: "Publizieren", detail: "Ergebnisse in einem OpenLayers-WebGIS darstellen." }
     ],
     outputs: [
       "Klassifikations-, Konfidenz- und Suszeptibilitätsraster mit Vierklassenkarte.",
-      "Bevölkerungsexpositionsanalyse und interaktives WebGIS."
+      "Bevölkerungsexpositionsanalyse und interaktives WebGIS.",
+      "Validierung: Gesamtgenauigkeit 0,69 bei 345 Testpunkten. Die Karte erkannte 118 der 195 Rutschungspunkte.",
+      "Exposition: Die höchste Klasse nimmt mit 31,7 von 56 km² die größte Fläche ein und hat die wenigsten Einwohner je Flächeneinheit.",
+      "Grenzen: Der 0–100-Wert ist eine unkalibrierte Klassifikator-Konfidenz. Er ordnet das Gelände innerhalb des Untersuchungsgebiets und ist keine Wahrscheinlichkeit, dass eine Rutschung eintritt."
     ],
     evidenceIntro: "Originale Rasterinhalte · Quellfarben, Werte und Untersuchungsgrenzen erhalten.",
     evidence: english.landslide.evidence.map((item, index) => ({
@@ -254,9 +291,9 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
         { title: "Gelände", caption: "DGM · Grundlage der Geländevariablen.", alt: "Gelände · Bergamo · QGIS" },
         { title: "Vegetation", caption: "NDVI · Quellgebiet und Untersuchungsgrenze.", alt: "Vegetation · Bergamo · QGIS" },
         { title: "Hangneigung", caption: "Aus Geländedaten abgeleitete Neigungsklassen.", alt: "Hangneigung · Bergamo · QGIS" },
-        { title: "Konfidenz", caption: "QGIS/Dzetsaka-Klassifikationskonfidenz.", alt: "Konfidenz · Bergamo · QGIS" },
+        { title: "Konfidenz", caption: "QGIS/Dzetsaka-Klassifikationskonfidenz, 51–100.", alt: "Konfidenz · Bergamo · QGIS" },
         { title: "Suszeptibilitätsklassen", caption: "Vier Klassen für die Expositionsanalyse.", alt: "Suszeptibilitätsklassen · Bergamo · QGIS" },
-        { title: "Suszeptibilitätsfläche", caption: "Kontinuierliches 0–100-Ergebnis.", alt: "Suszeptibilitätsfläche · Bergamo · QGIS" }
+        { title: "Suszeptibilitätsfläche", caption: "Kontinuierlicher 0–100-Wert für die Rutschungsklasse, unkalibriert.", alt: "Suszeptibilitätsfläche · Bergamo · QGIS" }
       ][index],
     })),
     links: english.landslide.links.map((link, index) => ({ ...link, label: ["WebGIS öffnen", "Quellcode"][index] })),
@@ -268,48 +305,57 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     ...english.nl2map,
     title: "Operazioni cartografiche dal linguaggio",
     context: "Tesi magistrale · Università di Bonn + Politecnico di Milano",
-    summary: "Inferire operazioni cartografiche dalle descrizioni di variazioni nelle mappe di edifici: studio comparativo pubblico, feature testuali e classificazione.",
+    summary: "La mia tesi magistrale inferisce operazioni di generalizzazione cartografica da brevi prompt scritti. Uno studio web ha raccolto i prompt; una pipeline Python predice l’operatore e i suoi parametri, poi applica l’operazione alla geometria.",
     problem: [
-      "Le persone descrivono le variazioni con parole comuni; il software cartografico richiede operazioni esplicite come rimozione, fusione o semplificazione."
+      "Le persone descrivono le variazioni con parole comuni; il software cartografico richiede operazioni esplicite come rimozione, fusione o semplificazione.",
+      "Servono due passaggi: riconoscere quale operazione chiede un prompt, poi applicarla alla geometria. La pipeline li esegue in sequenza: un classificatore predice l’operazione, un passaggio geometrico la applica."
     ],
-    contribution: ["Ho condotto la ricerca di tesi e sviluppato l’interfaccia pubblica per raccogliere descrizioni di coppie di mappe."],
+    contribution: [
+      "Autore della tesi. Ho sviluppato l’interfaccia dello studio web (HTML, CSS, JavaScript; risposte salvate tramite Google Apps Script) e la pipeline Python: preparazione dei dati, addestramento dei modelli, valutazione e applicazione dell’operazione predetta alla geometria.",
+      "Supervisione di Jan-Henrik Haunert e Daniele Oxoli (Università di Bonn, Politecnico di Milano)."
+    ],
     data: [
-      { label: "Mappe", detail: "Geometrie di edifici originali e generalizzate abbinate." },
-      { label: "Linguaggio", detail: "Prompt dei partecipanti sulle trasformazioni." }
+      { label: "Mappe", detail: "824 coppie di impronte di edifici originali e generalizzate, in GeoJSON e PNG." },
+      { label: "Linguaggio", detail: "Risposte dei partecipanti a una domanda per coppia: quale prompt produrrebbe la mappa generalizzata?" }
     ],
     method: [
-      { title: "Raccogliere", detail: "Mostrare coppie di mappe e raccogliere descrizioni." },
-      { title: "Rappresentare", detail: "Strutturare prompt e contesto cartografico come input del modello." },
-      { title: "Classificare", detail: "Inferire la categoria di operazione dalle feature testuali." },
-      { title: "Collegare", detail: "Associare l’operazione alla geometria generalizzata." }
+      { title: "Raccogliere", detail: "Mostrare affiancate la mappa originale e quella generalizzata e chiedere il prompt che produrrebbe la modifica." },
+      { title: "Rappresentare", detail: "Combinare l’embedding testuale di ogni prompt con feature geometriche." },
+      { title: "Classificare", detail: "Predire l’operatore di generalizzazione e i suoi parametri con modelli scikit-learn." },
+      { title: "Applicare", detail: "Eseguire l’operazione predetta sulla geometria per ottenere la mappa generalizzata." },
+      { title: "Valutare", detail: "Testare i modelli addestrati; i risultati sono riportati nella tesi." }
     ],
     outputs: [
-      "Studio pubblico di confronto cartografico e coppie di mappe di edifici.",
-      "Pipeline di ricerca tra descrizioni e operazioni di generalizzazione."
+      "Interfaccia dello studio web con 824 coppie di mappe di edifici (repository pubblico).",
+      "Pipeline Python che predice l’operatore e i suoi parametri da un prompt, poi applica l’operazione alla geometria.",
+      "Limiti: la pagina dello studio apre il modulo di partecipazione, che richiedeva una chiave di accesso. Il codice del modello è in un repository privato; i risultati sono riportati nella tesi."
     ],
-    evidenceIntro: "Coppia 1069 · Geometria sorgente ridisegnata con estensione e scala comuni.",
+    evidenceIntro: "Coppia 1069 dell’insieme di studio, ridisegnata dal GeoJSON sorgente con estensione e scala comuni. È uno stimolo mostrato ai partecipanti, non un output della pipeline addestrata.",
     evidence: english.nl2map.evidence.map((item, index) => ({
       ...item,
       ...[
-        { title: "Mappa originale", caption: "Geometria iniziale degli edifici.", alt: "Mappa originale · Coppia di studio 1069" },
-        { title: "Mappa generalizzata", caption: "Geometria corrispondente nello studio.", alt: "Mappa generalizzata · Coppia di studio 1069" }
+        { title: "Mappa originale", caption: "Impronte originali degli edifici, 441 poligoni.", alt: "Mappa originale · Coppia di studio 1069" },
+        { title: "Mappa generalizzata", caption: "Versione generalizzata mostrata accanto, 441 poligoni.", alt: "Mappa generalizzata · Coppia di studio 1069" }
       ][index],
     })),
-    links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Apri studio", "Codice"][index] })),
+    links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Apri lo studio", "Codice dello studio"][index] })),
   },
   se4g: {
     ...english.se4g,
     title: "Dashboard dei rischi nelle sedi olimpiche",
     context: "Progetto di geoinformatica",
-    summary: "Esplorare indicatori idrogeologici e sedi olimpiche per comune in un’applicazione Dash con PostGIS e Flask.",
+    summary: "Dashboard di indicatori di rischio alluvione ISPRA IdroGEO per i comuni italiani, costruita attorno alle sedi delle Olimpiadi invernali Milano Cortina 2026. Frontend Dash, API Flask, database PostGIS.",
     problem: [
-      "Esaminare insieme indicatori di pericolosità, sedi degli eventi e segnalazioni, con query per città e dati scaricabili."
+      "Visitatori, residenti e pianificatori delle Olimpiadi invernali 2026 hanno bisogno di informazioni sulle alluvioni nei comuni ospitanti. I requisiti del nostro team: scegliere una città, leggerne gli indicatori su mappa e grafici e scaricare le tabelle."
     ],
-    contribution: ["Contributore · Team di quattro persone"],
+    contribution: [
+      "Sviluppatore in un team di corso di quattro persone. I miei commit fino al rilascio di giugno 2024 coprono l’interfaccia Dash (selezione di città, parametro e grafico, mappa Folium, esportazione CSV), l’API Flask e lo script di configurazione PostGIS.",
+      "La funzione di segnalazione degli utenti è stata aggiunta dai compagni di team in commit successivi. I documenti dei requisiti e di design sono un lavoro di gruppo."
+    ],
     data: [
-      { label: "Comuni", detail: "Geometrie delle città italiane e indicatori idrogeologici." },
-      { label: "Eventi", detail: "Sedi olimpiche e dati degli eventi." },
-      { label: "Segnalazioni", detail: "Utenti dell’applicazione e segnalazioni inviate." }
+      { label: "Comuni", detail: "Confini comunali italiani e 15 indicatori di rischio alluvione dall’API ISPRA IdroGEO: superficie, popolazione, famiglie, edifici e unità locali di imprese a rischio basso, medio e alto." },
+      { label: "Eventi", detail: "20 record di sport e sedi in nove comuni ospitanti." },
+      { label: "Segnalazioni", detail: "Utenti registrati e le loro segnalazioni georeferenziate." }
     ],
     method: [
       { title: "Memorizzare", detail: "Caricare dati spaziali e tabellari in PostgreSQL/PostGIS." },
@@ -319,14 +365,15 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     ],
     outputs: [
       "Mappe, tabelle, grafici a torta e a barre con selezione di città e parametro.",
-      "Download CSV dei record selezionati."
+      "Download CSV dei record selezionati.",
+      "Limiti: prototipo di corso che gira su una macchina locale; per questo la pagina mostra una ricostruzione statica. I dati rilasciati coprono il rischio alluvione; gli indicatori di frana citati nei requisiti non sono stati aggiunti."
     ],
-    evidenceIntro: "Ricostruzione statica con valori pubblicati di Bormio e immagini satellitari originali.",
+    evidenceIntro: "Ricostruzione statica di una vista documentata: Bormio, parametro Edifici. I conteggi e il ritaglio satellitare provengono dallo screenshot originale.",
     nextTitle: "Suscettibilità alle frane",
     evidence: english.se4g.evidence.map((item, index) => ({
       ...item,
       ...[
-        { title: "Dashboard di Bormio", caption: "Indicatori comunali e sedi olimpiche · Design document, p. 14.", alt: "Dashboard di Bormio · Bormio · SE4G" }
+        { title: "Dashboard di Bormio", caption: "Vista ricostruita. L’immagine originale è uno screenshot dell’applicazione in esecuzione, dal design document, p. 14.", alt: "Dashboard di Bormio · Bormio · SE4G" }
       ][index],
     })),
     links: english.se4g.links.map((link, index) => ({ ...link, label: ["Codice"][index] })),
@@ -334,11 +381,14 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   landslide: {
     ...english.landslide,
     title: "Suscettibilità alle frane",
-    context: "Progetto GIS magistrale · Bergamo, Italia",
-    summary: "Suscettibilità alle frane a Bergamo con Random Forest: terreno, vegetazione, uso del suolo, prossimità e inventario. Output: mappe di suscettibilità, esposizione della popolazione e WebGIS.",
-    problem: ["Individuare terreni suscettibili da layer eterogenei e valutare l’esposizione della popolazione."],
+    context: "Progetto del corso GIS magistrale · Provincia di Bergamo, Italia",
+    summary: "Abbiamo mappato la suscettibilità alle frane di un’area di 56 km² in provincia di Bergamo con un classificatore Random Forest, contato i residenti in ogni classe di suscettibilità e pubblicato i layer in un WebGIS.",
+    problem: [
+      "Individuare dove il terreno è predisposto alle frane a partire da dieci layer su terreno, uso del suolo, vegetazione e prossimità, poi contare i residenti in ogni classe di suscettibilità.",
+      "Il progetto riguarda la suscettibilità (dove i versanti sono predisposti a franare) e l’esposizione (chi ci vive). Pericolosità (quanto spesso) e rischio (danno atteso) restano fuori dal progetto."
+    ],
     contribution: [
-      "Contributo in team · Con Firoozeh Rahimian e Hadi Kheiri"
+      "Team di tre persone con Firoozeh Rahimian e Hadi Kheiri; l’analisi GIS è stata un lavoro di gruppo. Ho caricato e pubblicato il sito del progetto e il suo WebGIS OpenLayers."
     ],
     data: [
       { label: "Terreno", detail: "DTM · Pendenza · Esposizione · Curvature planimetrica e di profilo" },
@@ -349,13 +399,16 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     method: [
       { title: "Allineare", detail: "Riproiettare, ritagliare e rasterizzare; derivare variabili del terreno e creare un raster virtuale." },
       { title: "Addestrare", detail: "Preparare punti di training/test; classificare con Random Forest in QGIS/Dzetsaka." },
-      { title: "Mappare", detail: "Convertire la probabilità di frana in una superficie 0–100 e quattro classi." },
-      { title: "Validare", detail: "Valutare con matrice degli errori; calcolare l’esposizione tramite statistiche zonali." },
+      { title: "Mappare", detail: "Ricavare dalla classificazione e dalla sua mappa di confidenza un punteggio 0–100 per la classe frana, poi riclassificarlo in quattro classi." },
+      { title: "Validare", detail: "Verificare la mappa su 345 punti di test con una matrice degli errori; contare i residenti per classe con statistiche zonali." },
       { title: "Pubblicare", detail: "Presentare i risultati in un WebGIS OpenLayers." }
     ],
     outputs: [
       "Raster di classificazione, confidenza e suscettibilità, con mappa a quattro classi.",
-      "Analisi dell’esposizione della popolazione e WebGIS interattivo."
+      "Analisi dell’esposizione della popolazione e WebGIS interattivo.",
+      "Validazione: accuratezza complessiva 0,69 su 345 punti di test. La mappa ha individuato 118 dei 195 punti di frana.",
+      "Esposizione: la classe più alta copre l’area maggiore, 31,7 km² su 56, e ha il minor numero di residenti per unità di superficie.",
+      "Limiti: il punteggio 0–100 è una confidenza del classificatore non calibrata. Ordina il terreno all’interno dell’area di studio e non è la probabilità che si verifichi una frana."
     ],
     evidenceIntro: "Raster originali · Colori, valori e confini dell’area di studio conservati.",
     evidence: english.landslide.evidence.map((item, index) => ({
@@ -364,9 +417,9 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
         { title: "Terreno", caption: "DTM · Base delle variabili topografiche.", alt: "Terreno · Bergamo · QGIS" },
         { title: "Vegetazione", caption: "NDVI · Area sorgente e perimetro di studio.", alt: "Vegetazione · Bergamo · QGIS" },
         { title: "Pendenza", caption: "Classi derivate dal terreno.", alt: "Pendenza · Bergamo · QGIS" },
-        { title: "Confidenza", caption: "Confidenza della classificazione QGIS/Dzetsaka.", alt: "Confidenza · Bergamo · QGIS" },
+        { title: "Confidenza", caption: "Confidenza della classificazione QGIS/Dzetsaka, 51–100.", alt: "Confidenza · Bergamo · QGIS" },
         { title: "Classi di suscettibilità", caption: "Quattro classi per l’analisi dell’esposizione.", alt: "Classi di suscettibilità · Bergamo · QGIS" },
-        { title: "Superficie di suscettibilità", caption: "Output continuo 0–100.", alt: "Superficie di suscettibilità · Bergamo · QGIS" }
+        { title: "Superficie di suscettibilità", caption: "Punteggio continuo 0–100 per la classe frana, non calibrato.", alt: "Superficie di suscettibilità · Bergamo · QGIS" }
       ][index],
     })),
     links: english.landslide.links.map((link, index) => ({ ...link, label: ["Apri WebGIS", "Codice"][index] })),
@@ -376,7 +429,7 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
 export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
   en: {
     navigationLabel: "Case study navigation",
-    homeLabel: "Amirhossein Donyadidegan - home",
+    homeLabel: "Amirhossein Donyadidegan — home",
     allWork: "All work",
     contact: "Contact",
     quickCv: "Quick CV",
@@ -385,7 +438,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     contribution: "My role",
     data: "Inputs",
     method: "Approach",
-    results: "Output",
+    results: "Results & limits",
     technology: "Stack",
     visualEvidence: "Maps & interface",
     openImage: "Original image",
@@ -395,7 +448,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
   },
   de: {
     navigationLabel: "Navigation der Fallstudie",
-    homeLabel: "Amirhossein Donyadidegan - Startseite",
+    homeLabel: "Amirhossein Donyadidegan — Startseite",
     allWork: "Alle Projekte",
     contact: "Kontakt",
     quickCv: "Kurzprofil",
@@ -404,7 +457,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     contribution: "Meine Rolle",
     data: "Daten",
     method: "Ansatz",
-    results: "Ergebnis",
+    results: "Ergebnisse & Grenzen",
     technology: "Stack",
     visualEvidence: "Karten & Oberfläche",
     openImage: "Originalbild",
@@ -414,7 +467,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
   },
   it: {
     navigationLabel: "Navigazione del caso studio",
-    homeLabel: "Amirhossein Donyadidegan - home",
+    homeLabel: "Amirhossein Donyadidegan — home",
     allWork: "Tutti i progetti",
     contact: "Contatti",
     quickCv: "CV rapido",
@@ -423,7 +476,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     contribution: "Il mio ruolo",
     data: "Input",
     method: "Metodo",
-    results: "Output",
+    results: "Risultati e limiti",
     technology: "Stack",
     visualEvidence: "Mappe e interfaccia",
     openImage: "Immagine originale",
