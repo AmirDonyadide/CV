@@ -19,6 +19,7 @@ export function CaseStudyNavigation({ copy, locale, onLocaleChange }: CaseStudyN
 
         <div className={styles.primaryLinks}>
           <a href={localizedHref("/#projects", locale)}>{copy.allWork}</a>
+          <a className={styles.contactLink} href={localizedHref("/#contact", locale)}>{copy.contact}</a>
           <a className={styles.quickCv} href={localizedHref("/cv", locale)}>{copy.quickCv}</a>
         </div>
 

@@ -51,6 +51,7 @@ export interface CaseStudyUiCopy {
   navigationLabel: string;
   homeLabel: string;
   allWork: string;
+  contact: string;
   quickCv: string;
   languageLabel: string;
   problem: string;

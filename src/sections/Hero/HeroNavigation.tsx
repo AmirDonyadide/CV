@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { localizedHref } from "../../i18n/routing";
 import type { HeroCopy, HeroNavigationTarget, Locale } from "./hero.types";
+import { useSiteHeader } from "./useSiteHeader";
 import styles from "./Hero.module.css";
 
 interface HeroNavigationProps {
   copy: HeroCopy;
+  heroRef: React.RefObject<HTMLElement | null>;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
   onSkipIntro: () => void;
@@ -13,8 +15,20 @@ interface HeroNavigationProps {
 
 const locales: Locale[] = ["en", "de", "it"];
 
+const sectionLinks: ReadonlyArray<{
+  target: Exclude<HeroNavigationTarget, "hero">;
+  label: keyof Pick<HeroCopy, "work" | "experience" | "journey" | "stack" | "contact">;
+}> = [
+  { target: "projects", label: "work" },
+  { target: "experience", label: "experience" },
+  { target: "journey", label: "journey" },
+  { target: "technical-stack", label: "stack" },
+  { target: "contact", label: "contact" },
+];
+
 export function HeroNavigation({
   copy,
+  heroRef,
   locale,
   onLocaleChange,
   onSkipIntro,
@@ -22,6 +36,7 @@ export function HeroNavigation({
 }: HeroNavigationProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const { activeTarget, hidden, holdHidden, introAvailable, pastHero } = useSiteHeader(heroRef);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -38,11 +53,35 @@ export function HeroNavigation({
 
   const navigate = (target: HeroNavigationTarget) => {
     setMenuOpen(false);
+    holdHidden();
     onNavigate(target);
   };
 
+  const skipIntro = () => {
+    setMenuOpen(false);
+    onSkipIntro();
+  };
+
+  const renderSectionLinks = () => sectionLinks.map(({ target, label }) => (
+    <a
+      key={target}
+      href={`#${target}`}
+      aria-current={activeTarget === target ? "location" : undefined}
+      onClick={(event) => {
+        event.preventDefault();
+        navigate(target);
+      }}
+    >
+      {copy[label]}
+    </a>
+  ));
+
   return (
-    <header className={styles.header}>
+    <header
+      className={styles.header}
+      data-past-hero={pastHero ? "true" : undefined}
+      data-hidden={hidden && !menuOpen ? "true" : undefined}
+    >
       <nav className={styles.navigation} aria-label={copy.navLabel}>
         <a
           className={styles.brand}
@@ -56,13 +95,7 @@ export function HeroNavigation({
           AMIR
         </a>
 
-        <div className={styles.desktopLinks}>
-          <a href="#projects" onClick={(event) => { event.preventDefault(); navigate("projects"); }}>{copy.work}</a>
-          <a href="#experience" onClick={(event) => { event.preventDefault(); navigate("experience"); }}>{copy.experience}</a>
-          <a href="#journey" onClick={(event) => { event.preventDefault(); navigate("journey"); }}>{copy.journey}</a>
-          <a href="#technical-stack" onClick={(event) => { event.preventDefault(); navigate("technical-stack"); }}>{copy.stack}</a>
-          <a href="#contact" onClick={(event) => { event.preventDefault(); navigate("contact"); }}>{copy.contact}</a>
-        </div>
+        <div className={styles.desktopLinks}>{renderSectionLinks()}</div>
 
         <div className={styles.navUtilities}>
           <div className={styles.languagePicker} role="group" aria-label={copy.languageLabel}>
@@ -79,9 +112,11 @@ export function HeroNavigation({
             ))}
           </div>
 
-          <button className={styles.skipIntro} type="button" onClick={onSkipIntro}>
-            {copy.skipIntro}
-          </button>
+          {introAvailable ? (
+            <button className={styles.skipIntro} type="button" onClick={skipIntro}>
+              {copy.skipIntro}
+            </button>
+          ) : null}
 
           <a className={styles.quickCv} href={localizedHref("/cv", locale)}>
             {copy.quickCv}
@@ -103,14 +138,12 @@ export function HeroNavigation({
         </div>
 
         <div id="mobile-navigation" className={styles.mobilePanel} hidden={!menuOpen}>
-          <a href="#projects" onClick={(event) => { event.preventDefault(); navigate("projects"); }}>{copy.work}</a>
-          <a href="#experience" onClick={(event) => { event.preventDefault(); navigate("experience"); }}>{copy.experience}</a>
-          <a href="#journey" onClick={(event) => { event.preventDefault(); navigate("journey"); }}>{copy.journey}</a>
-          <a href="#technical-stack" onClick={(event) => { event.preventDefault(); navigate("technical-stack"); }}>{copy.stack}</a>
-          <a href="#contact" onClick={(event) => { event.preventDefault(); navigate("contact"); }}>{copy.contact}</a>
-          <button type="button" onClick={() => { setMenuOpen(false); onSkipIntro(); }}>
-            {copy.skipIntro}
-          </button>
+          {renderSectionLinks()}
+          {introAvailable ? (
+            <button type="button" onClick={skipIntro}>
+              {copy.skipIntro}
+            </button>
+          ) : null}
           <div className={styles.mobileLanguages} role="group" aria-label={copy.languageLabel}>
             {locales.map((item) => (
               <button

@@ -2,6 +2,7 @@ import { stateLayouts, mobileOverviewLayouts, type VisualStateKey } from "./hero
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ScrollTrigger as ScrollTriggerInstance } from "gsap/ScrollTrigger";
 import { gsap, loadScrollGsap, ScrollTrigger } from "../../motion/loadGsap";
+import { historyMethodForHash } from "../../motion/scrollMemory";
 import type { HeroNavigationTarget } from "./hero.types";
 
 interface UseHeroTimelineOptions {
@@ -39,6 +40,15 @@ const INCOMING_OFFSET = 64;
 const MOBILE_HISTORY_CENTER = 620;
 const MOBILE_EXIT_CENTER = 260;
 const MOBILE_OVERVIEW_STAGE_SCALE = 0.88;
+
+function commitHash(hash: string) {
+  const nextHash = `#${hash}`;
+  if (historyMethodForHash(window.location.hash, nextHash) === "push") {
+    window.history.pushState(null, "", nextHash);
+  } else {
+    window.history.replaceState(window.history.state, "", nextHash);
+  }
+}
 
 const scaleTransform = ([x, y]: readonly [number, number], scale: number) =>
   `translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`;
@@ -436,6 +446,8 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
       sectionRef.current.dataset.motionMode = "static";
     }
     const requestedTarget = document.getElementById(hash);
+    // Commit before jumping so the outgoing history entry keeps its own scroll position.
+    commitHash(hash);
     if (isIdentityRequest && trigger) {
       window.scrollTo({ top: trigger.end - 1, behavior: "auto" });
     } else if (requestedTarget) {
@@ -446,7 +458,6 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
         behavior: "auto",
       });
     }
-    window.history.replaceState(null, "", `#${hash}`);
     window.requestAnimationFrame(() => focusDestination(hash));
     window.setTimeout(() => focusDestination(hash), 50);
   }, [focusDestination, sectionRef]);
@@ -473,7 +484,7 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
     const saveData = Boolean((navigator as NavigatorWithConnection).connection?.saveData);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    window.history.replaceState(null, "", `#${hash}`);
+    commitHash(hash);
 
     if (reduceMotion || saveData || distance < 2) {
       window.scrollTo({ top: targetTop, behavior: "auto" });

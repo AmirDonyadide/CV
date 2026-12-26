@@ -33,9 +33,11 @@
       .hero-prepaint-identity h1 span{display:block}
       .hero-prepaint-role{margin:clamp(1rem,2.2vh,1.5rem) 0 0;color:#abb2b6;font-size:clamp(1.05rem,1.42vw,1.65rem);font-weight:600;letter-spacing:-.025em}
       .hero-prepaint-tagline{margin:clamp(1rem,3.4vh,2.15rem) 0 0;color:#8d969d;font:clamp(.88rem,.95vw,1.12rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace}
-      .hero-prepaint-actions{display:flex;gap:1rem;margin-top:clamp(1.8rem,5.8vh,3.65rem)}
+      .hero-prepaint-actions{display:flex;align-items:stretch;gap:1rem;margin-top:clamp(1.8rem,5.8vh,3.65rem)}
       .hero-prepaint-action{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;min-width:15.5rem;min-height:3.25rem;padding:.75rem 1.4rem;border:1px solid #737d83;color:#c4c9cc;font:.78rem/1 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace}
       .hero-prepaint-action:first-child{border-color:#45bfe6;color:#45bfe6}
+      .hero-prepaint-action-label{display:grid;gap:.28rem;line-height:normal}
+      .hero-prepaint-action small{color:#8d969d;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase}
       .hero-prepaint-meta{position:absolute;right:clamp(1.5rem,3.4vw,3.5rem);bottom:clamp(2.25rem,5vh,4.1rem);display:grid;grid-template-columns:5.7rem 1fr;gap:.8rem;width:min(15rem,24vw);color:#929ba0;font:clamp(.68rem,.72vw,.8rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
       .hero-prepaint-meta strong{color:#45bfe6;font-weight:500;white-space:nowrap}
       @media(max-width:1049px){.hero-prepaint-nav{grid-template-columns:1fr auto}.hero-prepaint-links,.hero-prepaint-languages,.hero-prepaint-skip{display:none}.hero-prepaint-menu{position:relative;display:grid}.hero-prepaint-meta{top:5.9rem;right:1.5rem;bottom:auto;width:13rem}}
@@ -109,7 +111,7 @@
         <p class="hero-prepaint-tagline" data-prepaint-key="tagline">I build spatial data pipelines, models, and WebGIS applications.</p>
         <div class="hero-prepaint-actions">
           <span class="hero-prepaint-action"><span data-prepaint-key="explore">Explore work</span> <b>→</b></span>
-          <span class="hero-prepaint-action"><span data-prepaint-key="download">Download CV</span> <b>↓</b></span>
+          <span class="hero-prepaint-action"><span class="hero-prepaint-action-label"><span data-prepaint-key="download">Download CV</span><small data-prepaint-key="downloadDetail">PDF · German</small></span> <b>↓</b></span>
         </div>
       </div>
       <div class="hero-prepaint-meta"><span data-prepaint-key="state">STATE 01</span><strong data-prepaint-key="coordinate">COORDINATE</strong></div>
@@ -118,8 +120,8 @@
       {
         const locale = window.location.pathname.startsWith("/de") ? "de" : window.location.pathname.startsWith("/it") ? "it" : "en";
         const localizedPrepaint = {
-          de: { work: "PROJEKTE", experience: "ERFAHRUNG", education: "AUSBILDUNG", skills: "KENNTNISSE", contact: "KONTAKT", skip: "INTRO ÜBERSPRINGEN", quickCv: "KURZPROFIL", role: "Ingenieur für Geodaten und Software", tagline: "Ich entwickle Geodaten-Pipelines, Modelle und WebGIS-Anwendungen.", explore: "Projekte ansehen", download: "Lebenslauf herunterladen", state: "STATUS 01", coordinate: "KOORDINATE" },
-          it: { work: "PROGETTI", experience: "ESPERIENZA", education: "FORMAZIONE", skills: "COMPETENZE", contact: "CONTATTI", skip: "SALTA INTRODUZIONE", quickCv: "CV RAPIDO", role: "Ingegnere di dati geospaziali e software", tagline: "Sviluppo pipeline geospaziali, modelli e applicazioni WebGIS.", explore: "Vedi i progetti", download: "Scarica il CV", state: "STATO 01", coordinate: "COORDINATA" }
+          de: { work: "PROJEKTE", experience: "ERFAHRUNG", education: "AUSBILDUNG", skills: "KENNTNISSE", contact: "KONTAKT", skip: "INTRO ÜBERSPRINGEN", quickCv: "KURZPROFIL", role: "Ingenieur für Geodaten und Software", tagline: "Ich entwickle Geodaten-Pipelines, Modelle und WebGIS-Anwendungen.", explore: "Projekte ansehen", download: "Lebenslauf herunterladen", downloadDetail: "PDF · Deutsch", state: "STATUS 01", coordinate: "KOORDINATE" },
+          it: { work: "PROGETTI", experience: "ESPERIENZA", education: "FORMAZIONE", skills: "COMPETENZE", contact: "CONTATTI", skip: "SALTA INTRODUZIONE", quickCv: "CV RAPIDO", role: "Ingegnere di dati geospaziali e software", tagline: "Sviluppo pipeline geospaziali, modelli e applicazioni WebGIS.", explore: "Vedi i progetti", download: "Scarica il CV", downloadDetail: "PDF · Tedesco", state: "STATO 01", coordinate: "COORDINATA" }
         };
         const copy = localizedPrepaint[locale];
         if (copy) {

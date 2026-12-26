@@ -26,5 +26,6 @@ export interface HeroCopy {
   tagline: string;
   exploreWork: string;
   downloadCv: string;
+  scrollHint: string;
   metadataStates: Array<[state: string, label: string]>;
 }

@@ -1,5 +1,6 @@
 import { contactDetails } from "../../data/contact";
 import { localizedHref } from "../../i18n/routing";
+import { contactCopy } from "../Contact/contact.copy";
 import { experienceCopy } from "../Experience/experience.copy";
 import { heroCopy } from "../Hero/hero.copy";
 import type { Locale } from "../Hero/hero.types";
@@ -31,6 +32,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
   const journey = journeyCopy[locale];
   const stack = technicalStackCopy[locale];
   const selectedWork = selectedWorkCopy[locale];
+  const contact = contactCopy[locale];
   const currentRole = experience.roles[0];
 
   return (
@@ -54,7 +56,10 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
               ))}
             </div>
             <a className={styles.downloadLink} href={contactDetails.cv.href} download>
-              {ui.downloadCv}
+              <span className={styles.downloadLabel}>
+                {ui.downloadCv}{" "}
+                <span className={styles.downloadDetail}>{contact.downloadDetail}</span>
+              </span>
               <Arrow />
             </a>
           </div>
@@ -72,9 +77,11 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
             <h2>{ui.contact}</h2>
             <a href={contactDetails.email.href}>{contactDetails.email.display}</a>
             <a href={contactDetails.linkedIn.href} target="_blank" rel="noreferrer">
+              <span className={styles.contactLabel}>{contact.linkedIn}</span>{" "}
               {contactDetails.linkedIn.display}
             </a>
             <a href={contactDetails.github.href} target="_blank" rel="noreferrer">
+              <span className={styles.contactLabel}>{contact.github}</span>{" "}
               {contactDetails.github.display}
             </a>
             <a href={contactDetails.phone.href}>{contactDetails.phone.display}</a>

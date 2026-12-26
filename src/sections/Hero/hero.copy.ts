@@ -19,6 +19,7 @@ export const heroCopy: Record<Locale, HeroCopy> = {
     tagline: "I build spatial data pipelines, models, and WebGIS applications.",
     exploreWork: "Explore work",
     downloadCv: "Download CV",
+    scrollHint: "Scroll to explore",
     metadataStates: [
       ["STATE 01", "COORDINATE"],
       ["STATE 02", "POINT FIELD"],
@@ -48,6 +49,7 @@ export const heroCopy: Record<Locale, HeroCopy> = {
     tagline: "Ich entwickle Geodaten-Pipelines, Modelle und WebGIS-Anwendungen.",
     exploreWork: "Projekte ansehen",
     downloadCv: "Lebenslauf herunterladen",
+    scrollHint: "Scrollen zum Entdecken",
     metadataStates: [
       ["STATUS 01", "KOORDINATE"],
       ["STATUS 02", "PUNKTFELD"],
@@ -77,6 +79,7 @@ export const heroCopy: Record<Locale, HeroCopy> = {
     tagline: "Sviluppo pipeline geospaziali, modelli e applicazioni WebGIS.",
     exploreWork: "Vedi i progetti",
     downloadCv: "Scarica il CV",
+    scrollHint: "Scorri per esplorare",
     metadataStates: [
       ["STATO 01", "COORDINATA"],
       ["STATO 02", "CAMPO DI PUNTI"],

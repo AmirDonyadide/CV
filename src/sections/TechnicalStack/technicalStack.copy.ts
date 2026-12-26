@@ -31,7 +31,7 @@ const skillGroups = [
 
 export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
   en: {
-    heading: "Stack",
+    heading: "Skills",
     groupLabel: "Technical skill groups",
     evidenceLabel: "Evidence",
     groups: [
@@ -43,7 +43,7 @@ export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
     ],
   },
   de: {
-    heading: "Stack",
+    heading: "Kenntnisse",
     groupLabel: "Technische Kompetenzgruppen",
     evidenceLabel: "Nachweis",
     groups: [
@@ -55,7 +55,7 @@ export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
     ],
   },
   it: {
-    heading: "Stack",
+    heading: "Competenze",
     groupLabel: "Gruppi di competenze tecniche",
     evidenceLabel: "Evidenza",
     groups: [

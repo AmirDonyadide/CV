@@ -4,10 +4,13 @@ import styles from "./Hero.module.css";
 
 interface HeroIdentityProps {
   copy: HeroCopy;
+  cvHref: string;
+  /** Format and language of the downloadable CV, shown so the file is no surprise. */
+  cvDetail: string;
   onExploreWork: () => void;
 }
 
-export function HeroIdentity({ copy, onExploreWork }: HeroIdentityProps) {
+export function HeroIdentity({ copy, cvHref, cvDetail, onExploreWork }: HeroIdentityProps) {
   return (
     <div className={styles.identity} data-hero-identity>
       <h1 id="hero-title" tabIndex={-1}>
@@ -28,8 +31,11 @@ export function HeroIdentity({ copy, onExploreWork }: HeroIdentityProps) {
           <span>{copy.exploreWork}</span>
           <ArrowIcon />
         </a>
-        <a className={styles.secondaryAction} href="/assets/amirhossein-donyadidegan-cv.pdf" download>
-          <span>{copy.downloadCv}</span>
+        <a className={styles.secondaryAction} href={cvHref} download>
+          <span className={styles.actionLabel}>
+            <span>{copy.downloadCv}</span>{" "}
+            <small>{cvDetail}</small>
+          </span>
           <ArrowIcon direction="down" />
         </a>
       </div>

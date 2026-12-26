@@ -298,9 +298,18 @@
     padding: 0 0 6rem;
   }
 
+  /* Name the project before its figure so the figure is never read without context. */
+  .storyHeading {
+    order: -2;
+  }
+
+  .summary {
+    order: -1;
+  }
+
   .mobileVisual {
     display: block;
-    margin-bottom: 2rem;
+    margin: 0.4rem 0 0.75rem;
   }
 
   .compactVisual {
@@ -370,9 +379,18 @@
     padding: 0 0 6rem;
   }
 
+  /* Name the project before its figure so the figure is never read without context. */
+  .storyHeading {
+    order: -2;
+  }
+
+  .summary {
+    order: -1;
+  }
+
   .mobileVisual {
     display: block;
-    margin-bottom: 2rem;
+    margin: 0.4rem 0 0.75rem;
   }
 
   .compactVisual {

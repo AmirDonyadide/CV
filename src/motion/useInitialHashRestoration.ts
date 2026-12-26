@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
 import { loadGsap } from "./loadGsap";
+import { resolveRestoredScroll, restoresPreviousPosition } from "./scrollMemory";
 
 const STORAGE_PREFIX = "portfolio:hash-scroll:";
 
@@ -28,11 +29,11 @@ function storeCurrentScroll() {
   }
 }
 
-function isReloadNavigation() {
+function isHistoryRestoration() {
   const entry = window.performance.getEntriesByType("navigation")[0] as
     | PerformanceNavigationTiming
     | undefined;
-  return entry?.type === "reload";
+  return restoresPreviousPosition(entry?.type);
 }
 
 function waitForHeroLayout(signal: AbortSignal) {
@@ -61,7 +62,9 @@ export function useInitialHashRestoration() {
     const initialHash = window.location.hash;
     const targetId = decodeURIComponent(initialHash.slice(1));
     const locationKey = initialHash || "#document";
-    const storedScroll = isReloadNavigation() ? readStoredScroll(locationKey) : null;
+    // Reloads and Back/Forward (for example returning from a case study when the
+    // page is not served from the back/forward cache) resume where the visitor was.
+    const storedScroll = isHistoryRestoration() ? readStoredScroll(locationKey) : null;
     const shouldRestore = Boolean(targetId) || storedScroll !== null;
     const previousRestorationMode = window.history.scrollRestoration;
     const abortController = new AbortController();
@@ -87,24 +90,14 @@ export function useInitialHashRestoration() {
           if (!active) return;
 
           const target = targetId ? document.getElementById(targetId) : null;
-          if (targetId && !target) return;
-
-          let requestedScroll = storedScroll ?? 0;
-          if (target) {
-            const targetRect = target.getBoundingClientRect();
-            const targetTop = targetRect.top + window.scrollY;
-            const targetBottom = targetTop + targetRect.height;
-            const canRestoreExactPosition =
-              storedScroll !== null && storedScroll >= targetTop && storedScroll < targetBottom;
-            requestedScroll = canRestoreExactPosition ? storedScroll : targetTop;
-          }
-          const maximumScroll = Math.max(
-            0,
-            document.documentElement.scrollHeight - window.innerHeight,
-          );
+          if (targetId && !target && storedScroll === null) return;
 
           window.scrollTo({
-            top: Math.min(requestedScroll, maximumScroll),
+            top: resolveRestoredScroll({
+              storedScroll,
+              targetTop: target ? target.getBoundingClientRect().top + window.scrollY : null,
+              maximumScroll: document.documentElement.scrollHeight - window.innerHeight,
+            }),
             behavior: "auto",
           });
           ScrollTrigger.update();
@@ -112,7 +105,11 @@ export function useInitialHashRestoration() {
 
         firstFrame = window.requestAnimationFrame(() => {
           restore();
-          secondFrame = window.requestAnimationFrame(restore);
+          secondFrame = window.requestAnimationFrame(() => {
+            restore();
+            // Hand later same-page Back/Forward steps back to the browser.
+            if (active) window.history.scrollRestoration = previousRestorationMode;
+          });
         });
       };
 

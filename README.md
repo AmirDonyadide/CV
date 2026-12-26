@@ -44,6 +44,13 @@ and flagship project case studies.
   geometry in SVG, a reconstructed SE4G dashboard with a source satellite crop,
   and Landslide raster layers with selectable legends. Responsive WebP layers
   retain scientific content; original images remain available through source links.
+- Persistent site header on the homepage: transparent over the Hero, then a
+  compact bar that hides while reading down and returns on scroll-up or keyboard
+  focus, with the current section marked. Section jumps are added to the browser
+  history, and Back/Forward or a reload resume at the previous scroll position.
+- “Skip intro” jumps past the pinned Hero sequence to the first content section
+  and is only offered while there is an intro to skip.
+- CV download actions state the file format and language next to the label.
 - Accessible mobile navigation, visible keyboard focus, semantic headings, and
   static reduced-motion alternatives for both implemented sections.
 
@@ -70,6 +77,8 @@ and flagship project case studies.
 - `src/i18n/routing.ts` owns locale-aware URLs and localized route parsing.
 - `src/seo/` contains shared localized metadata, language alternates, and runtime SEO updates.
 - `src/motion/` contains the shared deferred-activation and lazy GSAP runtime helpers.
+  `siteHeaderState.ts` and `scrollMemory.ts` hold the tested header visibility,
+  current-section, scroll-restoration, and history rules.
 - `src/components/project-visuals/` contains the shared native frames, map panels,
   dashboard, source-derived geometry, legends, workflows and localized visual copy.
 - `src/components/ResponsiveEvidenceImage.tsx` owns responsive project-image
@@ -98,8 +107,8 @@ Quality checks:
 npm run check
 ```
 
-`npm run check` runs the TypeScript-aware lint gate, geometry tests, type-check, and production build.
-Run the mathematical geometry tests separately with `npm test` (Node.js 24+, matching CI).
+`npm run check` runs the TypeScript-aware lint gate, the geometry and navigation tests, type-check, and production build.
+Run the mathematical geometry tests and the navigation-state tests separately with `npm test` (Node.js 24+, matching CI).
 
 ## Deploy With GitHub Pages
 

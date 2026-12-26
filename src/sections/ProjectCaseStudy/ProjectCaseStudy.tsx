@@ -209,7 +209,10 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
         </div>
 
         <footer className={styles.caseFooter}>
-          <a href={localizedHref("/#projects", locale)}>{ui.backToWork}</a>
+          <div className={styles.footerLinks}>
+            <a href={localizedHref("/#projects", locale)}>{ui.backToWork}</a>
+            <a href={localizedHref("/#contact", locale)}>{ui.contact}</a>
+          </div>
           <span>Amirhossein Donyadidegan</span>
         </footer>
       </main>

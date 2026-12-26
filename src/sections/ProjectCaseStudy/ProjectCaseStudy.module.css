@@ -585,7 +585,16 @@
   font-size: 0.68rem;
 }
 
+.footerLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+}
+
 .caseFooter a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   color: #bac1c4;
   text-decoration: none;
 }
@@ -606,6 +615,14 @@
   }
 }
 
+/* Below ~920px the fixed column minimums no longer fit beside the page padding. */
+@media (max-width: 919px) {
+  .caseHero {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 2.25rem;
+  }
+}
+
 @media (max-width: 799px) {
   .navigation {
     min-height: 4.5rem;
@@ -619,13 +636,21 @@
     gap: 0.8rem;
   }
 
-  .primaryLinks a:first-child {
-    display: none;
+  .brand,
+  .primaryLinks a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    white-space: nowrap;
   }
 
   .quickCv {
     min-height: 2.25rem;
     padding: 0 0.65rem;
+  }
+
+  .primaryLinks .quickCv {
+    min-height: 2.25rem;
   }
 
   .languagePicker {
@@ -734,6 +759,11 @@
 }
 
 @media (max-width: 420px) {
+  /* The footer keeps the contact link; the header keeps the way back to the work list. */
+  .primaryLinks .contactLink {
+    display: none;
+  }
+
   .caseHero h1 { font-size: clamp(2.5rem, 13vw, 3.2rem); }
 
 

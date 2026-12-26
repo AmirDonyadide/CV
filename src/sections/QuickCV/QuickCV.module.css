@@ -73,6 +73,19 @@
   gap: 0.6rem;
 }
 
+.downloadLabel {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+/* States the file format and language before the visitor downloads it. */
+.downloadDetail {
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
 .arrow {
   width: 1rem;
   fill: none;
@@ -163,6 +176,15 @@
   overflow-wrap: anywhere;
   text-decoration-color: transparent;
   text-underline-offset: 0.25rem;
+}
+
+.contactLabel {
+  margin-right: 0.35rem;
+  color: var(--quiet);
+  font-family: "Geologica", sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
 
 .contact a:hover,
@@ -445,18 +467,48 @@
   .header {
     height: auto;
     min-height: 4.5rem;
+    padding-block: 0.6rem;
   }
 
-  .storyLink {
-    display: none;
-  }
-
-  .navActions {
+  .navigation {
+    align-items: flex-start;
     gap: 1rem;
+  }
+
+  /* Every action stays reachable on a phone; they wrap instead of disappearing. */
+  .navActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 1.1rem;
+  }
+
+  .brand,
+  .storyLink,
+  .downloadLink,
+  .languagePicker button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .languagePicker {
+    gap: 0.2rem;
+  }
+
+  .languagePicker button {
+    min-width: 2rem;
+    justify-content: center;
   }
 
   .downloadLink {
     font-size: 0.62rem;
+  }
+
+  .downloadLabel {
+    display: grid;
+    gap: 0.2rem;
+    text-align: right;
+    white-space: nowrap;
   }
 
   .main {
