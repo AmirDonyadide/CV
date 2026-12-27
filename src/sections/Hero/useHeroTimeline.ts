@@ -183,7 +183,9 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
             const isTablet = Boolean(conditions.tablet);
             const isMobile = Boolean(conditions.mobile);
             const distanceFactor = isDesktop ? 3.6 : isCompactDesktop ? 1.8 : isTablet ? 2.35 : 1.25;
-            const systemActiveX = isMobile ? -556 : stateLayouts.at(-1)?.activeX ?? -376;
+            // On a tablet the active artwork is 1.45 times larger, so the system
+            // window starts further right to clear the earlier symbols.
+            const systemActiveX = isMobile ? -556 : isTablet ? -296 : stateLayouts.at(-1)?.activeX ?? -376;
             const activeScaleMultiplier = isMobile ? 1.42 : isTablet ? 1.45 : 1;
             const overviewStageScale = isMobile ? MOBILE_OVERVIEW_STAGE_SCALE : isTablet ? 0.92 : 1;
             section.dataset.motionMode = isDesktop || isCompactDesktop ? "desktop" : isTablet ? "tablet" : "mobile";
@@ -251,8 +253,10 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
               const historyX = isMobile
                 ? MOBILE_HISTORY_CENTER - outgoingState.origin[0]
                 : outgoingState.historyX;
+              // On a phone the system window is as wide as the screen, so the
+              // previous symbol leaves instead of staying behind it.
               const historyOpacity = isMobile
-                ? Math.min(outgoingState.historyOpacity, 0.36)
+                ? incomingState.key === "system" ? 0 : Math.min(outgoingState.historyOpacity, 0.36)
                 : outgoingState.historyOpacity;
               const incomingStart = cursor + 0.32;
 

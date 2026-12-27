@@ -194,11 +194,14 @@
 }
 
 .rowAction svg {
-  width: 1.4rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
+  --icon-size: 1.25rem;
   transition: transform 260ms ease;
+}
+
+/* Beside the list the workflow control carries the workflow glyph; the
+   chevron belongs to the in-place panel below the rail breakpoint. */
+.rowAction .disclosureGlyph {
+  display: none;
 }
 
 .projectItem[data-active="true"] .number,
@@ -211,8 +214,9 @@
   color: var(--accent);
 }
 
-.projectItem:hover .rowAction svg {
-  transform: translateX(0.25rem);
+/* A repository link leaves the site, so its arrow moves up and out. */
+.projectItem:hover a.rowAction svg {
+  transform: translate(0.2rem, -0.2rem);
 }
 
 .previewRail {
@@ -292,10 +296,6 @@
   vector-effect: non-scaling-stroke;
 }
 
-.visual marker path {
-  fill: #5b666c;
-}
-
 .layerStack path:nth-child(2),
 .pixelGrid rect:nth-child(3n),
 .panel,
@@ -303,10 +303,13 @@
   fill: rgba(87, 100, 107, 0.06);
 }
 
+/* Every stroke in these drawings keeps its weight on screen, whatever the
+   drawing's size (it is shown from about 290 to 620 pixels wide). */
 .pixelGrid rect {
   fill: rgba(78, 90, 97, 0.08);
   stroke: #39444a;
   stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
 }
 
 .pixelGrid .pixelActive,
@@ -329,6 +332,7 @@
   fill: var(--graphite);
   stroke: #6b767c;
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
 .accentNode {
@@ -341,9 +345,10 @@
   stroke: var(--accent);
 }
 
+/* The rail is drawn by the steps themselves, so it is there for every row
+   when four steps wrap into two rows on a phone. */
 .previewSteps {
   --rail-stroke: 1px;
-  border-top: var(--rail-stroke) solid #323c42;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
@@ -355,7 +360,9 @@
 .previewSteps li {
   position: relative;
   display: grid;
+  align-content: start;
   gap: 0.45rem;
+  border-top: var(--rail-stroke) solid #323c42;
   padding: 1rem 0.65rem 0 0;
   color: #969fa4;
   font-size: 0.7rem;
@@ -367,8 +374,9 @@
   top: calc(var(--rail-stroke) / -2);
   transform: translateY(-50%);
   left: 0;
-  width: 0.38rem;
-  height: 0.38rem;
+  /* Whole pixels: a fractional size snaps to 6 or 7px depending on the column. */
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #657178;
   content: "";
@@ -437,12 +445,19 @@
     flex: none;
   }
 
-  .rowAction[aria-expanded="true"] svg {
-    transform: rotate(90deg);
+  /* Below the rail breakpoint the workflow opens in place: the chevron points
+     down, and up once the panel is open. */
+  .rowAction .workflowGlyph {
+    display: none;
   }
 
-  .projectItem:hover .rowAction[aria-expanded="true"] svg {
-    transform: rotate(90deg) translateX(0.2rem);
+  .rowAction .disclosureGlyph {
+    display: block;
+  }
+
+  button.rowAction[aria-expanded="true"] .disclosureGlyph,
+  .projectItem:hover button.rowAction[aria-expanded="true"] .disclosureGlyph {
+    transform: rotate(180deg);
   }
 
   .inlineWorkflow {
@@ -533,10 +548,8 @@
   }
 
   .inlineWorkflow .previewSteps {
-  --rail-stroke: 1px;
-  border-top: var(--rail-stroke) solid #323c42;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 0;
+    gap: 1.35rem 0;
   }
 }
 

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Icon } from "../icons/Icon";
 import styles from "./ProjectVisual.module.css";
 
 export function TechnicalLabel({ children }: { children: ReactNode }) {
@@ -20,7 +21,7 @@ export function ProjectVisualFrame({ title, meta, children, className = "" }: {
 }
 
 export function PipelineArrow() {
-  return <svg className={styles.arrow} viewBox="0 0 32 16" aria-hidden="true"><path d="M1 8h27M22 2l6 6-6 6" /></svg>;
+  return <Icon className={styles.arrow} name="arrow-right" />;
 }
 
 export function WorkflowNode({ index, label, detail }: { index: string; label: string; detail?: string }) {

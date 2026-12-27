@@ -104,12 +104,7 @@
 }
 
 .arrow {
-  width: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.4;
+  --icon-size: 1rem;
 }
 
 .main {

@@ -243,3 +243,12 @@ No underlying data is required to finish the implemented replacements. Complete 
 
 Verification used Chromium, not a multi-engine Safari/Firefox matrix. Scientific raster colors, snow and grayscale highlights are intentional exceptions to the dark UI palette. No original asset was deleted.
 
+
+## Vector and icon review, 2026-12-27
+
+This section updates two statements in the audit above. The rest of the record stands.
+
+- The inline SVG favicon in `index.html` is no longer excluded. Its arms and centre are sized to whole pixels at 16 and 32 px; the earlier 2-unit arms rendered half a pixel wide in a tab.
+- The four Additional Work diagrams were reassessed. They stay conceptual, but their connectors now end in the open chevron used across the site, every stroke keeps its weight at any size, and the classifier network no longer has unconnected nodes. Explanatory scenes for these projects are planned separately.
+
+Interface glyphs live in `src/components/icons/` (one 24-unit grid, one line weight). Diagram connectors use `arrowPath` from `src/geometry/geometry.ts` instead of SVG markers, so the drawings carry no marker ids. The coordinate mark has one definition in `src/geometry/coordinateMark.ts`. Text inside figures uses `--label-size` (11 px) as its smallest size.

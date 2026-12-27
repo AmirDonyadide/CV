@@ -16,7 +16,8 @@
 .variableList li,
 .model small {
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
-  font-size: 0.65rem;
+  /* Figure labels share the site's label size; nothing in a figure is set smaller. */
+  font-size: var(--label-size);
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0.055em;
@@ -54,8 +55,7 @@
 .workflowNode > .technicalLabel { color: var(--accent); }
 .workflowNode > span:not(.technicalLabel) { font-size: 0.78rem; }
 .workflowNode small { color: var(--muted); font-size: 0.7rem; }
-.arrow { flex: 0 0 1.4rem; width: 1.4rem; height: 1rem; color: var(--accent); }
-.arrow path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.arrow { --icon-size: 1.25rem; color: var(--accent); }
 
 .mapPair {
   display: grid;
@@ -86,7 +86,7 @@
 .buildings { fill: var(--muted); stroke: var(--graphite); stroke-width: 0.35; }
 .buildings[data-state="generalized"] { fill: var(--accent); }
 .mapFooter { position: relative; min-height: 3.2rem; padding: 0.65rem 0; color: var(--muted); }
-.mapFooter > .technicalLabel { position: absolute; right: 0.5rem; bottom: 0.6rem; font-size: 0.6rem; }
+.mapFooter > .technicalLabel { position: absolute; right: 0.5rem; bottom: 0.6rem; }
 .scale { margin-left: 1.4114%; white-space: nowrap; }
 .scale i { display: block; height: 0.35rem; border: solid var(--muted); border-width: 0 1px 1px; }
 /* The metre symbol keeps its case: an uppercased "100 M" is a different unit. */
@@ -99,7 +99,7 @@
 .dashboardBody { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
 .satellitePanel { min-width: 0; border-right: 1px solid var(--hairline); }
 .satellitePanel img { display: block; width: 100%; height: auto; aspect-ratio: 804 / 340; object-fit: contain; }
-.attribution { padding: 0.35rem 0.75rem; color: var(--muted); font-size: 0.65rem; line-height: 1.5; }
+.attribution { padding: 0.35rem 0.75rem; color: var(--muted); font-size: var(--label-size); line-height: 1.5; }
 .chartPanel { min-width: 0; padding: 0.9rem 1rem; }
 .chartPanel > .technicalLabel { color: var(--muted); }
 .chartBody { display: flex; gap: 1rem; align-items: center; margin-top: 0.8rem; }
@@ -107,17 +107,17 @@
 .donut svg { display: block; width: 100%; }
 .donut > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; }
 .donut strong { font-family: "Geologica", sans-serif; font-weight: 400; font-size: 1.35rem; }
-.donut span { color: var(--muted); font-size: 0.6rem; text-transform: uppercase; }
+.donut span { color: var(--muted); font-size: var(--label-size); text-transform: uppercase; }
 .low { --risk-color: var(--accent); }
 .medium { --risk-color: var(--paper); }
 .high { --risk-color: var(--muted); }
 .donut circle { stroke: var(--risk-color); }
 .indicators { flex: 1; width: 100%; min-width: 0; border-collapse: collapse; font-size: 0.75rem; }
 .indicators th { text-align: left; font-weight: 400; }
-.indicators thead { color: var(--muted); font-size: 0.65rem; letter-spacing: 0; }
+.indicators thead { color: var(--muted); letter-spacing: 0; }
 .indicators th, .indicators td { padding: 0.55rem 0.2rem; border-bottom: 1px solid var(--hairline); }
 .indicators td { text-align: right; font-variant-numeric: tabular-nums; }
-.indicators th small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.65rem; }
+.indicators th small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: var(--label-size); }
 .indicators i { display: inline-block; width: 0.4rem; height: 0.4rem; margin-right: 0.35rem; background: var(--risk-color); }
 .eventTable { width: calc(100% - 2rem); margin: 0.5rem 1rem 1rem; border-collapse: collapse; font-size: 0.8rem; }
 .eventTable th, .eventTable td { padding: 0.65rem 0.5rem; text-align: left; border-bottom: 1px solid var(--hairline); }
@@ -125,7 +125,7 @@
 
 .rasterCanvas { background: #000; }
 .rasterCanvas img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
-.legend { display: grid; gap: 0.65rem; padding: 0.75rem; border-top: 1px solid var(--hairline); color: var(--muted); font-family: ui-monospace, "SFMono-Regular", monospace; font-size: 0.65rem; line-height: 1.5; }
+.legend { display: grid; gap: 0.65rem; padding: 0.75rem; border-top: 1px solid var(--hairline); color: var(--muted); font-family: ui-monospace, "SFMono-Regular", monospace; font-size: var(--label-size); line-height: 1.5; }
 .rangeLegend { min-width: 0; }
 .colorScale { width: 100%; height: 0.35rem; border: 1px solid var(--hairline); }
 .rangeLegend > div:last-child { display: flex; justify-content: space-between; gap: 0.3rem; margin-top: 0.3rem; }
@@ -140,12 +140,13 @@
 .variableList { width: 100%; }
 .variableList > .technicalLabel { color: var(--muted); }
 .variableList ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.5rem; padding: 0; margin: 0.6rem 0 0; list-style: none; }
-.variableList li { padding: 0.3rem 0; border-bottom: 1px solid var(--hairline); color: var(--paper); font-size: 0.6rem; letter-spacing: 0; }
+.variableList li { padding: 0.3rem 0; border-bottom: 1px solid var(--hairline); color: var(--paper); letter-spacing: 0; }
 .model { width: 100%; text-align: center; }
-.model svg { display: block; width: 5rem; margin: 0 auto 0.6rem; fill: var(--graphite); stroke: var(--muted); stroke-width: 1; }
+.model svg { display: block; width: 5rem; margin: 0 auto 0.6rem; overflow: visible; fill: var(--graphite); stroke: var(--muted); stroke-width: 1; }
+.model path, .model circle { vector-effect: non-scaling-stroke; }
 .model circle:first-of-type { fill: var(--accent); stroke: var(--accent); }
 .model > span { display: block; color: var(--accent); font-size: 0.78rem; }
-.model small { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.65rem; }
+.model small { display: block; margin-top: 0.3rem; color: var(--muted); }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @container project-visual (max-width: 850px) {
@@ -181,7 +182,8 @@
   .landslidePipeline { grid-template-columns: 1fr; padding: 0.75rem; }
   .landslidePipeline > .mapPanel:first-child,
   .landslidePipeline > .mapPanel:last-child { grid-column: auto; grid-row: auto; }
-  .modelStage { grid-column: auto; grid-row: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0; border: 0; }
+  /* The variables column is the wider one, so its heading stays on one line at the label size. */
+  .modelStage { grid-column: auto; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 1rem; padding: 0; border: 0; }
   .landslidePipeline > .arrow:nth-child(2) { grid-column: 1; grid-row: 2; transform: rotate(90deg); }
   .landslidePipeline > .arrow:nth-child(4) { grid-column: 1; grid-row: 4; transform: rotate(90deg); }
   .landslidePipeline > .mapPanel:last-child { grid-row: 5; }
@@ -193,7 +195,6 @@
   .donut { flex-basis: 5.5rem; width: 5.5rem; }
   .donut strong { font-size: 1.15rem; }
   .indicators { font-size: 0.7rem; }
-  .indicators th small { font-size: 0.6rem; }
   .eventTable { font-size: 0.72rem; }
 }
 
@@ -209,6 +210,9 @@
 }
 
 @container project-visual (max-width: 340px) {
+  /* Six variable names need the full width at the label size. */
+  .modelStage { grid-template-columns: 1fr; }
+  .variableList, .model { grid-column: 1; }
   .chartBody { flex-direction: column; gap: 0.5rem; }
   .donut { width: 6rem; flex-basis: auto; }
   .indicators { flex: auto; }

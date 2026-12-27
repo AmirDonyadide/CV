@@ -74,6 +74,8 @@
 }
 
 .pathGraphic {
+  /* Pixels per drawing unit; ExperiencePath replaces it with the measured value. */
+  --svg-scale: 0.775;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -109,10 +111,12 @@
   stroke: rgba(69, 191, 230, 0.58);
 }
 
+/* Label sizes are divided by the drawing's scale, so they render at the shared
+   label size (11px) on screen at every column width. */
 .pathOrigin text,
-.pathDestination text {
+.nodeNote {
   fill: #7b858b;
-  font-size: 12px;
+  font-size: calc(var(--label-size) / var(--svg-scale));
 }
 
 .nodeHalo {
@@ -133,12 +137,12 @@
 
 .nodeIndex {
   fill: #7b858b;
-  font-size: 11px;
+  font-size: calc(var(--label-size) / var(--svg-scale));
 }
 
 .nodeLabel {
   fill: #c6cccf;
-  font-size: 13px;
+  font-size: calc(0.75rem / var(--svg-scale));
   letter-spacing: 0.045em;
 }
 

@@ -1,4 +1,5 @@
 import type { HeroCopy } from "./hero.types";
+import { Icon } from "../../components/icons/Icon";
 import styles from "./Hero.module.css";
 
 interface HeroMetadataProps {
@@ -21,9 +22,7 @@ export function HeroMetadata({ labels, scrollHint }: HeroMetadataProps) {
       ))}
       <span className={styles.scrollHint}>
         {scrollHint}
-        <svg viewBox="0 0 12 16" focusable="false">
-          <path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" />
-        </svg>
+        <Icon name="arrow-down" />
       </span>
     </div>
   );

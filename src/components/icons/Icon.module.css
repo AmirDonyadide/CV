@@ -1,0 +1,25 @@
+/* One line weight for every glyph. The stroke does not scale with the icon, so
+   a 16px link arrow and a 32px contact arrow share the same hairline. Set
+   --icon-size where a glyph is used; raise --icon-stroke to 1.5 from 32px up. */
+.icon {
+  display: block;
+  flex: none;
+  width: var(--icon-size, 1.25rem);
+  height: var(--icon-size, 1.25rem);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke, 1.25);
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.icon path,
+.icon circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.icon .dot {
+  fill: currentColor;
+  stroke: none;
+}

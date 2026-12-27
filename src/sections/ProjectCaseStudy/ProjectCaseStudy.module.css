@@ -249,10 +249,7 @@
 
 .heroLinks svg,
 .linksSection svg {
-  width: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
+  --icon-size: 1rem;
 }
 
 .primaryAction {
@@ -606,7 +603,8 @@
 }
 
 .nextProject svg {
-  width: 2.2rem;
+  --icon-size: 2rem;
+  --icon-stroke: 1.5;
   align-self: end;
 }
 
@@ -833,4 +831,4 @@
   text-decoration: underline;
   text-underline-offset: 0.25rem;
 }
-.sourceImageLink svg { width: 0.85rem; height: 0.85rem; fill: none; stroke: currentColor; stroke-width: 1; }
+.sourceImageLink svg { --icon-size: 0.875rem; }

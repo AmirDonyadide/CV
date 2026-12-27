@@ -1,6 +1,17 @@
+import { Icon } from "../../components/icons/Icon";
+import type { GlyphName } from "../../components/icons/glyphs";
 import type { Locale } from "../Hero/hero.types";
 import { technicalStackCopy } from "./technicalStack.copy";
 import styles from "./TechnicalStack.module.css";
+
+// One glyph from the geospatial family per skill group, keyed by group id.
+const groupGlyphs: Record<string, GlyphName> = {
+  programming: "code",
+  geospatial: "cartography",
+  "data-ml": "machine-learning",
+  web: "webgis",
+  engineering: "data-pipeline",
+};
 
 interface TechnicalStackProps {
   locale: Locale;
@@ -28,6 +39,7 @@ export function TechnicalStack({ locale }: TechnicalStackProps) {
             aria-labelledby={`${group.id}-stack-title`}
           >
             <header>
+              {groupGlyphs[group.id] ? <Icon className={styles.groupGlyph} name={groupGlyphs[group.id]} /> : null}
               <span>{group.number}</span>
               <h3 id={`${group.id}-stack-title`}>{group.title}</h3>
             </header>

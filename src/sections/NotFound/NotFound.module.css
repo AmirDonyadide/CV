@@ -74,6 +74,24 @@
   width: 4.5rem;
   height: 4.5rem;
   margin-bottom: clamp(3rem, 7vh, 5rem);
+  overflow: visible;
+}
+
+.coordinate path,
+.coordinate circle {
+  fill: none;
+  stroke: #aab1b5;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.coordinate .coordinateRing {
+  fill: var(--graphite);
+}
+
+.coordinate .coordinateCentre {
+  fill: var(--accent);
+  stroke: var(--accent);
 }
 
 .eyebrow {

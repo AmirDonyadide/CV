@@ -1,6 +1,9 @@
 import { NodeMask } from "../../geometry/NodeMask";
-import { point, polylinePath, segmentPath } from "../../geometry/geometry";
+import { arrowPath, point, polylinePath, segmentPath, type Point } from "../../geometry/geometry";
 import {
+  SYSTEM_HEADER,
+  SYSTEM_ROW_SIZE,
+  SYSTEM_SIDEBAR,
   middlePlane,
   spatialOutput,
   tableFrame,
@@ -12,12 +15,19 @@ import {
   buildModelEdges,
   buildModelConnections,
   systemFrame,
-  systemTransform,
   systemInput,
+  systemPane,
+  systemRows,
   spatialRoute,
+  mobilePlanes,
   mobileSpatialRoute,
-  mobileModel,
-  mobileModelVertices,
+  mobileSystemFrame,
+  mobileSystemPane,
+  mobileSystemRows,
+  mobileTable,
+  mobileTableRows,
+  mobileModelNodes,
+  mobileModelConnections,
 } from "./build.geometry";
 import styles from "./WhatIBuild.module.css";
 
@@ -97,6 +107,36 @@ const observationCoordinates = [
 
 const observationPoints = observationCoordinates.map(([u, v]) => pointOnPlane(bottomPlane, u, v));
 
+// Connector heads are open chevrons drawn as geometry (see geometry.chevronPath).
+const CONNECTOR_HEAD = [9, 5] as const;
+
+// Phone planes use the same bilinear placement as the desktop ones.
+const onPhonePlane = ([a, b, c, d]: readonly [Point, Point, Point, Point], u: number, v: number) => {
+  const x = (1 - u) * (1 - v) * a.x + u * (1 - v) * b.x + u * v * c.x + (1 - u) * v * d.x;
+  const y = (1 - u) * (1 - v) * a.y + u * (1 - v) * b.y + u * v * c.y + (1 - u) * v * d.y;
+  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+};
+const [phoneRasterPlane, phoneVectorPlane, phonePointPlane] = mobilePlanes;
+const phoneGridLines = [1 / 3, 2 / 3]
+  .flatMap((t) => [
+    [onPhonePlane(phoneRasterPlane, t, 0), onPhonePlane(phoneRasterPlane, t, 1)],
+    [onPhonePlane(phoneRasterPlane, 0, t), onPhonePlane(phoneRasterPlane, 1, t)],
+  ])
+  .map(([start, end]) => segmentPath({ start, end }))
+  .join("");
+// The filled cell sits in the far row, clear of the plane drawn below it.
+const phoneRasterCell = `${polylinePath([
+  onPhonePlane(phoneRasterPlane, 1 / 3, 0),
+  onPhonePlane(phoneRasterPlane, 2 / 3, 0),
+  onPhonePlane(phoneRasterPlane, 2 / 3, 1 / 3),
+  onPhonePlane(phoneRasterPlane, 1 / 3, 1 / 3),
+])}Z`;
+const phoneObservations = (
+  [
+    [0.2, 0.3], [0.45, 0.2], [0.72, 0.28], [0.3, 0.62], [0.55, 0.55], [0.8, 0.66], [0.5, 0.82],
+  ] as const
+).map(([u, v]) => onPhonePlane(phonePointPlane, u, v));
+
 function DesktopDefinitions() {
   return (
     <defs>
@@ -107,9 +147,6 @@ function DesktopDefinitions() {
         height={500}
       />
       <NodeMask id="build-model-node-mask" nodes={Object.values(buildModelNodes)} width={1600} height={500} />
-      <marker id="build-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-        <path d="M0 0L10 5 0 10z" fill="currentColor" stroke="none" />
-      </marker>
       <clipPath id="build-spatial-top-clip" clipPathUnits="userSpaceOnUse">
         <path d="M42 96l146-82 176 57-151 87z" />
       </clipPath>
@@ -118,6 +155,9 @@ function DesktopDefinitions() {
       </clipPath>
       <clipPath id="build-spatial-bottom-clip" clipPathUnits="userSpaceOnUse">
         <path d="M46 430l153-83 169 60-154 91z" />
+      </clipPath>
+      <clipPath id="build-system-pane-clip" clipPathUnits="userSpaceOnUse">
+        <rect {...systemPane} />
       </clipPath>
     </defs>
   );
@@ -136,13 +176,19 @@ function SpatialStageVisual() {
           height={190}
         />
         <clipPath id="build-responsive-vector-clip" clipPathUnits="userSpaceOnUse">
-          <path d="M4 91l110-42 102 38-111 45z" />
+          <path d={`${polylinePath(phoneVectorPlane)}Z`} />
         </clipPath>
       </defs>
       <g transform="translate(50 10)">
-        <path d="M4 46l110-42 102 38-111 45z" />
-        <path d="M4 91l110-42 102 38-111 45z" />
-        <path d="M4 136l110-42 102 38-111 45z" />
+        {/* Raster, vector and point planes, as in the desktop drawing. */}
+        <path className={styles.planeDetail} d={phoneGridLines} />
+        <path className={styles.cellFill} d={phoneRasterCell} />
+        {mobilePlanes.map((plane) => (
+          <path key={point(plane[0])} d={`${polylinePath(plane)}Z`} />
+        ))}
+        {phoneObservations.map((dot, index) => (
+          <circle className={styles.planeDot} key={point(dot)} cx={dot.x} cy={dot.y} r={index % 3 === 0 ? 2 : 1.4} />
+        ))}
         <g data-mobile-spatial-content clipPath="url(#build-responsive-vector-clip)">
           <path
             className={styles.accentPath}
@@ -165,63 +211,83 @@ function SpatialStageVisual() {
 }
 
 function IntelligenceStageVisual() {
+  const input = mobileModelNodes["0"].point;
+  const tableRight = mobileTable.x + mobileTable.width;
   return (
     <svg viewBox="0 0 320 210" role="presentation" focusable="false">
       <defs>
-        <NodeMask id="build-mobile-model-mask" nodes={[mobileModel]} width={320} height={210} />
+        <NodeMask id="build-mobile-model-mask" nodes={Object.values(mobileModelNodes)} width={320} height={210} />
       </defs>
-      <g transform="translate(32 0)">
-        <rect x="12" y="28" width="120" height="154" />
-        {[0, 1, 2, 3].map((row) => (
-          <g key={row}>
-            <rect x="26" y={44 + row * 34} width="22" height="20" />
-            <path d={`M60 ${54 + row * 34}h55`} />
-            <path className={styles.accentPath} d={`M84 ${61 + row * 34}h20`} />
+      <g transform="translate(20 0)">
+        <rect className={styles.dataFrame} {...mobileTable} />
+        {mobileTableRows.map((y) => (
+          <g key={y}>
+            <rect x={mobileTable.x + 14} y={y - 10} width="20" height="20" />
+            <path d={`M${mobileTable.x + 48} ${y - 3}h55`} />
+            <path className={styles.accentPath} d={`M${mobileTable.x + 48} ${y + 5}h${[30, 20, 36, 24][mobileTableRows.indexOf(y)]}`} />
           </g>
         ))}
-        <g mask="url(#build-mobile-model-mask)">
-          {[0, 1, 2, 3].map((row) => {
-            const y = 54 + row * 34;
-            return (
-              <path
-                className={row === 1 ? styles.accentPath : undefined}
-                key={row}
-                d={`M132 ${y}C166 ${y} 166 ${mobileModel.point.y} ${point(mobileModel.point)}`}
-              />
-            );
-          })}
-          <path d={`${polylinePath(mobileModelVertices)}Z`} />
-          {mobileModelVertices.map((vertex) => (
-            <path key={point(vertex)} d={segmentPath({ start: vertex, end: mobileModel.point })} />
+        <g className={styles.streams} mask="url(#build-mobile-model-mask)">
+          {mobileTableRows.map((y, row) => (
+            <path
+              className={row === 1 || row === 2 ? styles.accentPath : undefined}
+              key={y}
+              d={`M${tableRight} ${y}C${tableRight + 20} ${y} ${input.x - 18} ${input.y} ${point(input)}`}
+            />
           ))}
         </g>
-        <circle
-          className={styles.accentNode}
-          cx={mobileModel.point.x}
-          cy={mobileModel.point.y}
-          r={mobileModel.radius}
-        />
+        {mobileModelConnections.map(
+          ({ segment }, index) =>
+            segment && (
+              <path
+                className={buildModelEdges[index].accent ? styles.accentPath : undefined}
+                key={segmentPath(segment)}
+                d={segmentPath(segment)}
+              />
+            ),
+        )}
+        {Object.entries(mobileModelNodes).map(([id, node]) => (
+          <circle
+            className={node.accent ? styles.accentNode : styles.routePoint}
+            key={id}
+            cx={node.point.x}
+            cy={node.point.y}
+            r={node.radius}
+          />
+        ))}
       </g>
     </svg>
   );
 }
 
 function SystemsStageVisual() {
+  const frame = mobileSystemFrame;
+  const pane = mobileSystemPane;
+  const rightColumn = pane.x + pane.width;
   return (
     <svg viewBox="0 0 320 220" role="presentation" focusable="false">
-      <rect className={styles.systemOuter} x="26" y="16" width="268" height="188" rx="5" />
-      <path d="M26 43h268M67 43v161M258 43v161" />
-      <circle cx="39" cy="30" r="2.5" />
-      <circle cx="49" cy="30" r="2.5" />
-      <circle cx="59" cy="30" r="2.5" />
-      <path d="M82 169c30-67 57-37 76-89 18-48 58-38 91 12" />
-      <path d="M85 64c39 34 69 47 93 46 24-1 47 17 69 53" />
-      <path className={styles.accentSelection} d="M168 87l40-16 30 31-18 45-43 7-25-36z" />
-      {[0, 1, 2, 3].map((row) => (
-        <g key={row}>
-          <rect className={row === 1 ? styles.accentPath : undefined} x="39" y={62 + row * 31} width="7" height="7" />
-          <path d={`M51 ${66 + row * 31}h10`} />
-          <rect x="269" y={62 + row * 31} width="7" height="7" />
+      <defs>
+        <clipPath id="build-mobile-system-clip" clipPathUnits="userSpaceOnUse">
+          <rect {...pane} />
+        </clipPath>
+      </defs>
+      <rect className={styles.systemOuter} {...frame} rx="5" />
+      <path d={`M${frame.x} ${pane.y}h${frame.width}M${pane.x} ${pane.y}v${pane.height}M${rightColumn} ${pane.y}v${pane.height}`} />
+      {[13, 23, 33].map((offset) => (
+        <circle key={offset} cx={frame.x + offset} cy={frame.y + 14} r="2.5" />
+      ))}
+      {/* Map lines cross the whole pane; the clip trims them at its edge. */}
+      <g clipPath="url(#build-mobile-system-clip)">
+        <path d="M66 176c34-70 60-44 80-96 18-48 58-40 108 22" />
+        <path d="M66 58c44 36 76 50 104 50 28 0 54 20 84 60" />
+        <path className={styles.accentSelection} d="M162 87l40-16 30 31-18 45-43 7-25-36z" />
+      </g>
+      {mobileSystemRows.map(({ y, line }, row) => (
+        <g key={y}>
+          <rect className={row === 1 ? styles.accentPath : undefined} x={frame.x + 11} y={y} width="7" height="7" />
+          <path className={row === 1 ? styles.accentPath : undefined} d={`M${frame.x + 23} ${y + 3.5}h${line}`} />
+          <rect className={row === 3 ? styles.accentPath : undefined} x={rightColumn + 11} y={y} width="7" height="7" />
+          <path className={row === 3 ? styles.accentPath : undefined} d={`M${rightColumn + 23} ${y + 3.5}h${mobileSystemRows[(row + 2) % mobileSystemRows.length].line}`} />
         </g>
       ))}
     </svg>
@@ -256,8 +322,9 @@ export function WhatIBuildVisual() {
             <path data-layer-boundary d={`${polylinePath(middlePlane)}Z`} />
             <g data-spatial-content="middle" clipPath="url(#build-spatial-middle-clip)">
               <g mask="url(#build-spatial-node-mask)">
-                <path d="M70 281c32-49 75-56 119-28 40 25 80 17 133-25" />
-                <path d="M72 248c45-2 84-13 115-34 39-26 82-12 133 30" />
+                {/* Both lines cross the whole plane; the clip trims them at its edge. */}
+                <path d="M70 281c32-49 75-56 119-28 40 25 88 12 160-52" />
+                <path d="M58 250c50-3 96-14 129-36 39-26 90-14 178 56" />
                 <path className={styles.accentPath} d={polylinePath(spatialRoute)} />
               </g>
               {spatialRoute.map((node, index) => (
@@ -275,7 +342,7 @@ export function WhatIBuildVisual() {
           <g data-spatial-layer className={styles.spatialLayerBottom}>
             <path data-layer-boundary d="M46 430l153-83 169 60-154 91z" />
             <g data-spatial-content="bottom" clipPath="url(#build-spatial-bottom-clip)">
-              <path d="M70 444c44-58 96-69 151-35 43 27 80 19 121-9" />
+              <path d="M70 444c44-58 96-69 151-35 43 27 80 19 135-17" />
               <path d="M82 464c37-36 75-51 112-45 49 8 87-5 126-38" />
               {observationPoints.map(([cx, cy], index) => (
                 <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={index % 4 === 0 ? 2.5 : 1.5} />
@@ -286,11 +353,13 @@ export function WhatIBuildVisual() {
 
         <g className={styles.connector} data-flow-connector>
           <path
-            d={segmentPath({
-              start: { x: spatialOutput.x + 11, y: spatialOutput.y },
-              end: { x: tableInput.x - 12, y: tableInput.y },
-            })}
-            markerEnd="url(#build-arrow)"
+            d={arrowPath(
+              {
+                start: { x: spatialOutput.x + 11, y: spatialOutput.y },
+                end: { x: tableInput.x - 12, y: tableInput.y },
+              },
+              ...CONNECTOR_HEAD,
+            )}
           />
           <circle
             className={styles.accentFill}
@@ -308,9 +377,10 @@ export function WhatIBuildVisual() {
               <rect className={styles.dataFrame} {...tableFrame} />
               {tableRows.map(({ top, center }) => (
                 <g data-data-row key={top}>
-                  <rect x="486" y={top} width="42" height="36" />
-                  <path d={`M542 ${center}h68M626 ${center}h70`} />
-                  <path className={styles.accentPath} d={`M648 ${center}h20`} />
+                  <rect x={tableFrame.x + 14} y={top + 3} width="30" height="30" />
+                  {/* Value lines keep 14 units to the dividers and the frame. */}
+                  <path d={`M${tableFrame.x + 72} ${center}h60M${tableFrame.x + 160} ${center}h80`} />
+                  <path className={styles.accentPath} d={`M${tableFrame.x + 190} ${center}h20`} />
                 </g>
               ))}
               <path
@@ -361,60 +431,62 @@ export function WhatIBuildVisual() {
         <path
           className={`${styles.connector} ${styles.systemArrow}`}
           data-system-arrow
-          d={segmentPath({
-            start: {
-              x: buildModelNodes["5"].point.x + buildModelNodes["5"].radius + 8,
-              y: buildModelNodes["5"].point.y,
+          d={arrowPath(
+            {
+              start: {
+                x: buildModelNodes["5"].point.x + buildModelNodes["5"].radius + 8,
+                y: buildModelNodes["5"].point.y,
+              },
+              end: { x: systemInput.x - 12, y: systemInput.y },
             },
-            end: { x: systemInput.x - 12, y: systemInput.y },
-          })}
-          markerEnd="url(#build-arrow)"
+            ...CONNECTOR_HEAD,
+          )}
         />
 
-        <g
-          transform={`translate(${systemTransform.x} ${systemTransform.y}) scale(${systemTransform.scaleX} ${systemTransform.scaleY})`}
-        >
-          <g data-build-system>
-            <rect className={styles.systemOuter} {...systemFrame} rx="8" />
-            <path
-              d={`M${systemFrame.x} ${systemFrame.y + 32}h${systemFrame.width}M${systemFrame.x + 52} ${systemFrame.y + 32}v${systemFrame.height - 32}M${systemFrame.x + 278} ${systemFrame.y + 32}v${systemFrame.height - 32}`}
-            />
-            {[1244, 1257, 1270].map((x) => (
-              <circle
-                key={x}
-                r="3"
-                transform={`translate(${x} ${systemFrame.y + 16}) scale(${1 / systemTransform.scaleX} ${1 / systemTransform.scaleY})`}
+        <g data-build-system>
+          <rect className={styles.systemOuter} {...systemFrame} rx="8" />
+          <path
+            d={`M${systemFrame.x} ${systemPane.y}h${systemFrame.width}M${systemPane.x} ${systemPane.y}v${systemPane.height}M${systemPane.x + systemPane.width} ${systemPane.y}v${systemPane.height}`}
+          />
+          {[17, 29, 41].map((offset) => (
+            <circle key={offset} cx={systemFrame.x + offset} cy={systemFrame.y + SYSTEM_HEADER / 2} r="3" />
+          ))}
+          {systemRows.map((row) => (
+            <g data-system-control key={`left-${row.y}`}>
+              <rect
+                className={row.left.selected ? styles.accentPath : undefined}
+                x={systemFrame.x + 14}
+                y={row.y}
+                width={SYSTEM_ROW_SIZE}
+                height={SYSTEM_ROW_SIZE}
               />
-            ))}
-            {Array.from({ length: 7 }, (_, index) => (
-              <g data-system-control key={`left-${index}`}>
-                <rect
-                  className={index === 2 || index === 3 ? styles.accentPath : undefined}
-                  x="1244"
-                  y={110 + index * 38}
-                  width="9"
-                  height="9"
-                />
-                <path d={`M1260 ${115 + index * 38}h13`} />
-              </g>
-            ))}
-            <path d="M1300 352c34-83 70-56 88-135 18-77 74-76 116-10" />
-            <path d="M1310 116c42 43 79 68 111 77 36 10 59 43 72 92" />
-            <path d="M1316 378c45-27 85-38 120-27 29 9 50 5 70-12" />
-            <path className={styles.accentSelection} d="M1406 204l52-24 39 43-21 61-59 8-31-48z" />
-            {Array.from({ length: 7 }, (_, index) => (
-              <g data-system-control key={`right-${index}`}>
-                <rect
-                  className={index === 1 || index === 5 ? styles.accentPath : undefined}
-                  x="1524"
-                  y={110 + index * 38}
-                  width="9"
-                  height="9"
-                />
-                <path d={`M1540 ${115 + index * 38}h20`} />
-              </g>
-            ))}
+              <path
+                className={row.left.selected ? styles.accentPath : undefined}
+                d={`M${systemFrame.x + 31} ${row.y + SYSTEM_ROW_SIZE / 2}h${row.left.line}`}
+              />
+            </g>
+          ))}
+          <g clipPath="url(#build-system-pane-clip)">
+            <path d="M1214 372c40-92 88-70 110-148 22-78 84-78 128-14 20 30 34 52 64 62" />
+            <path d="M1250 87c40 50 86 80 126 90 46 12 80 44 140 60" />
+            <path d="M1240 425c50-40 100-56 144-42 40 12 78 6 132-30" />
+            <path className={styles.accentSelection} d="M1338 236l56-30 52 40-18 66-66 12-38-48z" />
           </g>
+          {systemRows.map((row) => (
+            <g data-system-control key={`right-${row.y}`}>
+              <rect
+                className={row.right.selected ? styles.accentPath : undefined}
+                x={systemFrame.x + systemFrame.width - SYSTEM_SIDEBAR + 14}
+                y={row.y}
+                width={SYSTEM_ROW_SIZE}
+                height={SYSTEM_ROW_SIZE}
+              />
+              <path
+                className={row.right.selected ? styles.accentPath : undefined}
+                d={`M${systemFrame.x + systemFrame.width - SYSTEM_SIDEBAR + 31} ${row.y + SYSTEM_ROW_SIZE / 2}h${row.right.line}`}
+              />
+            </g>
+          ))}
         </g>
       </svg>
     </div>

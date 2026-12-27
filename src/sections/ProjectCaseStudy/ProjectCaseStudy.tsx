@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
 import { ProjectEvidenceVisual } from "../../components/project-visuals/ProjectEvidenceVisual";
 import type { Locale } from "../Hero/hero.types";
@@ -18,22 +19,6 @@ interface ProjectCaseStudyProps {
 // One unbroken word this long cannot share the next-project link's display size
 // on a narrow screen; the stylesheet sizes those titles from the link instead.
 const hasLongWord = (text: string) => text.split(/[\s-]+/).some((word) => word.length > 20);
-
-function ExternalArrow() {
-  return (
-    <svg viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M3 15 15 3M7 3h8v8" />
-    </svg>
-  );
-}
-
-function InternalArrow() {
-  return (
-    <svg viewBox="0 0 24 18" aria-hidden="true">
-      <path d="M1 9h19M14 3l6 6-6 6" />
-    </svg>
-  );
-}
 
 function TextSection({
   id,
@@ -92,7 +77,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
                   rel="noreferrer"
                 >
                   <span>{link.label}</span>
-                  <ExternalArrow />
+                  <Icon name="arrow-up-right" />
                 </a>
               ))}
             </div>
@@ -187,7 +172,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
                   <figcaption>
                     <h3>{item.title}</h3>
                     <p>{item.caption}</p>
-                    <a className={styles.sourceImageLink} aria-label={`${ui.openImage}: ${item.title}`} href={item.src} target="_blank" rel="noreferrer">{ui.openImage}<ExternalArrow /></a>
+                    <a className={styles.sourceImageLink} aria-label={`${ui.openImage}: ${item.title}`} href={item.src} target="_blank" rel="noreferrer">{ui.openImage}<Icon name="arrow-up-right" /></a>
                   </figcaption>
                 </figure>
               ))}
@@ -200,14 +185,14 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               {project.links.map((link) => (
                 <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
                   <span>{link.label}</span>
-                  <ExternalArrow />
+                  <Icon name="arrow-up-right" />
                 </a>
               ))}
             </div>
             <a className={styles.nextProject} href={localizedHref(`/projects/${project.nextSlug}`, locale)}>
               <span>{ui.nextProject}</span>
               <strong data-long-word={hasLongWord(project.nextTitle) || undefined}>{project.nextTitle}</strong>
-              <InternalArrow />
+              <Icon name="arrow-right" />
             </a>
           </section>
         </div>

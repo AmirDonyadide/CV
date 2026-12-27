@@ -1,5 +1,25 @@
-import { resolveEdges, segmentPath } from "../../geometry/geometry";
-import { overviewArrows, coordinateCenter, gridCenter, heroDataFrame, heroSystemFrame } from "./hero.geometry";
+import { coordinateMark } from "../../geometry/coordinateMark";
+import { polylinePath, resolveEdges, segmentPath } from "../../geometry/geometry";
+import {
+  HERO_GRID_STEP,
+  HERO_SYSTEM_HEADER,
+  HERO_SYSTEM_SIDEBAR,
+  coordinateCenter,
+  gridCenter,
+  heroDataFrame,
+  heroDataRows,
+  heroGrid,
+  heroSystemFrame,
+  heroSystemPane,
+  heroSystemRows,
+  layerBoundary,
+  layerOutlines,
+  layerPoints,
+  layerRoute,
+  overviewArrows,
+  rasterCells,
+  rasterGridLines,
+} from "./hero.geometry";
 import styles from "./Hero.module.css";
 
 const points = [
@@ -7,11 +27,6 @@ const points = [
   [426, 326], [445, 267], [466, 310], [486, 285], [506, 342], [320, 354], [346, 374], [382, 360],
   [414, 382], [450, 356], [478, 378], [300, 402], [336, 424], [372, 408], [404, 438], [438, 414],
   [470, 445], [502, 408], [278, 448], [314, 468], [352, 456], [390, 478], [428, 462], [466, 486],
-];
-
-const rasterCells = [
-  [690, 278], [716, 278], [742, 304], [768, 330], [716, 356], [742, 356], [768, 382], [794, 382],
-  [716, 408], [742, 434], [768, 434], [794, 460], [820, 460], [690, 382], [820, 356], [846, 408],
 ];
 
 const modelPoints = [
@@ -27,17 +42,18 @@ const modelNodes = Object.fromEntries(modelPoints.map(([x,y], index) => [String(
 const modelConnections = resolveEdges(modelNodes, modelEdges.map(([from,to]) => ({from:String(from),to:String(to)})));
 const desktopArrows = overviewArrows(false);
 const mobileArrows = overviewArrows(true);
+const mark = coordinateMark();
+const gridColumns = heroGrid.width / HERO_GRID_STEP + 1;
+const gridRows = heroGrid.height / HERO_GRID_STEP + 1;
+const system = heroSystemFrame;
 
 export function HeroStage() {
   return (
     <div className={styles.stageShell} data-stage-shell aria-hidden="true">
       <svg className={styles.stage} viewBox="0 0 1600 620" role="presentation" focusable="false">
         <defs>
-          <marker id="sequence-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-          </marker>
           <clipPath id="system-viewport-clip">
-            <rect x="1240" y="260" width="218" height="210" rx="2" />
+            <rect {...heroSystemPane} />
           </clipPath>
         </defs>
 
@@ -53,9 +69,9 @@ export function HeroStage() {
           <g data-state-artwork="coordinate">
             <g data-coordinate-mark>
               <g transform={`translate(${coordinateCenter.x} ${coordinateCenter.y})`}>
-              <path d="M0 -62v124M-62 0h124" />
-              <circle r="9" fill="var(--graphite)" />
-              <circle className={styles.accentFill} r="4.5" />
+              <path d={mark.arms} />
+              <circle r={mark.ring} fill="var(--graphite)" />
+              <circle className={styles.accentFill} r={mark.centre} />
               </g>
             </g>
           </g>
@@ -78,31 +94,58 @@ export function HeroStage() {
 
         <g className={styles.layerGrid} data-layer="grid">
           <g data-state-artwork="grid">
-            {Array.from({ length: 9 }, (_, index) => (
-              <path data-grid-line key={`v-${index}`} d={`M${560 + index * 18} 280v184`} />
+            {Array.from({ length: gridColumns }, (_, index) => (
+              <path
+                data-grid-line
+                key={`v-${index}`}
+                d={`M${heroGrid.x + index * HERO_GRID_STEP} ${heroGrid.y}v${heroGrid.height}`}
+              />
             ))}
-            {Array.from({ length: 11 }, (_, index) => (
-              <path data-grid-line key={`h-${index}`} d={`M560 ${282 + index * 18}h144`} />
+            {Array.from({ length: gridRows }, (_, index) => (
+              <path
+                data-grid-line
+                key={`h-${index}`}
+                d={`M${heroGrid.x} ${heroGrid.y + index * HERO_GRID_STEP}h${heroGrid.width}`}
+              />
             ))}
-            <path className={styles.accentStroke} d={`M${gridCenter.x} 280v184M560 ${gridCenter.y}h144`} />
+            <path
+              className={styles.accentStroke}
+              d={`M${gridCenter.x} ${heroGrid.y}v${heroGrid.height}M${heroGrid.x} ${gridCenter.y}h${heroGrid.width}`}
+            />
             <circle className={styles.accentFill} cx={gridCenter.x} cy={gridCenter.y} r="3.5" />
           </g>
         </g>
 
         <g className={styles.layerSpatial} data-layer="layers">
           <g data-state-artwork="layers">
-            <path className={styles.mapOutline} data-vector-path d="M682 316l40-38 64 10 52 44-16 54 28 44-52 54-72-8-42-58 18-44z" />
-            <path data-vector-path d="M694 424c34-18 54-42 62-74 11-42 35-55 71-54" />
-            <path data-vector-path d="M708 456c31-22 62-29 92-26 22 2 37-5 47-20" />
-            {rasterCells.map(([x, y], index) => (
-              <rect
+            {/* Three planes: observations, vector features and a raster. The
+                outlines and grid are single paths with several subpaths, so the
+                reveal draws each group at once. */}
+            <path data-vector-path d={layerOutlines} />
+            <path data-vector-path d={layerBoundary} />
+            <path className={styles.accentStroke} data-vector-path d={polylinePath(layerRoute)} />
+            <path className={styles.rasterGrid} data-vector-path d={rasterGridLines} />
+            {rasterCells.map(({ d, accent }) => (
+              <path className={accent ? styles.accentRaster : styles.rasterCell} data-raster-cell key={d} d={d} />
+            ))}
+            {layerRoute.map(({ x, y }, index) => (
+              <circle
+                className={index === 2 ? styles.accentNode : styles.routeNode}
                 data-raster-cell
-                key={`${x}-${y}`}
-                className={index === 10 ? styles.accentRaster : undefined}
-                x={x}
-                y={y}
-                width="22"
-                height="22"
+                key={`route-${x}-${y}`}
+                cx={x}
+                cy={y}
+                r="3"
+              />
+            ))}
+            {layerPoints.map(({ x, y }, index) => (
+              <circle
+                className={index === 4 ? styles.accentFill : styles.layerDot}
+                data-raster-cell
+                key={`point-${x}-${y}`}
+                cx={x}
+                cy={y}
+                r={index % 3 === 0 ? 2.6 : 2}
               />
             ))}
           </g>
@@ -111,13 +154,22 @@ export function HeroStage() {
         <g className={styles.layerData} data-layer="data">
           <g data-state-artwork="data">
             <rect {...heroDataFrame} />
-            {Array.from({ length: 5 }, (_, index) => (
-              <g data-data-row key={`data-row-${298 + index * 32}`}>
-                <rect x="898" y={298 + index * 32} width="18" height="18" />
-                <path d={`M930 ${305 + index * 32}h72M930 ${312 + index * 32}h44`} />
+            {heroDataRows.map((row) => (
+              <g data-data-row key={`data-row-${row.y}`}>
+                <rect
+                  className={"selected" in row ? styles.accentStroke : undefined}
+                  x={heroDataFrame.x + 14}
+                  y={row.y}
+                  width="18"
+                  height="18"
+                />
+                <path
+                  className={"selected" in row ? styles.accentStroke : undefined}
+                  d={`M${heroDataFrame.x + 46} ${row.y + 6}h${row.lines[0]}`}
+                />
+                <path d={`M${heroDataFrame.x + 46} ${row.y + 13}h${row.lines[1]}`} />
               </g>
             ))}
-            <path className={styles.accentStroke} d="M916 371h86" />
           </g>
         </g>
 
@@ -133,27 +185,50 @@ export function HeroStage() {
 
         <g className={styles.layerSystem} data-layer="system">
           <g data-state-artwork="system">
-            <rect className={styles.systemOuter} {...heroSystemFrame} rx="8" />
-            <path d={`M${heroSystemFrame.x} ${heroSystemFrame.y+32}h${heroSystemFrame.width}M${heroSystemFrame.x+40} ${heroSystemFrame.y+32}v${heroSystemFrame.height-32}M${heroSystemFrame.x+292} ${heroSystemFrame.y+32}v${heroSystemFrame.height-32}`} />
-            <circle cx="1195" cy="254" r="3" />
-            <circle cx="1207" cy="254" r="3" />
-            <circle cx="1219" cy="254" r="3" />
-            {Array.from({ length: 6 }, (_, index) => (
-              <g key={`control-${index}`}>
-                <rect className={index === 2 ? styles.accentStroke : undefined} x="1190" y={294 + index * 31} width="9" height="9" rx="1" />
-                <path d={`M1207 ${299 + index * 31}h${index === 2 ? 0 : 44}`} />
+            <rect className={styles.systemOuter} {...system} rx="8" />
+            <path
+              d={`M${system.x} ${heroSystemPane.y}h${system.width}M${heroSystemPane.x} ${heroSystemPane.y}v${heroSystemPane.height}M${heroSystemPane.x + heroSystemPane.width} ${heroSystemPane.y}v${heroSystemPane.height}`}
+            />
+            {[17, 29, 41].map((offset) => (
+              <circle key={offset} cx={system.x + offset} cy={system.y + HERO_SYSTEM_HEADER / 2} r="3" />
+            ))}
+            {/* Sidebar rows stay inside their sidebar: a checkbox and a label line. */}
+            {heroSystemRows.map((row) => (
+              <g key={`left-${row.y}`}>
+                <rect
+                  className={row.left.selected ? styles.accentStroke : undefined}
+                  x={system.x + 12}
+                  y={row.y}
+                  width="9"
+                  height="9"
+                  rx="1"
+                />
+                <path
+                  className={row.left.selected ? styles.accentStroke : undefined}
+                  d={`M${system.x + 28} ${row.y + 4.5}h${row.left.line}`}
+                />
               </g>
             ))}
             <g clipPath="url(#system-viewport-clip)">
-              <path d="M1214 446c36-84 71-66 88-114 20-54 65-50 93-14 24 31 36 83 82 93" />
-              <path d="M1238 288c31 30 58 46 91 53 37 8 66 34 85 77" />
-              <path d="M1255 478c47-30 87-41 121-28 35 13 67 4 98-23" />
-              <path className={styles.accentSelection} d="M1342 350l52-24 40 42-22 59-58 8-32-48z" />
+              <path d="M1234 462c30-78 66-64 84-112 20-54 62-52 90-16 24 31 30 80 70 96" />
+              <path d="M1262 270c28 24 56 36 90 40 46 5 84 8 126 20" />
+              <path d="M1250 524c40-44 84-58 120-46 38 12 70 6 108-26" />
+              <path className={styles.accentSelection} d="M1326 352l52-24 40 42-22 59-58 8-32-48z" />
             </g>
-            {Array.from({ length: 6 }, (_, index) => (
-              <g key={`right-${index}`}>
-                <rect className={index === 1 || index === 4 ? styles.accentStroke : undefined} x="1484" y={294 + index * 31} width="9" height="9" rx="1" />
-                <path d={`M1501 ${299 + index * 31}h20`} />
+            {heroSystemRows.map((row) => (
+              <g key={`right-${row.y}`}>
+                <rect
+                  className={row.right.selected ? styles.accentStroke : undefined}
+                  x={system.x + system.width - HERO_SYSTEM_SIDEBAR + 12}
+                  y={row.y}
+                  width="9"
+                  height="9"
+                  rx="1"
+                />
+                <path
+                  className={row.right.selected ? styles.accentStroke : undefined}
+                  d={`M${system.x + system.width - HERO_SYSTEM_SIDEBAR + 28} ${row.y + 4.5}h${row.right.line}`}
+                />
               </g>
             ))}
           </g>

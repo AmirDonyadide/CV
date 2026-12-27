@@ -1,4 +1,4 @@
-import { rectangleAnchor, transformPoint, resolveEdges } from "../../geometry/geometry.ts";
+import { rectangleAnchor, transformPoint, resolveEdges, type Point } from "../../geometry/geometry.ts";
 
 export const middlePlane = [
   { x: 44, y: 261 },
@@ -56,37 +56,88 @@ export const buildModelEdges = [
   { from: "4", to: "5" },
 ];
 export const buildModelConnections = resolveEdges(buildModelNodes, buildModelEdges);
-export const systemFrame = { x: 1228, y: 54, width: 346, height: 370 };
-export const systemTransform = {
-  x: -379,
-  y: flowY - (systemFrame.y + systemFrame.height / 2),
-  scaleX: 1.245,
-  scaleY: 1,
+
+// The system window is drawn at its final size. It used to be a narrower
+// drawing stretched 1.245 times sideways, which made its checkboxes oblong.
+const SYSTEM_HEIGHT = 370;
+export const systemFrame = { x: 1150, y: flowY - SYSTEM_HEIGHT / 2, width: 430, height: SYSTEM_HEIGHT };
+export const SYSTEM_HEADER = 32;
+export const SYSTEM_SIDEBAR = 64;
+export const systemPane = {
+  x: systemFrame.x + SYSTEM_SIDEBAR,
+  y: systemFrame.y + SYSTEM_HEADER,
+  width: systemFrame.width - SYSTEM_SIDEBAR * 2,
+  height: systemFrame.height - SYSTEM_HEADER,
 };
-export const systemInput = transformPoint(rectangleAnchor(systemFrame, "left"), systemTransform);
+export const systemInput = rectangleAnchor(systemFrame, "left");
+const SYSTEM_ROW_LINES = [22, 16, 22, 13, 19, 15, 22, 17];
+export const SYSTEM_ROW_SIZE = 9;
+const SYSTEM_ROW_STEP = 40;
+/** The row the workflow arrow points at: the selected layer. */
+export const SYSTEM_AXIS_ROW = 3;
+/**
+ * Sidebar rows: a square checkbox and a label line that stays inside its
+ * sidebar. One row is centred on the workflow axis, so the arrow that reaches
+ * the window points at it.
+ */
+export const systemRows = SYSTEM_ROW_LINES.map((line, index) => ({
+  y: flowY - SYSTEM_ROW_SIZE / 2 + (index - SYSTEM_AXIS_ROW) * SYSTEM_ROW_STEP,
+  left: { line, selected: index === SYSTEM_AXIS_ROW },
+  right: { line: SYSTEM_ROW_LINES[(index + 2) % SYSTEM_ROW_LINES.length], selected: index === 1 || index === 5 },
+}));
+
+/** Route across the vector plane; every node sits at least 14 units inside the plane. */
 export const spatialRoute = [
-  [92, 278],
-  [123, 247],
-  [159, 255],
-  [185, 227],
-  [226, 239],
-  [268, 220],
-  [315, 237],
+  [104, 270],
+  [131, 246],
+  [163, 254],
+  [189, 228],
+  [228, 239],
+  [268, 222],
+  [306, 236],
 ].map(([x, y]) => ({ x, y }));
+
+// --- Phone illustrations (320-unit drawings) ---------------------------------
+export type Plane = readonly [Point, Point, Point, Point];
+const phonePlane = (top: number): Plane => [
+  { x: 4, y: top + 42 },
+  { x: 114, y: top },
+  { x: 216, y: top + 38 },
+  { x: 105, y: top + 83 },
+];
+/** Raster, vector and point planes of the phone drawing, from top to bottom. */
+export const mobilePlanes = [phonePlane(4), phonePlane(49), phonePlane(94)] as const;
 export const mobileSpatialRoute = [
-  [25, 117],
-  [52, 96],
-  [81, 104],
-  [111, 77],
-  [145, 90],
-  [188, 69],
+  [40, 98],
+  [70, 84],
+  [98, 96],
+  [124, 74],
+  [154, 88],
+  [180, 84],
 ].map(([x, y]) => ({ x, y }));
-export const mobileModel = { point: { x: 202, y: 106 }, radius: 8 };
-export const mobileModelVertices = [
-  [202, 52],
-  [241, 74],
-  [241, 124],
-  [202, 149],
-  [164, 124],
-  [164, 75],
-].map(([x, y]) => ({ x, y }));
+
+/** The phone system window and its map pane. */
+export const mobileSystemFrame = { x: 26, y: 16, width: 268, height: 188 };
+export const mobileSystemPane = { x: 66, y: 43, width: 188, height: 161 };
+export const mobileSystemRows = [11, 8, 11, 6, 9].map((line, index) => ({ y: 60 + index * 30, line }));
+
+export const mobileTable = { x: 12, y: 28, width: 120, height: 154 };
+export const mobileTableRows = [0, 1, 2, 3].map((row) => mobileTable.y + 26 + row * 34);
+const mobileBaseline = mobileTable.y + mobileTable.height / 2;
+// The phone model is the desktop graph at a smaller size: the same six nodes,
+// the same edges and the same accent axis.
+const mobileModelPoints = [
+  [168, mobileBaseline, true],
+  [200, mobileBaseline - 39, false],
+  [200, mobileBaseline + 39, false],
+  [232, mobileBaseline, true],
+  [254, mobileBaseline + 45, false],
+  [272, mobileBaseline, true],
+] as const;
+export const mobileModelNodes = Object.fromEntries(
+  mobileModelPoints.map(([x, y, accent], index) => [
+    String(index),
+    { point: { x, y }, radius: accent ? 6.5 : 5.5, accent },
+  ]),
+);
+export const mobileModelConnections = resolveEdges(mobileModelNodes, buildModelEdges);

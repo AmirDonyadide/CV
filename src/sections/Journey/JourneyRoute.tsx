@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { NodeMask } from "../../geometry/NodeMask";
 import { point } from "../../geometry/geometry";
-import { journeyNodes, journeySegments, journeySize } from "./journey.geometry";
+import { journeyArc, journeyNodes, journeySegments, journeySize } from "./journey.geometry";
 import styles from "./Journey.module.css";
 
 interface JourneyRouteProps {
@@ -28,7 +28,7 @@ export function JourneyRoute({ label }: JourneyRouteProps) {
         </linearGradient>
       </defs>
 
-      <path className={styles.geographicArc} d="M106 62C305 -37 473 -33 635 57" />
+      <path className={styles.geographicArc} d={journeyArc} />
 
       <g mask={`url(#${maskId})`}>
         {Object.entries(journeySegments).map(([id, d]) => (

@@ -272,7 +272,6 @@
 
 .sequenceArrows path {
   fill: none;
-  marker-end: url("#sequence-arrow");
   stroke: currentColor;
 }
 
@@ -302,13 +301,23 @@
   opacity: 0.58;
 }
 
-.layerSpatial rect {
-  fill: rgba(214, 221, 224, 0.08);
-  stroke: rgba(214, 221, 224, 0.2);
+.layerSpatial .rasterGrid {
+  stroke: #6e777d;
+  stroke-width: 0.8;
 }
 
-.mapOutline {
-  stroke-width: 1.35 !important;
+.layerSpatial .rasterCell {
+  fill: rgba(214, 221, 224, 0.12);
+  stroke: rgba(214, 221, 224, 0.28);
+}
+
+.layerSpatial .layerDot {
+  fill: #c1c7ca;
+  stroke: none;
+}
+
+.layerSpatial .routeNode {
+  fill: var(--graphite);
 }
 
 .layerData {
@@ -343,31 +352,31 @@
 }
 
 .hero[data-motion-mode="static"] .layerCoordinate {
-  transform: translateX(-15px);
+  transform: translateX(-53px);
 }
 
 .hero[data-motion-mode="static"] .layerPoints {
-  transform: translateX(-30px);
+  transform: translateX(-101px);
 }
 
 .hero[data-motion-mode="static"] .layerGrid {
-  transform: translateX(-45px);
+  transform: translateX(-124px);
 }
 
 .hero[data-motion-mode="static"] .layerSpatial {
-  transform: translateX(55px);
+  transform: translateX(-56px);
 }
 
 .hero[data-motion-mode="static"] .layerData {
-  transform: translateX(90px);
+  transform: translateX(-32px);
 }
 
 .hero[data-motion-mode="static"] .layerModel {
-  transform: translateX(225px);
+  transform: translateX(101px);
 }
 
 .hero[data-motion-mode="static"] .layerSystem {
-  transform: translateX(165px);
+  transform: translateX(68px);
 }
 
 .identity {
@@ -471,16 +480,6 @@
   color: var(--graphite);
 }
 
-:global(.icon) {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: 0 0 auto;
-}
-
-:global(.iconDown) {
-  transform: rotate(90deg);
-}
-
 .metadata {
   position: absolute;
   right: clamp(1.5rem, 3.4vw, 3.5rem);
@@ -532,11 +531,8 @@
 }
 
 .scrollHint svg {
-  width: 0.62rem;
-  height: 0.82rem;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.2;
+  --icon-size: 0.875rem;
+  color: var(--accent);
   animation: scroll-hint-nudge 1800ms ease-in-out 1600ms infinite;
 }
 
@@ -687,17 +683,6 @@
     border: 1px solid var(--hairline) !important;
   }
 
-  .menuButton svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  .menuButton path {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: square;
-    stroke-width: 1.4;
-  }
 
   .mobilePanel {
     position: absolute;
@@ -781,11 +766,27 @@
     font-size: var(--label-size);
   }
 
+  /* On a phone the stage is the band between the state label and the name.
+     The tallest artwork (the system window) covers 418 of the drawing's 620
+     units around row 381, so the drawing is 148% of the band high and hangs
+     with that row on the band's centre line. Nothing can then reach the label
+     or the name, whatever the screen height or the language. Wide phones stop
+     at the size the drawing had before. */
   .stageShell {
-    top: 5.5rem;
-    right: -18rem;
-    left: -18rem;
-    height: 53vh;
+    top: 8.5rem;
+    right: 0;
+    left: 0;
+    height: calc(max(57vh, 18rem) - 9.25rem);
+  }
+
+  .stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: auto;
+    height: min(148%, calc((100vw + 36rem) * 0.3875));
+    aspect-ratio: 1600 / 620;
+    transform: translate(-50%, -61.45%);
   }
 
   .hero[data-motion-mode="static"] .stageShell {
@@ -843,6 +844,34 @@
   .metadata p {
     grid-template-columns: 4.75rem 1fr;
     gap: 0.5rem;
+  }
+}
+
+/* With the scroll sequence the phone layout is a column: the stage takes the
+   space the identity leaves, so the band always ends above the name. The
+   identity keeps its place, 1.25rem above the bottom edge. */
+@media (max-width: 767px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .viewport {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stageShell {
+    position: relative;
+    top: auto;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    margin-top: 8.5rem;
+  }
+
+  .identity {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    flex: none;
+    margin: 0.75rem 1rem 1.25rem;
   }
 }
 
@@ -944,6 +973,14 @@
   }
 }
 
+/* On a short, narrow screen the state label sits top right; the overview goes
+   below it, not through it. */
+@media (max-height: 559px) and (max-width: 850px) {
+  .stageShell {
+    top: 7.25rem;
+  }
+}
+
 @media (max-width: 767px) and (max-height: 559px),
   (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .identity {
@@ -957,4 +994,4 @@
 .layerCoordinate circle:not(.accentFill) { fill: var(--graphite); }
 
 .stage path { fill: none; }
-.stage marker path { fill: var(--muted); stroke: none; }
+.stage .layerSpatial .rasterCell { fill: rgba(214, 221, 224, 0.12); }

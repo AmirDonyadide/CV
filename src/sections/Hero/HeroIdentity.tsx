@@ -1,5 +1,5 @@
 import type { HeroCopy } from "./hero.types";
-import { ArrowIcon } from "./ArrowIcon";
+import { Icon } from "../../components/icons/Icon";
 import styles from "./Hero.module.css";
 
 interface HeroIdentityProps {
@@ -29,14 +29,14 @@ export function HeroIdentity({ copy, cvHref, cvDetail, onExploreWork }: HeroIden
           }}
         >
           <span>{copy.exploreWork}</span>
-          <ArrowIcon />
+          <Icon name="arrow-right" />
         </a>
         <a className={styles.secondaryAction} href={cvHref} download>
           <span className={styles.actionLabel}>
             <span>{copy.downloadCv}</span>{" "}
             <small>{cvDetail}</small>
           </span>
-          <ArrowIcon direction="down" />
+          <Icon name="download" />
         </a>
       </div>
     </div>

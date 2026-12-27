@@ -1,4 +1,4 @@
-import { point, rectangleAnchor, segmentPath, polylinePath } from "../../geometry/geometry";
+import { arrowPath, point, rectangleAnchor, segmentPath, polylinePath } from "../../geometry/geometry";
 import {
   classifierImages,
   classifierBaseline,
@@ -9,12 +9,15 @@ import {
   landsatGrid,
   landsatOutput,
   landsatOutputAnchor,
+  landsatOutputGap,
   sliderBaseline,
   sliderRows,
+  yogaCard,
+  yogaDatabaseX,
   yogaPanel,
   yogaOutput,
+  yogaWindow,
 } from "./additional.geometry";
-import { useId } from "react";
 import type { AdditionalProjectId } from "./additionalWork.types";
 import styles from "./AdditionalWork.module.css";
 
@@ -25,11 +28,12 @@ interface AdditionalWorkVisualProps {
   title: string;
 }
 
-interface WorkflowGraphicProps {
-  markerId: string;
-}
+// Connectors end in the open chevron the other diagrams use. It is drawn as
+// geometry, so these drawings carry no marker, no definitions and no ids.
+const connector = (start: { x: number; y: number }, end: { x: number; y: number }) =>
+  arrowPath({ start, end }, 8, 4.5);
 
-function LandsatVisual({ markerId }: WorkflowGraphicProps) {
+function LandsatVisual() {
   return (
     <g>
       <g className={styles.layerStack}>
@@ -39,8 +43,7 @@ function LandsatVisual({ markerId }: WorkflowGraphicProps) {
       </g>
       <path
         className={styles.connector}
-        d={segmentPath({ start: { x: 194, y: landsatBaseline }, end: { x: landsatGrid.x - 10, y: landsatBaseline } })}
-        markerEnd={`url(#${markerId})`}
+        d={connector({ x: 194, y: landsatBaseline }, { x: landsatGrid.x - 10, y: landsatBaseline })}
       />
       <g className={styles.pixelGrid} transform={`translate(${landsatGrid.x} ${landsatGrid.y})`}>
         {Array.from({ length: 25 }, (_, index) => (
@@ -49,19 +52,19 @@ function LandsatVisual({ markerId }: WorkflowGraphicProps) {
       </g>
       <path
         className={styles.connector}
-        d={segmentPath({
-          start: { x: landsatGrid.x + landsatGrid.width + 16, y: landsatBaseline },
-          end: landsatOutputAnchor,
-        })}
-        markerEnd={`url(#${markerId})`}
+        d={connector(
+          { x: landsatGrid.x + landsatGrid.width + 16, y: landsatBaseline },
+          { x: landsatOutputAnchor.x - landsatOutputGap, y: landsatOutputAnchor.y },
+        )}
       />
       <path className={styles.outputShape} d={`${polylinePath(landsatOutput)}Z`} />
-      <path className={styles.accentPath} d={`M419 ${landsatBaseline + 21}c18-6 20-31 39-32 17 0 20 19 34 23`} />
+      {/* The curve keeps the same 12 units to both edges of the tilted sheet. */}
+      <path className={styles.accentPath} d={`M416 ${landsatBaseline + 21}c16-6 20-31 37-32 15 0 18 19 27 23`} />
     </g>
   );
 }
 
-function LayerAlteratorVisual({ markerId }: WorkflowGraphicProps) {
+function LayerAlteratorVisual() {
   return (
     <g>
       <g className={styles.pixelGrid} transform="translate(56 66)">
@@ -70,7 +73,7 @@ function LayerAlteratorVisual({ markerId }: WorkflowGraphicProps) {
         ))}
       </g>
       <path className={styles.maskShape} d="m82 82 64-9 31 50-42 39-70-22Z" />
-      <path className={styles.connector} d={`M184 ${sliderBaseline}h78`} markerEnd={`url(#${markerId})`} />
+      <path className={styles.connector} d={connector({ x: 184, y: sliderBaseline }, { x: 262, y: sliderBaseline })} />
       <g className={styles.ruleLines} transform="translate(278 0)">
         {sliderRows.map((node) => (
           <path key={node.y} d={`M0 ${node.y}h92`} />
@@ -79,7 +82,7 @@ function LayerAlteratorVisual({ markerId }: WorkflowGraphicProps) {
           <circle key={node.y} cx={node.x} cy={node.y} r="4" />
         ))}
       </g>
-      <path className={styles.connector} d={`M385 ${sliderBaseline}h54`} markerEnd={`url(#${markerId})`} />
+      <path className={styles.connector} d={connector({ x: 385, y: sliderBaseline }, { x: 439, y: sliderBaseline })} />
       <g className={styles.pixelGrid} transform="translate(452 66)">
         {Array.from({ length: 36 }, (_, index) => (
           <rect
@@ -96,33 +99,33 @@ function LayerAlteratorVisual({ markerId }: WorkflowGraphicProps) {
   );
 }
 
-function PoliYogaVisual({ markerId }: WorkflowGraphicProps) {
+function PoliYogaVisual() {
   return (
     <g>
-      <rect className={styles.browserFrame} x="62" y="62" width="472" height="126" rx="2" />
-      <path className={styles.guide} d="M62 87h472" />
+      <rect className={styles.browserFrame} {...yogaWindow} rx="2" />
+      <path className={styles.guide} d={`M${yogaWindow.x} 87h${yogaWindow.width}`} />
       <circle className={styles.node} cx="78" cy="75" r="3" />
       <circle className={styles.node} cx="90" cy="75" r="3" />
       <circle className={styles.node} cx="102" cy="75" r="3" />
-      <rect className={styles.panel} x="82" y="105" width="118" height="61" />
-      <circle className={styles.accentNode} cx="109" cy="129" r="11" />
-      <path className={styles.guide} d="M130 119h45M130 133h34M130 147h52" />
+      {/* Profile card, content panel and database sit 41 units inside the window on both sides. */}
+      <rect className={styles.panel} x={yogaCard.x} y={yogaCard.y} width={yogaCard.width} height={yogaCard.height} />
+      <circle className={styles.accentNode} cx={yogaCard.x + 27} cy={yogaCard.y + 24} r="11" />
+      <path className={styles.guide} d={`M${yogaCard.x + 48} 119h45M${yogaCard.x + 48} 133h34M${yogaCard.x + 48} 147h52`} />
       <rect className={styles.panel} {...yogaPanel} />
-      <path className={styles.guide} d="M236 122h102M236 138h72M236 154h89" />
-      <g transform={`translate(390 ${yogaOutput.y - 27.5})`}>
+      <path className={styles.guide} d={`M${yogaPanel.x + 18} 122h102M${yogaPanel.x + 18} 138h72M${yogaPanel.x + 18} 154h89`} />
+      <g transform={`translate(${yogaDatabaseX} ${yogaOutput.y - 27.5})`}>
         <ellipse className={styles.database} cx="44" cy="7" rx="38" ry="7" />
         <path className={styles.database} d="M6 7v34c0 4 17 7 38 7s38-3 38-7V7M6 24c0 4 17 7 38 7s38-3 38-7" />
       </g>
       <path
         className={styles.connector}
-        d={segmentPath({ start: yogaOutput, end: { x: 389, y: yogaOutput.y } })}
-        markerEnd={`url(#${markerId})`}
+        d={connector(yogaOutput, { x: yogaDatabaseX - 1, y: yogaOutput.y })}
       />
     </g>
   );
 }
 
-function ClassifierVisual({ markerId }: WorkflowGraphicProps) {
+function ClassifierVisual() {
   return (
     <g>
       <g className={styles.imageTiles} transform={`translate(${point(classifierImages)})`}>
@@ -135,11 +138,10 @@ function ClassifierVisual({ markerId }: WorkflowGraphicProps) {
       </g>
       <path
         className={styles.connector}
-        d={segmentPath({
-          start: { x: rectangleAnchor(classifierImages, "right").x + 13, y: classifierBaseline },
-          end: { x: classifierNodes["0-1"].point.x - classifierNodes["0-1"].radius - 15, y: classifierBaseline },
-        })}
-        markerEnd={`url(#${markerId})`}
+        d={connector(
+          { x: rectangleAnchor(classifierImages, "right").x + 13, y: classifierBaseline },
+          { x: classifierNodes["0-1"].point.x - classifierNodes["0-1"].radius - 15, y: classifierBaseline },
+        )}
       />
       <g className={styles.modelNodes}>
         {classifierConnections.map(
@@ -158,11 +160,10 @@ function ClassifierVisual({ markerId }: WorkflowGraphicProps) {
       </g>
       <path
         className={styles.connector}
-        d={segmentPath({
-          start: { x: classifierNodes["3-1"].point.x + classifierNodes["3-1"].radius + 12, y: classifierBaseline },
-          end: { x: classifierMatrix.x - 17, y: classifierBaseline },
-        })}
-        markerEnd={`url(#${markerId})`}
+        d={connector(
+          { x: classifierNodes["3-1"].point.x + classifierNodes["3-1"].radius + 12, y: classifierBaseline },
+          { x: classifierMatrix.x - 17, y: classifierBaseline },
+        )}
       />
       <g className={styles.matrix} transform={`translate(${point(classifierMatrix)})`}>
         <rect x="0" y="0" width="92" height="92" />
@@ -175,22 +176,16 @@ function ClassifierVisual({ markerId }: WorkflowGraphicProps) {
 }
 
 export function AdditionalWorkVisual({ id, label, steps, title }: AdditionalWorkVisualProps) {
-  const instanceId = useId().replaceAll(":", "");
-  const markerId = `additional-arrow-${id}-${instanceId}`;
-
   return (
     <figure className={styles.visual} aria-label={`${label}: ${title}`}>
       <figcaption>{label}</figcaption>
-      <svg viewBox="0 0 620 238" role="img" aria-hidden="true">
-        <defs>
-          <marker id={markerId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-            <path d="M0 0 6 3.5 0 7Z" />
-          </marker>
-        </defs>
-        {id === "landsat" && <LandsatVisual markerId={markerId} />}
-        {id === "layeralterator" && <LayerAlteratorVisual markerId={markerId} />}
-        {id === "poliyoga" && <PoliYogaVisual markerId={markerId} />}
-        {id === "classifier" && <ClassifierVisual markerId={markerId} />}
+      {/* The drawing is an illustration; the figure's label and the numbered
+          steps below carry its content. */}
+      <svg viewBox="0 0 620 238" aria-hidden="true" focusable="false">
+        {id === "landsat" && <LandsatVisual />}
+        {id === "layeralterator" && <LayerAlteratorVisual />}
+        {id === "poliyoga" && <PoliYogaVisual />}
+        {id === "classifier" && <ClassifierVisual />}
       </svg>
       <ol className={styles.previewSteps}>
         {steps.map((step, index) => (

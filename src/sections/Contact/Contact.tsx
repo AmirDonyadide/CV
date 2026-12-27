@@ -1,3 +1,4 @@
+import { Icon } from "../../components/icons/Icon";
 import { contactDetails } from "../../data/contact";
 import type { Locale } from "../Hero/hero.types";
 import { contactCopy } from "./contact.copy";
@@ -40,9 +41,8 @@ function ContactLink({
     >
       <span className={styles.linkLabel}>{label}</span>
       <span className={styles.linkDetail}>{detail}</span>
-      <svg className={styles.arrow} aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
+      {/* Every row here leaves the page: a mail application, another site, or a file. */}
+      <Icon className={styles.arrow} name={download ? "download" : "arrow-up-right"} />
     </a>
   );
 }

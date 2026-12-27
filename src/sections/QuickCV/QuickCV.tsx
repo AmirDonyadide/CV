@@ -1,3 +1,4 @@
+import { Icon } from "../../components/icons/Icon";
 import { contactDetails } from "../../data/contact";
 import { localizedHref } from "../../i18n/routing";
 import { contactCopy } from "../Contact/contact.copy";
@@ -16,14 +17,6 @@ interface QuickCVProps {
 }
 
 const locales: Locale[] = ["en", "de", "it"];
-
-function Arrow() {
-  return (
-    <svg className={styles.arrow} aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
 
 export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
   const ui = quickCvCopy[locale];
@@ -60,7 +53,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
                 {ui.downloadCv}{" "}
                 <span className={styles.downloadDetail}>{contact.downloadDetail}</span>
               </span>
-              <Arrow />
+              <Icon className={styles.arrow} name="download" />
             </a>
           </div>
         </nav>
@@ -160,7 +153,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
                 <span className={styles.projectNumber}>{project.number}</span>
                 <h3>{project.shortTitle}</h3>
                 <span className={styles.projectTitle}>{project.title}</span>
-                <span className={styles.projectAction}>{ui.viewProject}<Arrow /></span>
+                <span className={styles.projectAction}>{ui.viewProject}<Icon className={styles.arrow} name="arrow-right" /></span>
               </a>
             ))}
           </div>

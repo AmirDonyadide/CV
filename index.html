@@ -39,15 +39,19 @@
       .hero-prepaint-role{margin:clamp(1rem,2.2vh,1.5rem) 0 0;color:#abb2b6;font-size:clamp(1.05rem,1.42vw,1.65rem);font-weight:600;letter-spacing:-.025em}
       .hero-prepaint-tagline{margin:clamp(1rem,3.4vh,2.15rem) 0 0;color:#8d969d;font:clamp(.88rem,.95vw,1.12rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace}
       .hero-prepaint-actions{display:flex;align-items:stretch;gap:1rem;margin-top:clamp(1.8rem,5.8vh,3.65rem)}
-      .hero-prepaint-action{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;min-width:15.5rem;min-height:3.25rem;padding:.75rem 1.4rem;border:1px solid #737d83;color:#c4c9cc;font:.78rem/1 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace}
+      .hero-prepaint-action{display:flex;align-items:center;justify-content:space-between;gap:2.2rem;box-sizing:border-box;min-width:15.5rem;min-height:3.25rem;padding:.75rem 1.4rem;border:1px solid #737d83;color:#c4c9cc;font:.78rem/1 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace}
       .hero-prepaint-action:first-child{border-color:#45bfe6;color:#45bfe6}
       .hero-prepaint-action-label{display:grid;gap:.28rem;line-height:normal}
       .hero-prepaint-action small{color:#8d969d;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase}
-      .hero-prepaint-meta{position:absolute;right:clamp(1.5rem,3.4vw,3.5rem);bottom:clamp(2.25rem,5vh,4.1rem);display:grid;grid-template-columns:5.7rem 1fr;gap:.8rem;width:min(15rem,24vw);color:#929ba0;font:clamp(.6875rem,.72vw,.8rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
+      .hero-prepaint-action svg{flex:none;width:1.25rem;height:1.25rem;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.25}
+      .hero-prepaint-action path{vector-effect:non-scaling-stroke}
+      .hero-prepaint-meta{position:absolute;right:clamp(1.5rem,3.4vw,3.5rem);bottom:clamp(2.25rem,5vh,4.1rem);display:grid;grid-template-columns:5.7rem 1fr;align-content:start;gap:.8rem;width:min(15rem,24vw);min-height:3.25rem;box-sizing:border-box;color:#929ba0;font:clamp(.6875rem,.72vw,.8rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
       .hero-prepaint-meta strong{color:#45bfe6;font-weight:500;white-space:nowrap}
-      @media(max-width:1049px){.hero-prepaint-nav{grid-template-columns:1fr auto}.hero-prepaint-links,.hero-prepaint-languages,.hero-prepaint-skip{display:none}.hero-prepaint-menu{position:relative;display:grid}.hero-prepaint-meta{top:5.9rem;right:1.5rem;bottom:auto;width:13rem}}
-      @media(max-width:767px){.hero-prepaint-header{padding:1.15rem 1rem}.hero-prepaint-tools{gap:1rem}.hero-prepaint-quick{font-size:.6875rem}.hero-prepaint-identity{right:1rem;bottom:1.25rem;left:1rem;width:auto}.hero-prepaint-identity h1{max-width:none;font-size:clamp(2.55rem,11.6vw,4.4rem);line-height:.9;letter-spacing:.01em}.hero-prepaint-role{font-size:clamp(.95rem,4vw,1.15rem)}.hero-prepaint-tagline{margin-top:.75rem;font-size:.75rem}.hero-prepaint-actions{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1.3rem}.hero-prepaint-action{min-width:0;min-height:3.2rem;padding:.65rem .85rem;font-size:.6875rem}.hero-prepaint-meta{top:5.9rem;right:1rem;width:min(14rem,calc(100vw - 2rem));grid-template-columns:4.75rem 1fr;gap:.5rem;font-size:.6875rem}}
-      @media(max-width:359px){.hero-prepaint-actions{gap:.6rem}.hero-prepaint-action{padding:.65rem .6rem}.hero-prepaint-action small{font-size:.62rem}}
+      @media(max-width:1199px){.hero-prepaint-identity{width:min(44rem,76vw)}.hero-prepaint-meta{right:1.5rem;width:13rem}}
+      @media(max-width:1049px){.hero-prepaint-nav{grid-template-columns:1fr auto}.hero-prepaint-links,.hero-prepaint-languages,.hero-prepaint-skip{display:none}.hero-prepaint-menu{position:relative;display:grid}}
+      @media(max-width:850px){.hero-prepaint-meta{top:5.9rem;bottom:auto}}
+      @media(max-width:767px){.hero-prepaint-header{padding:1.15rem 1rem}.hero-prepaint-tools{gap:1rem}.hero-prepaint-quick{font-size:.6875rem}.hero-prepaint-identity{right:1rem;bottom:1.25rem;left:1rem;width:auto}.hero-prepaint-identity h1{max-width:none;font-size:clamp(2.55rem,11.6vw,4.4rem);line-height:.9;letter-spacing:.01em}.hero-prepaint-role{font-size:clamp(.95rem,4vw,1.15rem)}.hero-prepaint-tagline{margin-top:.75rem;font-size:.75rem}.hero-prepaint-actions{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1.3rem}.hero-prepaint-action{min-width:0;min-height:3.2rem;gap:.6rem;padding:.65rem .85rem;font-size:.6875rem}.hero-prepaint-meta{top:5.9rem;right:1rem;width:min(14rem,calc(100vw - 2rem));grid-template-columns:4.75rem 1fr;gap:.5rem;font-size:.6875rem}}
+      @media(max-width:359px){.hero-prepaint-actions{gap:.6rem}.hero-prepaint-action{gap:.5rem;padding:.65rem .6rem}.hero-prepaint-action small{font-size:.62rem}}
     </style>
     <meta name="author" content="Amirhossein Donyadidegan" />
     <meta name="robots" content="index,follow" />
@@ -76,7 +80,7 @@
     <link rel="canonical" href="https://amirdonyadide.com/" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0d0f'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2345bfe6'/%3E%3Cpath d='M32 10v15M32 39v15M10 32h15M39 32h15' stroke='%23f2f4f3' stroke-width='2'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0d0f'/%3E%3Cpath d='M32 8v12M32 44v12M8 32h12M44 32h12' stroke='%23f2f4f3' stroke-width='8'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2345bfe6'/%3E%3C/svg%3E"
     />
     <script id="structured-data" type="application/ld+json">
       {
@@ -115,8 +119,8 @@
         <p class="hero-prepaint-role" data-prepaint-key="role">Geospatial Data &amp; Software Engineer</p>
         <p class="hero-prepaint-tagline" data-prepaint-key="tagline">I build spatial data pipelines, models, and WebGIS applications.</p>
         <div class="hero-prepaint-actions">
-          <span class="hero-prepaint-action"><span data-prepaint-key="explore">Explore work</span> <b>→</b></span>
-          <span class="hero-prepaint-action"><span class="hero-prepaint-action-label"><span data-prepaint-key="download">Download CV</span><small data-prepaint-key="downloadDetail">PDF · German</small></span> <b>↓</b></span>
+          <span class="hero-prepaint-action"><span data-prepaint-key="explore">Explore work</span> <svg viewBox="0 0 24 24" data-prepaint-icon="arrow-right"><path d="M3.5 12h17M15 7.5l5.5 4.5-5.5 4.5" /></svg></span>
+          <span class="hero-prepaint-action"><span class="hero-prepaint-action-label"><span data-prepaint-key="download">Download CV</span><small data-prepaint-key="downloadDetail">PDF · German</small></span> <svg viewBox="0 0 24 24" data-prepaint-icon="download"><path d="M12 3.5v12.5M7.5 10.5l4.5 5.5 4.5-5.5M4.5 20.5h15" /></svg></span>
         </div>
       </div>
       <div class="hero-prepaint-meta"><span data-prepaint-key="state">STATE 01</span><strong data-prepaint-key="coordinate">COORDINATE</strong></div>

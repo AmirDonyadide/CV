@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Icon } from "../../components/icons/Icon";
 import type { Locale } from "../Hero/hero.types";
 import { additionalWorkCopy } from "./additionalWork.copy";
 import type { AdditionalProject, AdditionalProjectId } from "./additionalWork.types";
@@ -7,14 +8,6 @@ import styles from "./AdditionalWork.module.css";
 
 interface AdditionalWorkProps {
   locale: Locale;
-}
-
-function Arrow() {
-  return (
-    <svg viewBox="0 0 22 18" aria-hidden="true">
-      <path d="M1 9h18M13 3l6 6-6 6" />
-    </svg>
-  );
 }
 
 interface ProjectRowProps {
@@ -73,7 +66,7 @@ function ProjectRow({
             onFocus={onActivate}
           >
             <span>{openLabel}</span>
-            <Arrow />
+            <Icon name="arrow-up-right" />
           </a>
         ) : (
           <button
@@ -87,7 +80,10 @@ function ProjectRow({
             aria-label={`${privateLabel}: ${project.title}`}
           >
             <span>{privateLabel}</span>
-            <Arrow />
+            {/* Beside the list the control shows a workflow drawing; below the
+                rail breakpoint it opens that drawing in place. */}
+            <Icon className={styles.workflowGlyph} name="data-pipeline" />
+            <Icon className={styles.disclosureGlyph} name="chevron-down" />
           </button>
         )}
       </article>

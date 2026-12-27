@@ -79,12 +79,8 @@
 }
 
 .arrow {
-  width: 2.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.35;
+  --icon-size: 2rem;
+  --icon-stroke: 1.5;
   transition: color 180ms ease, transform 180ms ease;
 }
 
@@ -95,9 +91,15 @@
   color: var(--accent);
 }
 
+/* Each arrow moves the way it points: out of the page, or down to a file. */
 .contactLink:hover .arrow,
 .contactLink:focus-visible .arrow {
-  transform: translateX(0.3rem);
+  transform: translate(0.22rem, -0.22rem);
+}
+
+.contactLink:hover .arrow[data-icon="download"],
+.contactLink:focus-visible .arrow[data-icon="download"] {
+  transform: translateY(0.22rem);
 }
 
 .footer {
@@ -165,7 +167,8 @@
   }
 
   .arrow {
-    width: 1.5rem;
+    --icon-size: 1.5rem;
+    --icon-stroke: 1.25;
   }
 
   .footer {

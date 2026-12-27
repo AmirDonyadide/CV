@@ -5,16 +5,18 @@ import { projectVisualCopy } from "./projectVisual.copy";
 import { PipelineArrow, ProjectVisualFrame, TechnicalLabel } from "./VisualPrimitives";
 import styles from "./ProjectVisual.module.css";
 
+// A decision tree for the Random Forest step: one root, two branches, four
+// leaves, mirrored about the centre line of a 112 x 68 drawing.
 const treeNodes = Object.fromEntries(
   [
-    [55, 5],
-    [25, 30],
-    [85, 30],
-    [9, 59],
-    [43, 59],
-    [68, 59],
-    [102, 59],
-  ].map(([x, y], index) => [String(index), { point: { x, y }, radius: 3 }]),
+    [56, 6],
+    [28, 33],
+    [84, 33],
+    [12, 61],
+    [44, 61],
+    [68, 61],
+    [100, 61],
+  ].map(([x, y], index) => [String(index), { point: { x, y }, radius: 3.5 }]),
 );
 const treeEdges = resolveEdges(
   treeNodes,
@@ -46,7 +48,7 @@ export function LandslideProjectVisual({ locale, eager = false }: { locale: Loca
             </ul>
           </div>
           <div className={styles.model}>
-            <svg viewBox="0 0 110 66" aria-hidden="true">
+            <svg viewBox="0 0 112 68" aria-hidden="true" focusable="false">
               {treeEdges.map(
                 ({ segment }) => segment && <path key={segmentPath(segment)} d={segmentPath(segment)} fill="none" />,
               )}

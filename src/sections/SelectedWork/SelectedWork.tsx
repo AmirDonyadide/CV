@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
 import type { Locale } from "../Hero/hero.types";
 import { ProjectVisual } from "./ProjectVisuals";
@@ -8,22 +9,6 @@ import styles from "./SelectedWork.module.css";
 
 interface SelectedWorkProps {
   locale: Locale;
-}
-
-function ExternalArrow() {
-  return (
-    <svg viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M3 15 15 3M7 3h8v8" />
-    </svg>
-  );
-}
-
-function InternalArrow() {
-  return (
-    <svg viewBox="0 0 24 18" aria-hidden="true">
-      <path d="M1 9h19M14 3l6 6-6 6" />
-    </svg>
-  );
 }
 
 export function SelectedWork({ locale }: SelectedWorkProps) {
@@ -112,7 +97,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
               <div className={styles.evidenceLinks}>
                 <a className={styles.primaryLink} href={localizedHref(`/projects/${project.slug}`, locale)}>
                   <span>{copy.caseStudyCta}</span>
-                  <InternalArrow />
+                  <Icon name="arrow-right" />
                 </a>
                 {project.evidenceLinks.map((link) => (
                   <a
@@ -123,7 +108,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                     rel="noreferrer"
                   >
                     <span>{link.label}</span>
-                    <ExternalArrow />
+                    <Icon name="arrow-up-right" />
                   </a>
                 ))}
               </div>

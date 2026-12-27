@@ -248,10 +248,7 @@
 }
 
 .evidenceLinks svg {
-  width: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
+  --icon-size: 1rem;
 }
 
 .primaryLink {

@@ -398,4 +398,5 @@
 .desktopVisual .routePoint,
 .responsiveArtwork .routePoint { fill: var(--graphite); }
 
-.desktopVisual marker path { fill: var(--accent); stroke: none; }
+.responsiveArtwork .planeDetail { stroke: #535c62; stroke-width: 0.7; }
+.responsiveArtwork .planeDot { fill: #899299; stroke: none; }

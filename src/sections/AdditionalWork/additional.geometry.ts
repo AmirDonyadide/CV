@@ -16,7 +16,13 @@ export const classifierNodes = Object.fromEntries(
     ];
   }),
 );
+// Every node takes part in the network: the outer rows run straight through,
+// and the middle row gathers and spreads the signal. (Four nodes used to float
+// with no connection at all.)
 export const classifierEdges = [
+  ["0-0", "1-0"],
+  ["1-0", "2-0"],
+  ["2-0", "3-0"],
   ["0-0", "1-1"],
   ["1-1", "2-0"],
   ["2-0", "3-1"],
@@ -26,6 +32,9 @@ export const classifierEdges = [
   ["0-2", "1-1"],
   ["1-1", "2-2"],
   ["2-2", "3-1"],
+  ["0-2", "1-2"],
+  ["1-2", "2-2"],
+  ["2-2", "3-2"],
 ].map(([from, to]) => ({ from, to }));
 export const classifierConnections = resolveEdges(classifierNodes, classifierEdges);
 export const landsatBaseline = 118;
@@ -41,7 +50,15 @@ export const landsatOutputAnchor = {
   x: topLeft.x + ((bottomLeft.x - topLeft.x) * (landsatBaseline - topLeft.y)) / (bottomLeft.y - topLeft.y),
   y: landsatBaseline,
 };
+/** Where the connector stops: short of the output sheet, like every other connector. */
+export const landsatOutputGap = 8;
 export const sliderBaseline = 114.5;
 export const sliderRows = [12, 48, 76, 27].map((x, index) => ({ x, y: sliderBaseline + (index - 1.5) * 28 }));
-export const yogaPanel = { x: 218, y: 105, width: 138, height: 61 };
+// The window's content (card, panel, database) is 390 units wide and centred in it.
+export const yogaWindow = { x: 62, y: 62, width: 472, height: 126 };
+/** The database cylinder is 76 units wide and starts 6 units inside its group. */
+export const yogaDatabase = { inset: 6, width: 76 };
+export const yogaCard = { x: 103, y: 105, width: 118, height: 61 };
+export const yogaPanel = { x: 239, y: 105, width: 138, height: 61 };
+export const yogaDatabaseX = 411;
 export const yogaOutput = rectangleAnchor(yogaPanel, "right");

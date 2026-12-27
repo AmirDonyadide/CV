@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
 import type { HeroCopy, HeroNavigationTarget, Locale } from "./hero.types";
 import { useSiteHeader } from "./useSiteHeader";
@@ -131,9 +132,7 @@ export function HeroNavigation({
             aria-label={menuOpen ? copy.closeMenu : copy.menu}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-              <path d={menuOpen ? "M5 5l14 14M19 5 5 19" : "M4 8h16M4 16h16"} />
-            </svg>
+            <Icon name={menuOpen ? "close" : "menu"} />
           </button>
         </div>
 

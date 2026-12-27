@@ -1,6 +1,10 @@
+import { coordinateMark } from "../../geometry/coordinateMark";
 import { localizedHref } from "../../i18n/routing";
 import type { Locale } from "../Hero/hero.types";
 import styles from "./NotFound.module.css";
+
+// The hero's coordinate mark at a smaller size: same arms, ring and centre.
+const mark = coordinateMark(34);
 
 interface NotFoundProps {
   locale: Locale;
@@ -72,9 +76,9 @@ export function NotFound({ locale, onLocaleChange }: NotFoundProps) {
 
       <main className={styles.main}>
         <svg className={styles.coordinate} viewBox="-36 -36 72 72" aria-hidden="true" focusable="false">
-          <path d="M-36 0H36M0 -36V36" stroke="var(--hairline)" />
-          <circle r="10" fill="var(--accent)" opacity="0.08" />
-          <circle r="4" fill="var(--accent)" />
+          <path d={mark.arms} />
+          <circle className={styles.coordinateRing} r={mark.ring} />
+          <circle className={styles.coordinateCentre} r={mark.centre} />
         </svg>
         <p className={styles.eyebrow}>{content.code}</p>
         <h1>{content.heading}</h1>
