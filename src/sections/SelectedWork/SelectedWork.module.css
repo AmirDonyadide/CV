@@ -93,6 +93,27 @@
   font-weight: 500;
 }
 
+/* A line on the rule under the index: it follows the illustration of the current project. */
+.projectIndex li {
+  position: relative;
+}
+
+.projectIndex li::after {
+  position: absolute;
+  right: 0;
+  bottom: calc(-1.4rem - 1px);
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  content: "";
+}
+
+.projectIndex li[data-current]::after {
+  transform: scaleX(var(--story-progress, 0));
+}
+
 .visualStack {
   position: absolute;
   inset: 4.2rem 0 0;
@@ -103,6 +124,14 @@
   inset: 0;
   display: grid;
   align-content: center;
+}
+
+/* A preview stays inside the stage: in a low window its drawing takes what the
+   stage leaves after the preview's own text (about 12.5rem). */
+.visualScene figure[data-scene-id] {
+  width: 100%;
+  max-width: max(18rem, calc((88svh - 4.2rem - 12.5rem) / var(--scene-ratio, 0.6)));
+  margin-inline: auto;
 }
 
 .stories {
@@ -119,6 +148,25 @@
 
 .mobileVisual {
   display: none;
+}
+
+/* On the stage a story's text is held beside the illustration while its scene
+   plays: the page scrolls through the travel under the text. A text taller
+   than the window is held by its top, as far as its summary; one whose summary
+   does not fit either is not held (useHeldBlocks) and the story stays as it was. */
+.storyBody[data-held="true"] {
+  position: sticky;
+  top: max(5.5rem, calc((100svh - var(--held-height)) / 2));
+}
+
+.storyTravel {
+  display: none;
+}
+
+.storyBody[data-held="true"] + .storyTravel {
+  display: block;
+  flex: none;
+  height: 75svh;
 }
 
 .storyHeading {
@@ -302,6 +350,11 @@
     padding: 0 0 6rem;
   }
 
+  /* The wrapper of the text steps aside, so its parts can be ordered around the figure. */
+  .storyBody {
+    display: contents;
+  }
+
   /* Name the project before its figure so the figure is never read without context. */
   .storyHeading {
     order: -2;
@@ -375,6 +428,10 @@
   .projectStory {
     min-height: auto;
     padding: 0 0 6rem;
+  }
+
+  .storyBody {
+    display: contents;
   }
 
   /* Name the project before its figure so the figure is never read without context. */

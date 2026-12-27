@@ -1,9 +1,14 @@
-import { useEffect, useRef } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
 import { hashTargetId } from "../../motion/hashTarget";
+import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY } from "../../motion/layoutMode";
+import { watchHeldFocus } from "../../motion/revealHeldFocus";
+import { useMediaQuery } from "../../motion/useMediaQuery";
+import { sceneScrollDriverFor } from "../../scenes/sceneControllers";
 import { SceneExample, loadScene } from "../../scenes/SceneRenderer";
-import { caseStudyChapters, sceneAnchor, sceneCodes } from "../../scenes/scenes.registry";
+import { SceneScrollTrack, type TrackMode } from "../../scenes/SceneScrollTrack";
+import { caseStudyChapters, sceneAnchor, sceneCodes, type SceneId } from "../../scenes/scenes.registry";
 import { sceneTitles, sceneUiCopy } from "../../scenes/scenes.titles";
 import type { Locale } from "../Hero/hero.types";
 import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
@@ -17,6 +22,12 @@ interface ProjectCaseStudyProps {
   onLocaleChange: (locale: Locale) => void;
   slug: ProjectSlug;
 }
+
+/** Examples whose divider the visitor moves by hand. Scroll leaves them alone. */
+const handDriven: ReadonlySet<SceneId> = new Set<SceneId>(["se4g-compare"]);
+
+// The thesis page compares one drawing before and after generalization. Only that page loads it.
+const SplitMapFigure = lazy(() => import("../../scenes/nl2map/SplitMapFigure"));
 
 // One unbroken word this long cannot share the next-project link's display size
 // on a narrow screen; the stylesheet sizes those titles from the link instead.
@@ -49,15 +60,55 @@ function TextSection({
 /** Loads the drawing a case study opens on, so the page can paint its hero complete the first time. */
 export const loadHeroScene = (slug: ProjectSlug) => loadScene(caseStudyChapters[slug][0]);
 
+/**
+ * Takes the page to a section or an example. An example that scroll drives is
+ * reached at the start of its own stretch of scroll, where it shows its first
+ * step; everything else is scrolled into view.
+ */
+function goToTarget(target: HTMLElement, behavior: ScrollBehavior) {
+  const driver = sceneScrollDriverFor(target);
+  if (driver) driver.scrollToProgress(0, behavior);
+  else target.scrollIntoView({ behavior });
+}
+
 export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseStudyProps) {
   const articleRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const project = projectCaseStudies[locale][slug];
   const ui = caseStudyUiCopy[locale];
   const sceneUi = sceneUiCopy[locale];
   // The first chapter is the page's hero; the other two follow in "How it works".
   const [heroScene, ...laterScenes] = caseStudyChapters[slug];
+  const scrollDriven = laterScenes.filter((id) => !handDriven.has(id));
+  const wide = useMediaQuery(WIDE_LAYOUT_QUERY);
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  // The first example is held in view while it plays, and the title column is held beside it for as long.
+  const [heroHold, setHeroHold] = useState<{ mode: TrackMode; height: number; limit: number }>({ mode: "static", height: 0, limit: 0 });
+  const measureHero = useCallback((mode: TrackMode, height: number, limit: number) => {
+    setHeroHold((current) => (current.mode === mode && current.height === height && current.limit === limit ? current : { mode, height, limit }));
+  }, []);
 
   useCaseStudyMotion({ articleRef });
+
+  const followChapterLink = (event: MouseEvent<HTMLAnchorElement>, id: SceneId) => {
+    // A modified click opens the link elsewhere and is left to the browser.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const figure = document.getElementById(sceneAnchor(id));
+    if (!figure) return;
+    event.preventDefault();
+    window.history.pushState(window.history.state, "", `#${sceneAnchor(id)}`);
+    goToTarget(figure, reducedMotion ? "auto" : "smooth");
+    // As with a link the browser follows itself, the keyboard goes on from the example.
+    figure.focus({ preventScroll: true });
+  };
+
+  // The title column is held beside the first example. In a low window its links hang below the
+  // window for as long: a link that takes the focus there is brought into view.
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    return watchHeldFocus(hero);
+  }, []);
 
   // The page is rendered after the document has loaded, so the browser cannot
   // follow a link to one of its sections or examples by itself.
@@ -65,12 +116,12 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
     const target = document.getElementById(hashTargetId(window.location.hash));
     const article = articleRef.current;
     if (!target || !article) return;
-    target.scrollIntoView();
+    goToTarget(target, "auto");
     if (!("ResizeObserver" in window)) return;
 
     // The examples above the target are still loading and will take their full height.
     // The target is kept in place until the visitor takes over or the page has settled.
-    const observer = new ResizeObserver(() => target.scrollIntoView());
+    const observer = new ResizeObserver(() => goToTarget(target, "auto"));
     const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
     const release = () => {
       observer.disconnect();
@@ -90,7 +141,12 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
       <main ref={articleRef} className={styles.article} itemScope itemType="https://schema.org/CreativeWork">
         <div className={styles.progress} aria-hidden="true"><i /></div>
 
-        <header className={styles.caseHero}>
+        <header
+          ref={heroRef}
+          className={styles.caseHero}
+          data-hero-mode={heroHold.mode}
+          style={{ "--hero-held-height": heroHold.height > 0 ? `${heroHold.height}px` : "100svh", "--hero-hold-limit": `${heroHold.limit}px` } as CSSProperties}
+        >
           <div className={styles.heroCopy} data-case-reveal>
             <p className={styles.caseMeta}>
               <span>{project.number}</span>
@@ -116,7 +172,9 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
           </div>
 
           <div className={styles.heroMediaWrap} data-case-reveal>
-            <SceneExample id={heroScene} locale={locale} heading="h2" />
+            <SceneScrollTrack scenes={[heroScene]} onMeasure={measureHero}>
+              <SceneExample id={heroScene} locale={locale} heading="h2" />
+            </SceneScrollTrack>
           </div>
 
           {/* After the first example, so the drawing is the first thing under the title on a phone. */}
@@ -124,7 +182,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             <ol>
               {caseStudyChapters[slug].map((id) => (
                 <li key={id}>
-                  <a href={`#${sceneAnchor(id)}`}>
+                  <a href={`#${sceneAnchor(id)}`} onClick={(event) => followChapterLink(event, id)}>
                     <span aria-hidden="true">{sceneCodes[id]}</span>
                     {sceneTitles[locale][id].title}
                   </a>
@@ -205,9 +263,32 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               <p>{project.examplesIntro}</p>
             </div>
 
-            <div className={styles.examplesGrid}>
-              {laterScenes.map((id) => <SceneExample key={id} id={id} locale={locale} heading="h3" />)}
-            </div>
+            {slug === "nl2map" ? (
+              <div className={styles.comparison}>
+                {/* The figure's own box is kept while its drawing loads, so the examples below do not move. */}
+                <Suspense fallback={<div className={styles.comparisonLoading} role="status" aria-label={sceneUi.loading} />}>
+                  <SplitMapFigure locale={locale} heading="h3" />
+                </Suspense>
+              </div>
+            ) : null}
+
+            {wide ? (
+              // Side by side, the two examples are held together. Those that scroll drives play one
+              // after the other; one that is moved by hand can be moved for as long as they are held.
+              <SceneScrollTrack scenes={scrollDriven} className={styles.examplesGrid}>
+                {laterScenes.map((id) => <SceneExample key={id} id={id} locale={locale} heading="h3" />)}
+              </SceneScrollTrack>
+            ) : (
+              <div className={styles.examplesGrid}>
+                {laterScenes.map((id) => (handDriven.has(id) ? (
+                  <SceneExample key={id} id={id} locale={locale} heading="h3" />
+                ) : (
+                  <SceneScrollTrack key={id} scenes={[id]}>
+                    <SceneExample id={id} locale={locale} heading="h3" />
+                  </SceneScrollTrack>
+                )))}
+              </div>
+            )}
           </section>
 
           <section className={styles.linksSection} data-case-reveal aria-labelledby="project-links-title">

@@ -13,6 +13,8 @@ import { reflowCopy, reflowNames } from "../scenes/copy/poliyoga-reflow.copy.ts"
 import { compareCopy } from "../scenes/copy/se4g-compare.copy.ts";
 import { indicatorCopy } from "../scenes/copy/se4g-indicator.copy.ts";
 import { locateCopy } from "../scenes/copy/se4g-locate.copy.ts";
+import { fillSplitText, splitCopy } from "../scenes/copy/nl2map-split.copy.ts";
+import { splitCounts } from "../scenes/nl2map/split.model.ts";
 import { followedCell, followedIndex } from "../scenes/additional/ndvi.model.ts";
 import { fillSceneCopy, type LocalizedSceneCopy, type SceneCopy } from "../scenes/scene.types.ts";
 import {
@@ -302,4 +304,39 @@ test("case studies introduce their examples and no longer describe images that a
     assert.doesNotMatch(JSON.stringify([caseStudyUiCopy[locale], selectedWorkCopy[locale], additionalWorkCopy[locale], seoContent[locale]]), gone, locale);
     for (const key of ["visualEvidence", "openImage", "sourceImageLink"]) assert.ok(!(key in caseStudyUiCopy[locale]), `${locale} still has ${key}`);
   }
+});
+
+test("the before-and-after figure is worded in every language and filled from its geometry", () => {
+  const english = splitCopy.en;
+  const keys = Object.keys(english);
+  for (const locale of supportedLocales) {
+    const copy = splitCopy[locale];
+    sameMembers(Object.keys(copy), keys, `${locale}: keys of the before-and-after figure`);
+    for (const [key, text] of Object.entries(copy)) {
+      assert.ok(text.trim().length > 0, `${locale}.${key} is empty`);
+      // The same placeholders as in English, and every one of them is filled.
+      sameMembers([...slots(text)], [...slots(english[key as keyof typeof english])], `${locale}.${key} placeholders`);
+      const filled = fillSplitText(text, { ...splitCounts, original: 62, generalized: 38 });
+      assert.ok(!/[{}]/.test(filled), `${locale}.${key} keeps a placeholder: ${filled}`);
+    }
+    // The counts in the text are the counts of the drawing.
+    assert.match(fillSplitText(copy.footprints, splitCounts), /13 → 8/);
+    assert.match(fillSplitText(copy.corners, splitCounts), /118 → 46/);
+    // It says that the buildings are invented and that this is not what the thesis produced.
+    assert.match(copy.note, /invented|erfunden|inventat/i);
+    assert.match(copy.note, /not output|kein Ergebnis|né un output/);
+    assert.ok(sceneUiCopy[locale].dragHint.length > 0);
+  }
+  for (const locale of translations) {
+    for (const [key, text] of Object.entries(splitCopy[locale])) {
+      // "Original" is the same word in German.
+      if (locale === "de" && key === "original") continue;
+      assert.notEqual(text, english[key as keyof typeof english], `${locale}.${key} is still English`);
+    }
+    assert.notEqual(sceneUiCopy[locale].dragHint, sceneUiCopy.en.dragHint);
+  }
+  // Percent is set as each language sets it.
+  assert.match(fillSplitText(splitCopy.de.sliderValue, { original: 62, generalized: 38 }), /62 %, generalisiert 38 %/);
+  assert.match(fillSplitText(splitCopy.en.sliderValue, { original: 62, generalized: 38 }), /62%, generalized 38%/);
+  assert.match(fillSplitText(splitCopy.it.sliderValue, { original: 62, generalized: 38 }), /62%, generalizzata 38%/);
 });

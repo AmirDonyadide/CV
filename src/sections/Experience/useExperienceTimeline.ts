@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { deferUntilNearViewport } from "../../motion/deferUntilNearViewport";
 import { loadGsap } from "../../motion/loadGsap";
+import { requestScrollRefresh } from "../../motion/scrollRefresh";
 
 interface UseExperienceTimelineOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
@@ -116,8 +117,9 @@ export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptio
       );
       }, section);
 
+      // The section is bound when the page comes near it, often in mid-scroll: the measurement waits for the scroll to end.
       document.fonts.ready.then(() => {
-        if (active) ScrollTrigger.refresh();
+        if (active) requestScrollRefresh();
       });
 
       disposeAnimation = () => {

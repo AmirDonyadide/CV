@@ -14,7 +14,8 @@ and flagship project case studies.
 - Continuous “What I Build” workflow connecting spatial information, data and
   intelligence, and software systems without a card grid.
 - Scroll-driven Selected Work sequence with one illustrated example and a technical
-  summary each for NL2MAP, SE4G, and landslide susceptibility mapping.
+  summary each for NL2MAP, SE4G, and landslide susceptibility mapping. The text of
+  the project in view is held beside the stage while scroll plays its illustration.
 - Dedicated case studies at `/projects/nl2map`, `/projects/se4g`, and
   `/projects/landslide`, with route-specific metadata and direct static-host entry pages.
 - Scroll-linked Experience timeline with a semantic mobile fallback and SAFE as
@@ -45,9 +46,20 @@ and flagship project case studies.
 - Thirteen illustrated examples in place of project imagery: three per case
   study (the first is the page's hero) and one per Additional Work project.
   Each is an original inline-SVG drawing of invented geometry with four named
-  steps, keyboard and touch step buttons, a key, and a note on what is
-  invented and what the project verified. No screenshot, raster, study
-  stimulus or traced source geometry is published.
+  steps, a key, and a note on what is invented and what the project verified.
+  No screenshot, raster, study stimulus or traced source geometry is published.
+- Scroll plays the examples: a figure is held in view while the page scrolls
+  through its four steps, and its step buttons scroll to a step instead of
+  animating it. Where a figure does not fit the window, and with reduced motion,
+  nothing is held and the step buttons work as before.
+- Additional Work cards can be used anywhere to show their example. Beside the
+  list (from 1100 px, in a window tall enough to show an example whole) scroll
+  picks the example and plays it, and a card used with the keyboard moves the
+  focus to its example; below that width the example opens under its card.
+- Two drawings are moved by hand: a before-and-after figure on the thesis page
+  (one invented group of buildings, original and generalized) and the layer
+  comparison on the SE4G page. Their divider can be dragged, moved with the
+  keyboard, or sent to either end with a button.
 - Persistent site header on the homepage: transparent over the Hero, then a
   compact bar that hides while reading down and returns on scroll-up or keyboard
   focus, with the current section marked. Section jumps are added to the browser
@@ -67,13 +79,15 @@ and flagship project case studies.
   responsive SVG compositions, and lighter scroll timeline.
 - `src/sections/SelectedWork/` contains the flagship homepage sequence.
 - `src/sections/ProjectCaseStudy/` contains localized, data-driven case-study pages,
-  their three illustrated examples with chapter links, and restrained reveal motion.
+  their three illustrated examples with chapter links, the scroll tracks that hold
+  them, and restrained reveal motion.
 - `src/sections/Experience/` contains the localized experience data, SVG career
   trajectory, and responsive GSAP timeline.
 - `src/sections/Journey/` contains the localized education data, abstract SVG
   route, and lightweight responsive journey motion.
-- `src/sections/AdditionalWork/` contains localized secondary-project data and the
-  editorial index rows with their example and repository controls.
+- `src/sections/AdditionalWork/` contains localized secondary-project data, the
+  editorial index rows with their example and repository controls, and
+  `useAdditionalWorkScroll.ts`, which lets scroll pick and play the example beside the list.
 - `src/scenes/` contains the illustrated examples. `scenes.registry.ts` lists the
   thirteen scene ids, their chapter order and their modules; each scene has a
   model (`*.model.ts`, a pure function from one progress value in [0, 1] to
@@ -81,6 +95,9 @@ and flagship project case studies.
   (`*Scene.tsx`) and its text in `copy/`. `useScene.ts` paints a model's frame
   straight to the DOM and `sceneControllers.ts` exposes `setProgress` for each
   mounted scene; `SceneRenderer.tsx` loads each drawing as its own chunk.
+  `SceneScrollTrack.tsx` binds the scenes inside it to the scroll position and
+  holds them in view; `nl2map/SplitMapFigure.tsx` is the before-and-after figure
+  and `useDividerDrag.ts` the pointer handling it shares with the layer comparison.
 - `src/sections/TechnicalStack/` contains the localized, evidence-led skill index.
 - `src/sections/Contact/` contains the calm final contact composition.
 - `src/sections/QuickCV/` contains the no-animation, recruiter-focused CV route.
@@ -90,6 +107,12 @@ and flagship project case studies.
   `localization.test.ts` keeps the three languages and the `index.html` mirrors in step.
 - `src/seo/` contains shared localized metadata, language alternates, and runtime SEO updates.
 - `src/motion/` contains the shared deferred-activation and lazy GSAP runtime helpers.
+  `scrollTrack.ts` is the tested arithmetic that turns a scroll position into a
+  scene's progress, `follower.ts` joins wheel steps into one move, and
+  `useHeldBlocks.ts` marks the blocks that fit the window and can be held.
+  `watchScroll.ts` tells the scroll-driven blocks when to read the layout again,
+  `scrollPageTo.ts` scrolls to a step or a card, and `revealHeldFocus.ts` brings
+  a focused control of a held block into view.
   `siteHeaderState.ts` and `scrollMemory.ts` hold the tested header visibility,
   current-section, scroll-restoration, and history rules; `readingAnchor.ts` keeps
   the block being read in view when the language changes on a text page.

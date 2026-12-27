@@ -25,6 +25,8 @@ export interface SceneUiCopy {
   howItWorks: string;
   /** Accessible name of the chapter links. */
   chaptersLabel: string;
+  /** Under a drawing whose divider the visitor moves. */
+  dragHint: string;
 }
 
 export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
@@ -36,6 +38,7 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     loadFailed: "The drawing could not be loaded. The example in words:",
     howItWorks: "How it works",
     chaptersLabel: "Examples on this page",
+    dragHint: "Drag to compare",
   },
   de: {
     illustrative: "Illustratives Beispiel",
@@ -45,6 +48,7 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     loadFailed: "Die Zeichnung konnte nicht geladen werden. Das Beispiel in Worten:",
     howItWorks: "So funktioniert es",
     chaptersLabel: "Beispiele auf dieser Seite",
+    dragHint: "Zum Vergleichen ziehen",
   },
   it: {
     illustrative: "Esempio illustrativo",
@@ -54,6 +58,7 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     loadFailed: "Non è stato possibile caricare il disegno. L’esempio a parole:",
     howItWorks: "Come funziona",
     chaptersLabel: "Esempi in questa pagina",
+    dragHint: "Trascina per confrontare",
   },
 };
 

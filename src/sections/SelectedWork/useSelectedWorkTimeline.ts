@@ -3,7 +3,11 @@ import type { ScrollTrigger as ScrollTriggerInstance } from "gsap/ScrollTrigger"
 import { deferUntilNearViewport } from "../../motion/deferUntilNearViewport";
 import type { SelectedWorkLayout } from "../../motion/layoutMode";
 import { loadGsap } from "../../motion/loadGsap";
+import { scrollPageTo } from "../../motion/scrollPageTo";
+import { requestScrollRefresh } from "../../motion/scrollRefresh";
+import { heldProgress, heldScrollOffset, stretchProgress } from "../../motion/scrollTrack";
 import { activeStoryIndex, storyProgress } from "../../motion/storyProgress";
+import { SCENE_READY_EVENT, registerSceneScrollDriver } from "../../scenes/sceneControllers";
 
 interface UseSelectedWorkTimelineOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
@@ -17,9 +21,9 @@ interface UseSelectedWorkTimelineOptions {
   onStageChange: (active: number, leaving: number | null) => void;
   /**
    * Called on every scroll update of the stage with the active project and
-   * how far the reader is through its story (0 to 1). It runs whether or not
-   * the active project changed, so a scene can follow the scroll. Phase 07
-   * connects it; nothing listens yet.
+   * how far the reader is through the stretch of scroll its scene plays over
+   * (0 to 1): the travel of the story's held text, or most of the story where
+   * the text is not held. It runs whether or not the active project changed.
    */
   onStoryProgress?: (active: number, progress: number) => void;
 }
@@ -96,11 +100,23 @@ export function useSelectedWorkTimeline({
         let storyStarts: number[] = [];
         let sequenceEnd = 0;
         let previewTimeline: ReturnType<typeof gsap.timeline> | null = null;
+        // Where each story's text is held, and how far the page scrolls while it is: null where the text is not held.
+        let holds: ({ holdAt: number; held: number; height: number } | null)[] = [];
 
         const updateStoryStarts = () => {
           storyStarts = stories.map((story) => story.getBoundingClientRect().top + window.scrollY);
           const last = stories[stories.length - 1];
           sequenceEnd = last ? last.getBoundingClientRect().bottom + window.scrollY : 0;
+          holds = stories.map((story) => {
+            const body = story.querySelector<HTMLElement>("[data-story-body]");
+            const travel = story.querySelector<HTMLElement>("[data-story-travel]");
+            if (!body || !travel || body.dataset.held !== "true") return null;
+            return {
+              holdAt: Number.parseFloat(getComputedStyle(body).top) || 0,
+              held: body.offsetHeight,
+              height: travel.getBoundingClientRect().bottom - story.getBoundingClientRect().top,
+            };
+          });
         };
 
         const readingLine = () => window.scrollY + window.innerHeight * READING_LINE;
@@ -110,6 +126,8 @@ export function useSelectedWorkTimeline({
           scenes.forEach((scene, index) => {
             scene.setAttribute("aria-hidden", index === nextIndex ? "false" : "true");
           });
+          // The current entry of the index carries the line that follows its scene.
+          indexItems.forEach((item, index) => item.toggleAttribute("data-current", index === nextIndex));
         };
 
         // Project selection. An unchanged project returns early here; the
@@ -180,8 +198,43 @@ export function useSelectedWorkTimeline({
           if (!report) return;
           const line = readingLine();
           const index = activeStoryIndex(line, storyStarts);
-          report(index, storyProgress(line, storyStarts[index], storyStarts[index + 1] ?? sequenceEnd));
+          const hold = holds[index];
+          // A held story plays its scene while its text stays in place. One that is not held
+          // plays it through the middle of the story, with the result on screen for the rest.
+          const progress = hold
+            ? heldProgress({ ...hold, top: storyStarts[index] - window.scrollY })
+            : Math.min(1, Math.max(0, (storyProgress(line, storyStarts[index], storyStarts[index + 1] ?? sequenceEnd) - 0.1) / 0.62));
+          report(index, progress);
         };
+
+        // The page offset at which a story's scene shows `progress`: the inverse of the report above.
+        const storyOffset = (index: number, progress: number) => {
+          const hold = holds[index];
+          const start = storyStarts[index];
+          if (hold) return heldScrollOffset(start, hold, stretchProgress(progress));
+          const end = storyStarts[index + 1] ?? sequenceEnd;
+          return start + (0.1 + 0.62 * stretchProgress(progress)) * (end - start) - window.innerHeight * READING_LINE;
+        };
+        // An illustration on the stage is driven by scroll, and says so: the page can then be taken
+        // back to the place where it shows a given progress (after a change of language).
+        const drivers = new Map<Element, () => void>();
+        const bindStaged = () => {
+          // An illustration that has left the stage is let go.
+          drivers.forEach((unregister, figure) => {
+            if (figure.isConnected) return;
+            unregister();
+            drivers.delete(figure);
+          });
+          scenes.forEach((slot, index) => {
+            const figure = slot.querySelector("figure[data-scene-id]");
+            if (!figure || drivers.has(figure)) return;
+            drivers.set(figure, registerSceneScrollDriver(figure, {
+              scrollToProgress: (progress, behavior = "smooth") => scrollPageTo(storyOffset(index, progress), behavior),
+            }));
+          });
+        };
+        bindStaged();
+        section.addEventListener(SCENE_READY_EVENT, bindStaged);
 
         const update = (immediate = false, index = resolveActiveIndex()) => {
           setProjectState(index, immediate);
@@ -210,13 +263,16 @@ export function useSelectedWorkTimeline({
         });
 
         return () => {
+          section.removeEventListener(SCENE_READY_EVENT, bindStaged);
+          drivers.forEach((unregister) => unregister());
           previewTimeline?.kill();
           trigger.kill();
         };
       }, section);
 
+      // The section is bound when the page comes near it, often in mid-scroll: the measurement waits for the scroll to end.
       document.fonts.ready.then(() => {
-        if (active) ScrollTrigger.refresh();
+        if (active) requestScrollRefresh();
       });
 
       disposeAnimation = () => {

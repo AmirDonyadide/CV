@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { deferUntilNearViewport } from "../../motion/deferUntilNearViewport";
 import { loadGsap } from "../../motion/loadGsap";
+import { requestScrollRefresh } from "../../motion/scrollRefresh";
 
 interface UseJourneyTimelineOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
@@ -14,7 +15,7 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
     let active = true;
     let disposeAnimation = () => {};
     const activate = async () => {
-      const { gsap, ScrollTrigger } = await loadGsap();
+      const { gsap } = await loadGsap();
       if (!active) return;
 
       const media = gsap.matchMedia();
@@ -105,8 +106,9 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
       );
       }, section);
 
+      // The section is bound when the page comes near it, often in mid-scroll: the measurement waits for the scroll to end.
       document.fonts.ready.then(() => {
-        if (active) ScrollTrigger.refresh();
+        if (active) requestScrollRefresh();
       });
 
       disposeAnimation = () => {

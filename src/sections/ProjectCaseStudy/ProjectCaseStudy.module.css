@@ -143,7 +143,8 @@
   grid-template-rows: 1fr auto;
   align-items: center;
   gap: clamp(2.25rem, 4vh, 3.25rem) clamp(3rem, 6vw, 8rem);
-  padding: clamp(8.5rem, 14vh, 10.5rem) var(--page-gutter) clamp(5rem, 10vh, 8rem);
+  --hero-pad-top: clamp(8.5rem, 14vh, 10.5rem);
+  padding: var(--hero-pad-top) var(--page-gutter) clamp(5rem, 10vh, 8rem);
 }
 
 /* The title column measures itself so the German title can be sized to it. */
@@ -276,6 +277,60 @@
 
 .heroMediaWrap {
   min-width: 0;
+}
+
+/* While the first example is held in view (SceneScrollTrack), the title column
+   is held beside it: as tall as the figure and at the same place, so the two
+   stay centred on each other and are let go together. */
+@media (min-width: 800px) {
+  .caseHero[data-hero-mode="hold"] > .heroCopy {
+    position: sticky;
+    top: min(var(--hero-hold-limit), max(1rem, calc((100svh - var(--hero-held-height)) / 2)));
+    display: flex;
+    min-height: var(--hero-held-height);
+    flex-direction: column;
+    justify-content: center;
+    align-self: start;
+  }
+
+  .caseHero[data-hero-mode="hold"] > .heroMediaWrap {
+    align-self: start;
+  }
+
+  /* In a tall window the row starts where its content is held: in the middle of
+     the window, as the hero was laid out before it was held. */
+  .caseHero[data-hero-mode="hold"] > .heroCopy,
+  .caseHero[data-hero-mode="hold"] > .heroMediaWrap {
+    margin-top: max(0px, calc((100svh - var(--hero-held-height)) / 2 - var(--hero-pad-top)));
+  }
+}
+
+/* The before-and-after figure of the thesis page: the first thing under "How it works", at reading width. */
+.comparison {
+  max-width: 62rem;
+  margin: clamp(3rem, 5vw, 5rem) auto 0;
+}
+
+.comparison figure {
+  scroll-margin-top: 4rem;
+}
+
+/* Stands in for the figure until it has loaded: a header line, the drawing and the lines under it. */
+.comparisonLoading {
+  min-height: 17rem;
+  aspect-ratio: 720 / 560;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Of the two examples held side by side, the one that is not in play recedes:
+   its drawing dims. Its text keeps its full contrast, so it can be read at any time. */
+.examplesGrid figure[data-scroll-bound] [data-scene-stage] {
+  transition: opacity 260ms ease;
+}
+
+.examplesGrid:has(figure[data-scroll-current]) figure[data-scroll-bound]:not([data-scroll-current]) [data-scene-stage] {
+  opacity: 0.5;
 }
 
 .caseBody {

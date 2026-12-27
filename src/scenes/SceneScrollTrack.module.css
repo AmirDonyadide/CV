@@ -1,0 +1,41 @@
+/* A scroll track: a block that keeps its content in view while the page
+   scrolls through its travel. Its mode is set once the content has been
+   measured: "hold" where it can be held in the window, "pass" for content that
+   plays while it crosses the window, and "static" (plain content) with reduced
+   motion or where the content cannot be held. */
+
+.track {
+  --hold-least: 1rem;
+  min-width: 0;
+}
+
+.held {
+  min-width: 0;
+}
+
+.travel {
+  display: none;
+}
+
+.track[data-scroll-mode="hold"] > .held {
+  position: sticky;
+  /* Centred in the window, never above the least distance from its top, and never below
+     the place the track has when the page is at its top (--hold-limit). */
+  top: min(var(--hold-limit, 100000px), max(var(--hold-least), calc((100svh - var(--held-height, 100svh)) / 2)));
+}
+
+.track[data-scroll-mode="hold"] > .travel {
+  display: block;
+  height: calc(var(--track-travel, 1) * 100svh);
+}
+
+/* A figure that is held is kept small enough for a short window: its drawing
+   may take what the window leaves after the figure's own text. The track sets
+   the attribute while it measures whether its content can be held this way,
+   and keeps it only where it can: content that is not held has its full size. */
+.track[data-track-kind="hold"][data-fit] > .held figure[data-scene-id] {
+  /* A figure measures itself as a container, so it has no width of its own to shrink to. */
+  width: 100%;
+  max-width: max(18rem, calc((100svh - 2rem - var(--scene-chrome, 19rem)) / var(--scene-ratio, 0.56)));
+  margin-inline: auto;
+}

@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { gsap } from "../motion/loadGsap";
 import { collectNodes, nodeProps, paintFrame } from "./paint";
-import { SCENE_STOPS, clampProgress, nearestStop, type SceneModel, type StopIndex } from "./progress";
-import { SCENE_READY_EVENT, registerSceneController } from "./sceneControllers";
+import { SCENE_STOPS, clampProgress, nearestStop, round, type SceneModel, type StopIndex } from "./progress";
+import { SCENE_READY_EVENT, registerSceneController, sceneScrollDriverFor } from "./sceneControllers";
+import { SceneStartContext } from "./sceneStart";
 import type { SceneId } from "./scenes.registry";
 
 interface UseSceneOptions {
   id: SceneId;
   /** The scene's frame for any progress value. Keep its identity stable between renders. */
   model: SceneModel;
-  /** Progress of the first render. */
+  /** Progress of the first render, unless the place the scene is mounted in names another (see SceneStartContext). */
   initialProgress: number;
 }
 
@@ -22,8 +23,16 @@ export interface SceneHandle {
   bindHtml: (key: string) => Record<string, unknown>;
   /** The stop nearest to the current progress. */
   stop: StopIndex;
-  /** Moves to a stop: animated, or at once when the visitor prefers reduced motion. */
+  /**
+   * Moves to a stop. A scene driven by scroll asks the page to scroll there; any
+   * other scene animates, or changes at once when the visitor prefers reduced motion.
+   */
   goToStop: (index: StopIndex) => void;
+  /**
+   * Moves to a stop like `goToStop`, unless the visitor has already chosen a step:
+   * for a scene that shows a later state by itself when it first comes into view.
+   */
+  openAt: (index: StopIndex) => void;
 }
 
 /** Seconds for a move between stops: a fixed part plus a part that grows with the distance. */
@@ -36,21 +45,36 @@ const stepDuration = (distance: number) => 0.4 + distance * 1.5;
  */
 export function useScene({ id, model, initialProgress }: UseSceneOptions): SceneHandle {
   const rootRef = useRef<HTMLElement>(null);
-  const [firstFrame] = useState(() => model(clampProgress(initialProgress)));
-  const [stop, setStop] = useState<StopIndex>(() => nearestStop(initialProgress));
+  // A scene that mounts where scroll already drives it starts at the progress the page is at.
+  const startOf = useContext(SceneStartContext);
+  const [start] = useState(() => clampProgress(startOf?.(id) ?? initialProgress));
+  const [firstFrame] = useState(() => model(start));
+  const [stop, setStop] = useState<StopIndex>(() => nearestStop(start));
   const runtime = useRef({
     model,
-    progress: clampProgress(initialProgress),
-    stop: nearestStop(initialProgress),
+    progress: start,
+    stop: nearestStop(start),
     nodes: new Map() as ReturnType<typeof collectNodes>,
     written: new Map<string, string>(),
     tween: null as gsap.core.Tween | null,
+    shown: "",
+    // The element that draws the progress line.
+    meter: null as HTMLElement | null,
+    // True once the visitor has chosen a step.
+    chosen: false,
   });
 
   const paint = useCallback((progress: number) => {
     const state = runtime.current;
     state.progress = progress;
     paintFrame(state.nodes, state.written, state.model(progress));
+    // The figure draws its progress line from this value. It is set on the line itself: set on the
+    // figure, every node of the drawing would have its style worked out again on every frame.
+    const shown = String(round(progress));
+    if (shown !== state.shown) {
+      state.shown = shown;
+      state.meter?.style.setProperty("--scene-progress", shown);
+    }
   }, []);
 
   const stopTween = useCallback(() => {
@@ -63,7 +87,9 @@ export function useScene({ id, model, initialProgress }: UseSceneOptions): Scene
     if (!root) return;
     const state = runtime.current;
     state.nodes = collectNodes(root);
+    state.meter = root.querySelector<HTMLElement>("[data-scene-meter]");
     state.written.clear();
+    state.shown = "";
     paint(state.progress);
 
     const unregister = registerSceneController(root, {
@@ -73,7 +99,8 @@ export function useScene({ id, model, initialProgress }: UseSceneOptions): Scene
       setProgress: (value) => {
         stopTween();
         const progress = clampProgress(value);
-        paint(progress);
+        // A driver may repeat a value on every frame (a finished scene beside one that plays): nothing is worked out twice.
+        if (progress !== state.progress) paint(progress);
         const nearest = nearestStop(progress);
         if (nearest !== state.stop) {
           state.stop = nearest;
@@ -82,7 +109,7 @@ export function useScene({ id, model, initialProgress }: UseSceneOptions): Scene
       },
     });
 
-    // Tells whoever drives scenes from outside (scroll, in Phase 07) that this one can now be set.
+    // Tells whoever drives scenes from outside (a scroll track) that this one can now be set.
     root.dispatchEvent(new CustomEvent(SCENE_READY_EVENT, { bubbles: true, detail: { id } }));
 
     return () => {
@@ -99,9 +126,15 @@ export function useScene({ id, model, initialProgress }: UseSceneOptions): Scene
     paint(state.progress);
   }, [model, paint]);
 
-  const goToStop = useCallback((index: StopIndex) => {
+  const moveToStop = useCallback((index: StopIndex) => {
     const state = runtime.current;
     const target = SCENE_STOPS[index];
+    // Scroll owns the progress of a scene it drives: the page goes to the step, and the scene follows it.
+    const driver = sceneScrollDriverFor(rootRef.current);
+    if (driver) {
+      driver.scrollToProgress(target);
+      return;
+    }
     stopTween();
     state.stop = index;
     setStop(index);
@@ -127,8 +160,16 @@ export function useScene({ id, model, initialProgress }: UseSceneOptions): Scene
     });
   }, [paint, stopTween]);
 
+  const goToStop = useCallback((index: StopIndex) => {
+    runtime.current.chosen = true;
+    moveToStop(index);
+  }, [moveToStop]);
+  const openAt = useCallback((index: StopIndex) => {
+    if (!runtime.current.chosen) moveToStop(index);
+  }, [moveToStop]);
+
   const bind = useCallback((key: string) => nodeProps(key, firstFrame[key]), [firstFrame]);
   const bindHtml = useCallback((key: string) => nodeProps(key, firstFrame[key], true), [firstFrame]);
 
-  return { rootRef, bind, bindHtml, stop, goToStop };
+  return { rootRef, bind, bindHtml, stop, goToStop, openAt };
 }

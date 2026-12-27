@@ -5,7 +5,7 @@ import { DRAW_DASH_ARRAY } from "../progress";
 import type { SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
-import { CLASSIFIER, TILE, classifierModel, examples, groupBoxes, inputPath, outputPaths, type ExampleKind } from "./classifier.model";
+import { CLASSIFIER, TILE, classifierModel, examples, examplesLabelAt, groupBoxes, inputPath, outputPaths, type ExampleKind } from "./classifier.model";
 import styles from "../Scene.module.css";
 
 /** Position of an overlay label, in percent of the 720 x 380 stage. */
@@ -83,26 +83,27 @@ export default function ClassifierScene(props: SceneProps) {
           <rect className={styles.ghost} x={groupBoxes.car.x} y={groupBoxes.car.y} width={groupBoxes.car.width} height={groupBoxes.car.height} />
           <rect className={styles.ghost} x={groupBoxes["not-car"].x} y={groupBoxes["not-car"].y} width={groupBoxes["not-car"].width} height={groupBoxes["not-car"].height} />
         </g>
-        <rect className={styles.body} x={CLASSIFIER.x} y={CLASSIFIER.y} width={CLASSIFIER.width} height={CLASSIFIER.height} />
-        <g transform={networkTransform}>
-          <path className={styles.accentLine} d={network.d} />
-          {network.rings.map(([x, y, r]) => <circle key={`${x}-${y}`} className={styles.networkNode} cx={x} cy={y} r={r} />)}
-        </g>
         {examples.map((example) => (
           <g key={example.id} {...bind(example.id)}>
             <rect className={styles.tile} x={-TILE.width / 2} y={-TILE.height / 2} width={TILE.width} height={TILE.height} />
             <g transform="scale(1.4)">{drawings[example.kind]}</g>
           </g>
         ))}
+        {/* Drawn over the tiles: an example goes into the classifier and comes out of it, and is hidden in between. */}
+        <rect className={styles.body} x={CLASSIFIER.x} y={CLASSIFIER.y} width={CLASSIFIER.width} height={CLASSIFIER.height} />
+        <g transform={networkTransform}>
+          <path className={styles.accentLine} d={network.d} />
+          {network.rings.map(([x, y, r]) => <circle key={`${x}-${y}`} className={styles.networkNode} cx={x} cy={y} r={r} />)}
+        </g>
       </svg>
-      <span className={styles.label} style={at(36, 298)}>
+      <span className={styles.label} style={at(examplesLabelAt[0], examplesLabelAt[1])}>
         <span {...bindHtml("label-examples")}><b>1</b><span className={styles.labelName}>{labels.examples}</span></span>
       </span>
       <span className={`${styles.label} ${styles.labelCentre}`} style={at(CLASSIFIER.x + CLASSIFIER.width / 2, CLASSIFIER.y - 18)}>
         <b>2</b><span className={styles.labelName}>{labels.classifier}</span>
       </span>
-      <span className={`${styles.label} ${styles.labelInk}`} style={at(groupBoxes.car.x + 12, groupBoxes.car.y + 18)}>{labels.car}</span>
-      <span className={`${styles.label} ${styles.labelInk}`} style={at(groupBoxes["not-car"].x + 12, groupBoxes["not-car"].y + 18)}>{labels.notCar}</span>
+      <span className={`${styles.label} ${styles.labelInk}`} style={at(groupBoxes.car.x + 16, groupBoxes.car.y + 18)}>{labels.car}</span>
+      <span className={`${styles.label} ${styles.labelInk}`} style={at(groupBoxes["not-car"].x + 16, groupBoxes["not-car"].y + 18)}>{labels.notCar}</span>
     </SceneFigure>
   );
 }

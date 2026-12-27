@@ -1,12 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
+import { createFollower, type Follower } from "../../motion/follower";
 import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY, selectedWorkLayout } from "../../motion/layoutMode";
+import { watchHeldFocus } from "../../motion/revealHeldFocus";
+import { playedProgress } from "../../motion/scrollTrack";
+import { useHeldBlocks } from "../../motion/useHeldBlocks";
 import { useMediaQuery } from "../../motion/useMediaQuery";
 import { useScrollRefreshOnResize } from "../../motion/useScrollRefreshOnResize";
+import { sceneControllerFor } from "../../scenes/sceneControllers";
 import { ScenePreview, preloadScene } from "../../scenes/SceneRenderer";
-import { homePreviews } from "../../scenes/scenes.registry";
+import { SceneScrollTrack } from "../../scenes/SceneScrollTrack";
+import { SceneStartContext } from "../../scenes/sceneStart";
+import { homePreviews, sceneSizes, type SceneId } from "../../scenes/scenes.registry";
 import type { Locale } from "../Hero/hero.types";
 import { selectedWorkCopy } from "./selectedWork.copy";
 import { useSelectedWorkTimeline } from "./useSelectedWorkTimeline";
@@ -16,8 +23,15 @@ interface SelectedWorkProps {
   locale: Locale;
 }
 
+/** Pixels a held story keeps clear at the top of the window, for the site header when it shows. */
+const STORY_CLEARANCE = 88;
+
+/** A preview's height over its width, for the stylesheet: the stage keeps the drawing within a low window. */
+const previewRatio = (id: SceneId) => Math.round((sceneSizes[id][1] / sceneSizes[id][0]) * 10000) / 10000;
+
 export function SelectedWork({ locale }: SelectedWorkProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const indexRef = useRef<HTMLOListElement>(null);
   const copy = selectedWorkCopy[locale];
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   // One layout is mounted at a time: the sticky stage, or a figure above each story.
@@ -33,8 +47,50 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
     }));
   }, []);
 
-  useSelectedWorkTimeline({ sectionRef, layout, reducedMotion, onStageChange: showOnStage });
+  // On the stage, scroll drives the active project's illustration: it plays while that
+  // project's text is held beside it, and the same value draws the line in the index.
+  const drive = useRef<{ index: number; values: number[]; follower: Follower | null }>({ index: 0, values: [], follower: null });
+  const paintProgress = useCallback((value: number) => {
+    const section = sectionRef.current;
+    const state = drive.current;
+    state.values[state.index] = value;
+    if (!section) return;
+    const slot = section.querySelectorAll("[data-project-scene]")[state.index];
+    sceneControllerFor(slot?.querySelector("figure[data-scene-id]") ?? null)?.setProgress(value);
+    // Set on the index, which draws the line: set on the section, all of it would be restyled on every frame.
+    indexRef.current?.style.setProperty("--story-progress", String(Math.round(value * 1000) / 1000));
+  }, []);
+  const followStory = useCallback((active: number, progress: number) => {
+    const state = drive.current;
+    const target = playedProgress(progress);
+    if (state.follower && active === state.index) {
+      state.follower.to(target);
+      return;
+    }
+    // The first report, or another project: its illustration starts where its own story is, not where the last one ended.
+    state.follower ??= createFollower(paintProgress);
+    state.index = active;
+    state.follower.jump(target);
+  }, [paintProgress]);
+  useEffect(() => () => drive.current.follower?.kill(), []);
+  // An illustration that is put on the stage starts at the progress of its project's story.
+  const stagedStart = useCallback((id: SceneId) => {
+    const index = selectedWorkCopy.en.projects.findIndex((project) => homePreviews[project.slug] === id);
+    return drive.current.values[index] ?? 0;
+  }, []);
+
+  // A story is held by its heading and summary where the whole text is taller than the window.
+  useHeldBlocks(sectionRef, "[data-story-body]", { enabled: layout === "stage", least: STORY_CLEARANCE, essential: "[data-story-essential]", key: locale });
+  useSelectedWorkTimeline({ sectionRef, layout, reducedMotion, onStageChange: showOnStage, onStoryProgress: followStory });
   useScrollRefreshOnResize(sectionRef);
+
+  // A story held by its top keeps its links below the window for as long as it is held. A link that
+  // takes the focus there is brought into view: the page moves on to where the story is let go.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || layout !== "stage") return;
+    return watchHeldFocus(section);
+  }, [layout]);
 
   // All three drawings are fetched once the section exists, so the stage never
   // fades in a placeholder when another project becomes the active one.
@@ -58,7 +114,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
         {layout === "stage" ? (
           <div className={styles.visualColumn} role="group" aria-label={copy.illustrationsLabel}>
             <div className={styles.stickyStage}>
-              <ol className={styles.projectIndex} aria-label={copy.heading}>
+              <ol ref={indexRef} className={styles.projectIndex} aria-label={copy.heading}>
                 {copy.projects.map((project) => (
                   <li key={project.slug} data-project-index>
                     <span>{project.number}</span>
@@ -68,13 +124,20 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
               </ol>
 
               <div className={styles.visualStack}>
-                {copy.projects.map((project, index) => (
-                  <div key={project.slug} className={styles.visualScene} data-project-scene={project.slug}>
-                    {index === staged.active || index === staged.leaving
-                      ? <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
-                      : null}
-                  </div>
-                ))}
+                <SceneStartContext value={stagedStart}>
+                  {copy.projects.map((project, index) => (
+                    <div
+                      key={project.slug}
+                      className={styles.visualScene}
+                      style={{ "--scene-ratio": previewRatio(homePreviews[project.slug]) } as CSSProperties}
+                      data-project-scene={project.slug}
+                    >
+                      {index === staged.active || index === staged.leaving
+                        ? <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
+                        : null}
+                    </div>
+                  ))}
+                </SceneStartContext>
               </div>
             </div>
           </div>
@@ -90,58 +153,64 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
             >
               {layout === "stacked" ? (
                 <div className={styles.mobileVisual} data-project-mobile-visual>
-                  <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
+                  {/* No stage here: the illustration plays while it crosses the window. */}
+                  <SceneScrollTrack scenes={[homePreviews[project.slug]]} kind="pass">
+                    <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
+                  </SceneScrollTrack>
                 </div>
               ) : null}
 
-              <div className={styles.storyHeading}>
-                <span className={styles.projectNumber}>{project.number}</span>
-                <div>
-                  <p>{project.shortTitle}</p>
-                  <h3 id={`${project.slug}-title`}>{project.title}</h3>
-                  <span className={styles.projectContext}>{project.context}</span>
+              <div className={styles.storyBody} data-story-body>
+                <div className={styles.storyHeading}>
+                  <span className={styles.projectNumber}>{project.number}</span>
+                  <div>
+                    <p>{project.shortTitle}</p>
+                    <h3 id={`${project.slug}-title`}>{project.title}</h3>
+                    <span className={styles.projectContext}>{project.context}</span>
+                  </div>
                 </div>
-              </div>
 
-              <p className={styles.summary}>{project.summary}</p>
+                <p className={styles.summary} data-story-essential>{project.summary}</p>
 
-              <dl className={styles.projectFacts}>
-                <div>
-                  <dt>{copy.fields.role}</dt>
-                  <dd>{project.role}</dd>
-                </div>
-                <div>
-                  <dt>{copy.fields.technologies}</dt>
-                  <dd>
-                    <ul className={styles.technologyList}>
-                      {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
-                    </ul>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{copy.fields.output}</dt>
-                  <dd>{project.output}</dd>
-                </div>
-              </dl>
+                <dl className={styles.projectFacts}>
+                  <div>
+                    <dt>{copy.fields.role}</dt>
+                    <dd>{project.role}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.fields.technologies}</dt>
+                    <dd>
+                      <ul className={styles.technologyList}>
+                        {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
+                      </ul>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{copy.fields.output}</dt>
+                    <dd>{project.output}</dd>
+                  </div>
+                </dl>
 
-              <div className={styles.evidenceLinks}>
-                <a className={styles.primaryLink} href={localizedHref(`/projects/${project.slug}`, locale)}>
-                  <span>{copy.caseStudyCta}</span>
-                  <Icon name="arrow-right" />
-                </a>
-                {project.evidenceLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    className={styles.secondaryLink}
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>{link.label}</span>
-                    <Icon name="arrow-up-right" />
+                <div className={styles.evidenceLinks}>
+                  <a className={styles.primaryLink} href={localizedHref(`/projects/${project.slug}`, locale)}>
+                    <span>{copy.caseStudyCta}</span>
+                    <Icon name="arrow-right" />
                   </a>
-                ))}
+                  {project.evidenceLinks.map((link) => (
+                    <a
+                      key={link.href}
+                      className={styles.secondaryLink}
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>{link.label}</span>
+                      <Icon name="arrow-up-right" />
+                    </a>
+                  ))}
+                </div>
               </div>
+              <div className={styles.storyTravel} data-story-travel aria-hidden="true" />
             </article>
           ))}
         </div>

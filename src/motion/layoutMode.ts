@@ -19,7 +19,25 @@ export type AdditionalWorkPanel = "rail" | "inline";
 export const additionalWorkPanel = (wide: boolean): AdditionalWorkPanel => (wide ? "rail" : "inline");
 
 /**
- * Which project's example is open after its button was used. In the rail one
+ * Windows in which the rail can keep an example in view while the list
+ * scrolls: its text, its step buttons and its drawing at the least size. A
+ * narrower rail wraps the text into more lines and needs a taller window.
+ */
+export const RAIL_HOLD_QUERY = "(min-width: 1280px) and (min-height: 40rem), (min-height: 46rem)";
+
+/**
+ * Beside the list, scroll picks the example and plays it: every project is
+ * held in view for a stretch of scroll and the rail follows. That needs the
+ * rail, motion, and a window tall enough to show an example whole: the rail
+ * stays in place for the whole list, so what does not fit could not be
+ * scrolled to. With reduced motion or in a low window the visitor picks the
+ * example, and in place an example is opened by its card.
+ */
+export const railScrollsExamples = (panel: AdditionalWorkPanel, reducedMotion: boolean, tallEnough: boolean) =>
+  panel === "rail" && !reducedMotion && tallEnough;
+
+/**
+ * Which project's example is open after its card or button was used. In the rail one
  * example is always shown, so choosing the open one keeps it; in place, the
  * same button closes it again.
  */

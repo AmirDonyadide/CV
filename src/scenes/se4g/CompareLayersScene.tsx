@@ -1,24 +1,57 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
+import { REDUCED_MOTION_QUERY } from "../../motion/layoutMode";
 import { compareCopy } from "../copy/se4g-compare.copy";
+import { sceneControllerFor, sceneScrollDriverFor } from "../sceneControllers";
 import type { SceneProps } from "../scene.types";
-import { SceneFigure } from "../SceneFigure";
+import { DragHint, SceneFigure } from "../SceneFigure";
+import { useDividerDrag } from "../useDividerDrag";
 import { useScene } from "../useScene";
-import { compareModel } from "./compare.model";
+import { COMPARE_OPENING_STOP, compareModel, dividerAt, progressAtDivider } from "./compare.model";
 import { VENUE_ARM } from "./locate.model";
 import { ExtentHatch, MarkedBuildings, ScenarioExtent, ValleyBuildings, ValleyGround, VenueMark } from "./ValleyParts";
-import { buildingsInExtent, townView, venue, viewTransform } from "./valley.geometry";
+import { VALLEY_SIZE, buildingsInExtent, townView, venue, viewTransform } from "./valley.geometry";
 import styles from "../Scene.module.css";
 
 const town = viewTransform(townView);
 
-/** 2C. One map, two layers. Only the divider moves. */
+/** 2C. One map, two layers. Only the divider moves, and the visitor moves it. */
 export default function CompareLayersScene(props: SceneProps) {
   const copy = compareCopy[props.locale];
   const { labels } = copy;
   const clip = useId();
   const hatch = useId();
   const scene = useScene({ id: "se4g-compare", model: compareModel, initialProgress: props.variant === "preview" ? 2 / 3 : 0 });
-  const { bind, bindHtml } = scene;
+  const { bind, bindHtml, openAt, rootRef } = scene;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const taken = useRef(false);
+
+  // The divider is moved by hand in the full example, unless something else drives the scene from scroll.
+  const byHand = () => props.variant === "full" && !sceneScrollDriverFor(rootRef.current);
+  const drag = useDividerDrag({
+    box: () => svgRef.current?.getBoundingClientRect(),
+    position: () => dividerAt(sceneControllerFor(rootRef.current)?.getProgress() ?? 0) / VALLEY_SIZE.width,
+    moveTo: (position) => {
+      if (byHand()) sceneControllerFor(rootRef.current)?.setProgress(progressAtDivider(position));
+    },
+    onTake: () => {
+      taken.current = true;
+    },
+  });
+
+  // The first time the map is well in view the divider moves to the split, where both layers show.
+  const full = props.variant === "full";
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !full || !("IntersectionObserver" in window) || window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      const untouched = !taken.current && (sceneControllerFor(rootRef.current)?.getProgress() ?? 0) === 0;
+      if (untouched && !sceneScrollDriverFor(rootRef.current)) openAt(COMPARE_OPENING_STOP);
+    }, { threshold: 0.6 });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [full, openAt, rootRef]);
 
   return (
     <SceneFigure
@@ -34,10 +67,11 @@ export default function CompareLayersScene(props: SceneProps) {
           </span>
           <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchExtent}`} />{labels.keyExtent}</span>
           <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchMarked}`} />{labels.keyMarked}</span>
+          {full ? <DragHint locale={props.locale} /> : null}
         </>
       )}
     >
-      <svg viewBox="0 0 720 420" focusable="false">
+      <svg ref={svgRef} viewBox="0 0 720 420" focusable="false" className={full ? styles.dragSurface : undefined} {...(full ? drag : {})}>
         <defs>
           <ExtentHatch id={hatch} />
           <clipPath id={clip}><rect x="0" y="0" height="420" {...bind("reveal")} /></clipPath>

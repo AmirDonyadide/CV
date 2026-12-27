@@ -106,7 +106,10 @@ const riverside = (id: string, index: number, offset: number, width?: number) =>
 
 /**
  * The town: a row between river and road, a second row behind the road, and a
- * row on the opposite bank. Four more buildings stand in other municipalities.
+ * row on the opposite bank. Four more buildings stand in other municipalities,
+ * each either wholly inside or wholly outside every map frame that is drawn
+ * (region, town and the indicator example's window): a building cut by a frame
+ * edge reads as a stray mark.
  */
 export const buildings: readonly Building[] = [
   riverside("b01", 18, 18, 22),
@@ -123,10 +126,10 @@ export const buildings: readonly Building[] = [
   riverside("b12", 23, -24),
   riverside("b13", 27, -25, 24),
   riverside("b14", 30, -25),
-  building("b15", [176, 132], 42),
+  building("b15", [164, 128], 42),
   building("b16", [122, 300], 20),
   building("b17", [606, 152], 28),
-  riverside("b18", 44, 20),
+  riverside("b18", 43, 20),
 ];
 
 /** Half-width of the schematic flood-scenario extent along the town reach of the river. */

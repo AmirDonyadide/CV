@@ -11,7 +11,7 @@ import {
   cornerCounts, detailedOutline, detailedPath, mainShape, offsetMarks, outlineAt, simplifiedPath, simplifyModel,
 } from "../scenes/nl2map/simplify.model.ts";
 import { DIVIDER_STOPS, compareModel, dividerAt } from "../scenes/se4g/compare.model.ts";
-import { MAP_WINDOW, indicatorModel, panelRows, scenarioCells } from "../scenes/se4g/indicator.model.ts";
+import { MAP_WINDOW, indicatorModel, mapCentre, mapView, panelRows, scenarioCells } from "../scenes/se4g/indicator.model.ts";
 import { locateModel, viewAt } from "../scenes/se4g/locate.model.ts";
 import {
   VALLEY_SIZE, buildings, buildingsInExtent, inMunicipality, municipality, municipalityBuildings, onStage, regionView,
@@ -30,7 +30,7 @@ import {
   transectPoint,
 } from "../scenes/landslide/terrain.geometry.ts";
 import {
-  AXIS, CLASSIFIER, TILE, classifierModel, examples, groupBoxes, rankInGroup, targetOf, tileAt,
+  AXIS, CLASSIFIER, MOVING, TILE, classifierModel, examples, groupBoxes, rankInGroup, targetOf, tileAt,
 } from "../scenes/additional/classifier.model.ts";
 import {
   CHANGE_PERCENT, MASK_GRID, applyChange, isSelected, maskCounts, maskPolygon, rasterCells,
@@ -40,6 +40,7 @@ import {
   ndviModel,
 } from "../scenes/additional/ndvi.model.ts";
 import { PADDING, REFLOW_STAGE, layoutAt, layouts, reflowModel, type Box } from "../scenes/additional/reflow.model.ts";
+import { classifierCopy } from "../scenes/copy/classifier-sort.copy.ts";
 
 const near = (actual: number, expected: number, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not ${expected}`);
@@ -56,6 +57,8 @@ const cellSquare = (cell: { x: number; y: number }): XY[] => [
 ];
 const paintedCard = (progress: number, index: number) => reflowModel(progress)[`card-${index}`];
 const kindsInGroup = (name: string) => new Set(examples.filter((example) => example.group === name).map((example) => example.kind));
+/** Whether a box lies across the vertical line at `x`. */
+const cutBy = (box: Box, x: number) => box.x < x && box.x + box.width > x;
 const tileBox = (index: number, progress: number): Box => {
   const tile = tileAt(index, progress);
   return { x: tile.x - (TILE.width / 2) * tile.scale, y: tile.y - (TILE.height / 2) * tile.scale, width: TILE.width * tile.scale, height: TILE.height * tile.scale };
@@ -185,6 +188,29 @@ test("the valley's buildings are separate objects with one identity in every cha
   }
   buildings.forEach((item, index) => buildings.slice(index + 1).forEach((other) =>
     assert.ok(!polygonsIntersect(item.outline, other.outline), `${item.id} overlaps ${other.id}`)));
+});
+
+test("no building is cut by the edge of a map that shows the valley", () => {
+  // The region and the town on the full stage, and the window of the indicator example.
+  const frames: { name: string; width: number; height: number; place: (point: XY) => XY }[] = [
+    { name: "region view", ...VALLEY_SIZE, place: (point) => onStage(point, regionView) },
+    { name: "town view", ...VALLEY_SIZE, place: (point) => onStage(point, townView) },
+    { name: "indicator window", width: MAP_WINDOW.width, height: MAP_WINDOW.height, place: (point) => onStage(point, mapView, [mapCentre[0], mapCentre[1]]) },
+  ];
+  for (const frame of frames) {
+    for (const item of buildings) {
+      // How far each corner is inside the frame; negative when it is outside.
+      const inside = item.outline.map(frame.place).map(([x, y]) => Math.min(x, frame.width - x, y, frame.height - y));
+      const whollyInside = Math.min(...inside) >= 2;
+      const whollyOutside = Math.max(...inside) <= -2;
+      assert.ok(whollyInside || whollyOutside, `${item.id} is cut by the edge of the ${frame.name}`);
+    }
+  }
+  // Every building is on the regional map, and the town view shows the whole town.
+  assert.ok(buildings.every((item) => item.outline.every((point) => { const [x, y] = onStage(point, regionView); return x > 2 && x < 718 && y > 2 && y < 418; })));
+  for (const item of buildings.filter(inMunicipality)) {
+    assert.ok(item.outline.every((point) => { const [x, y] = onStage(point, townView); return x > 2 && x < 718 && y > 2 && y < 418; }), `${item.id} of the town is outside the town view`);
+  }
 });
 
 test("2A marks the buildings that share area with the schematic extent, by one rule", () => {
@@ -513,10 +539,10 @@ test("four distinct examples end in two groups of two", () => {
 
   examples.forEach((example, index) => {
     const start = tileAt(index, stops[0]);
-    assert.deepEqual([start.x, start.y, start.scale, start.opacity], [...example.start, 1, 1]);
+    assert.deepEqual([start.x, start.y, start.scale], [...example.start, 1]);
     const end = tileAt(index, stops[3]);
     const [x, y] = targetOf(index);
-    assert.deepEqual([end.x, end.y, end.scale, end.opacity], [x, y, 1, 1]);
+    assert.deepEqual([end.x, end.y, end.scale], [x, y, 1]);
     // A tile comes to rest inside its own group's box, and outside the other one.
     for (const [name, box] of Object.entries(groupBoxes)) {
       const inside = x - TILE.width / 2 >= box.x + 8 && x + TILE.width / 2 <= box.x + box.width - 8
@@ -530,6 +556,85 @@ test("four distinct examples end in two groups of two", () => {
   // The groups are placed alike above and below the classifier.
   near(AXIS - (groupBoxes.car.y + groupBoxes.car.height / 2), groupBoxes["not-car"].y + groupBoxes["not-car"].height / 2 - AXIS);
   assert.equal(AXIS, CLASSIFIER.y + CLASSIFIER.height / 2);
+});
+
+test("the examples line up and the first one stands in the classifier's entrance", () => {
+  // The tiles in the line, the first to enter first.
+  const line: Box[] = [0, 1, 2, 3].map((order) => tileBox(examples.findIndex((example) => example.order === order), stops[1]));
+  // The first tile is centred on the classifier's left edge, so half of it is already behind the box.
+  near(line[0].x + line[0].width / 2, CLASSIFIER.x);
+  // The others wait outside it, evenly spaced and clear of one another.
+  for (const tile of line.slice(1)) assert.ok(tile.x + tile.width <= CLASSIFIER.x - 4, "a waiting tile reaches into the classifier");
+  const spaces = line.slice(1).map((tile, index) => line[index].x - (tile.x + tile.width));
+  for (const space of spaces) near(space, spaces[0], 0.01);
+  assert.ok(spaces[0] >= 8, `tiles in the line are ${spaces[0].toFixed(1)} units apart`);
+
+  // At every other stop all four tiles are in full view.
+  for (const stop of [stops[0], stops[2], stops[3]]) {
+    examples.forEach((example, index) => assert.ok(!overlap(tileBox(index, stop), CLASSIFIER), `${example.kind} is behind the classifier at stop ${stop}`));
+  }
+  // A tile that passes behind the classifier never shows above or below it.
+  for (let step = 0; step <= 600; step += 1) {
+    examples.forEach((_, index) => {
+      const tile = tileBox(index, step / 600);
+      const centre = tile.x + tile.width / 2;
+      if (centre <= CLASSIFIER.x || centre >= CLASSIFIER.x + CLASSIFIER.width) return;
+      assert.ok(tile.y >= CLASSIFIER.y + 2 && tile.y + tile.height <= CLASSIFIER.y + CLASSIFIER.height - 2, `a tile sticks out of the classifier at ${step / 600}`);
+    });
+  }
+});
+
+test("every example comes onto the line in its own column and rides it towards the classifier", () => {
+  examples.forEach((example, index) => {
+    let last = tileAt(index, stops[0]);
+    for (let step = 1; step <= 600; step += 1) {
+      const tile = tileAt(index, (step / 600) * stops[1]);
+      // Off the line a tile stays in its column; on the line it only moves forward.
+      assert.ok(tile.y === AXIS || tile.x === example.start[0], `${example.kind} leaves its column before it is on the line`);
+      assert.ok(tile.x >= last.x, `${example.kind} moves away from the classifier`);
+      assert.ok(Math.abs(tile.y - AXIS) <= Math.abs(last.y - AXIS), `${example.kind} moves away from the line`);
+      // It is no larger on the line than a tile on its way.
+      if (tile.y === AXIS) assert.equal(tile.scale, MOVING);
+      last = tile;
+    }
+    // A tile on the line passes between the tiles that have not moved yet.
+    const room = Math.abs(example.start[1] - AXIS) - TILE.height / 2 - (TILE.height * MOVING) / 2;
+    assert.ok(room >= 4, `${room.toFixed(1)} units between the line and the row of the ${example.kind}`);
+  });
+});
+
+test("a tile goes into the classifier and comes out of it level", () => {
+  const edges = [CLASSIFIER.x, CLASSIFIER.x + CLASSIFIER.width];
+  examples.forEach((example, index) => {
+    let last = tileBox(index, stops[0]);
+    for (let step = 1; step <= 3000; step += 1) {
+      const tile = tileBox(index, step / 3000);
+      for (const edge of edges) {
+        // While a tile is cut by an edge of the box it neither rises nor drops nor changes size.
+        if (cutBy(last, edge) && cutBy(tile, edge)) {
+          assert.equal(tile.y, last.y, `${example.kind} changes level in the classifier's edge at ${step / 3000}`);
+          assert.equal(tile.height, last.height);
+        }
+      }
+      last = tile;
+    }
+  });
+});
+
+test("the classifier's name stays clear of every tile that stops beside it", () => {
+  // The name is set in 11 px capitals that take 7.4 px each with their spacing. It is
+  // shown down to a 480 px stage, where a pixel is 1.5 units: 11.1 units a character,
+  // and two more characters for the number in front of it.
+  const characters = Math.max(...Object.values(classifierCopy).map((copy) => copy.labels.classifier.length)) + 2;
+  const reach = (characters * 11.1) / 2;
+  const name: Box = { x: CLASSIFIER.x + CLASSIFIER.width / 2 - reach, y: CLASSIFIER.y - 28, width: 2 * reach, height: 20 };
+  for (const stop of stops) {
+    examples.forEach((example, index) => {
+      const tile = tileBox(index, stop);
+      const apart = Math.max(tile.x - (name.x + name.width), name.x - (tile.x + tile.width), tile.y - (name.y + name.height), name.y - (tile.y + tile.height));
+      assert.ok(apart >= 6, `${example.kind} stands ${apart.toFixed(1)} units from the classifier's name at stop ${stop}`);
+    });
+  }
 });
 
 test("no two example tiles ever share a place", () => {

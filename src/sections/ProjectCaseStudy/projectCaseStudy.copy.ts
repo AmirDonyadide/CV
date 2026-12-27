@@ -35,7 +35,7 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Limits: the study page opens the participant form, which needed an access key. The model code is in a private repository, and its results are reported in the thesis."
     ],
     technologies: ["Python", "Scikit-learn", "GeoPandas", "Shapely", "JavaScript", "GeoJSON"],
-    examplesIntro: "Two more examples of the kind of change the thesis is about: a written prompt, an operation, and geometry that changes. Like the first example at the top of this page, each starts from its own small drawing.",
+    examplesIntro: "First, one invented group of buildings before and after three kinds of change; the divider can be dragged to compare the two. Then two more examples of the kind of change the thesis is about: a written prompt, an operation, and geometry that changes. Like the example at the top of this page, each starts from its own small drawing.",
     links: [
       { label: "Open study", href: "https://amirdonyadide.github.io/Thesis_UserStudy/", kind: "study" },
       { label: "Study source code", href: "https://github.com/AmirDonyadide/Thesis_UserStudy", kind: "repository" }
@@ -161,7 +161,7 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Python-Pipeline, die den Operator und seine Parameter aus einem Prompt vorhersagt und die Operation anschließend auf die Geometrie anwendet.",
       "Grenzen: Die Studienseite öffnet das Teilnahmeformular, für das ein Zugangsschlüssel nötig war. Der Modellcode liegt in einem privaten Repository; die Ergebnisse stehen in der Masterarbeit."
     ],
-    examplesIntro: "Zwei weitere Beispiele für die Art von Änderung, um die es in der Masterarbeit geht: ein geschriebener Prompt, eine Operation und Geometrie, die sich ändert. Wie das erste Beispiel oben auf dieser Seite beginnt jedes mit seiner eigenen kleinen Zeichnung.",
+    examplesIntro: "Zuerst eine erfundene Häusergruppe vor und nach drei Arten von Änderung; die Trennlinie lässt sich verschieben, um beide Fassungen zu vergleichen. Danach zwei weitere Beispiele für die Art von Änderung, um die es in der Masterarbeit geht: ein geschriebener Prompt, eine Operation und Geometrie, die sich ändert. Wie das Beispiel oben auf dieser Seite beginnt jedes mit seiner eigenen kleinen Zeichnung.",
     links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Studie öffnen", "Quellcode der Studie"][index] })),
   },
   se4g: {
@@ -265,7 +265,7 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Pipeline Python che predice l’operatore e i suoi parametri da un prompt, poi applica l’operazione alla geometria.",
       "Limiti: la pagina dello studio apre il modulo di partecipazione, che richiedeva una chiave di accesso. Il codice del modello è in un repository privato; i risultati sono riportati nella tesi."
     ],
-    examplesIntro: "Altri due esempi del tipo di modifica di cui si occupa la tesi: un prompt scritto, un’operazione e una geometria che cambia. Come il primo esempio in cima alla pagina, ognuno parte dal proprio piccolo disegno.",
+    examplesIntro: "Per cominciare, un gruppo di edifici inventato, prima e dopo tre tipi di modifica; il divisore si può trascinare per confrontare le due versioni. Poi altri due esempi del tipo di modifica di cui si occupa la tesi: un prompt scritto, un’operazione e una geometria che cambia. Come l’esempio in cima alla pagina, ognuno parte dal proprio piccolo disegno.",
     links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Apri lo studio", "Codice dello studio"][index] })),
   },
   se4g: {

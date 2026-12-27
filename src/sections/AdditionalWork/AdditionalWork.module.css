@@ -80,7 +80,9 @@
   border-bottom: 1px solid var(--hairline);
 }
 
-.projectItem::before {
+/* The accent rule over the project whose example is shown. It belongs to the
+   card, so it stays with a card that is held in view. */
+.projectRow::before {
   position: absolute;
   top: -1px;
   right: 0;
@@ -94,17 +96,15 @@
   content: "";
 }
 
-.projectItem[data-active="true"]::before {
+.projectItem[data-active="true"] .projectRow::before {
   opacity: 1;
   transform: scaleX(1);
 }
 
-.projectItem[data-expanded="true"]::before {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
+/* The whole card shows the project's example: the Example button reaches over
+   all of it, and the repository link lies on top and stays a link. */
 .projectRow {
+  position: relative;
   display: grid;
   grid-template-columns: 3.2rem minmax(0, 1fr) auto;
   gap: clamp(1rem, 2vw, 2.2rem);
@@ -206,6 +206,17 @@
   transition: color 180ms ease;
 }
 
+.rowAction[data-example-button]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+a.rowAction {
+  position: relative;
+  z-index: 1;
+}
+
 .rowAction svg {
   --icon-size: 1.25rem;
   flex: none;
@@ -215,7 +226,12 @@
 .rowAction:hover,
 .rowAction:focus-visible,
 .rowAction[aria-expanded="true"],
-.rowAction[aria-pressed="true"] {
+.rowAction[aria-pressed="true"],
+.projectRow:hover .rowAction[data-example-button] {
+  color: var(--accent);
+}
+
+.projectRow:hover .number {
   color: var(--accent);
 }
 
@@ -255,7 +271,75 @@ a.rowAction:hover svg {
 .previewSticky {
   position: sticky;
   top: clamp(4.5rem, 9vh, 6.5rem);
+  display: grid;
   padding: clamp(2.2rem, 3.4vw, 3.6rem) 0 2.5rem;
+}
+
+/* One example at a time. The one that is replaced lies under the new one and fades out. */
+.previewPanel {
+  z-index: 1;
+  grid-area: 1 / 1;
+  min-width: 0;
+  animation: railIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.previewPanel[data-leaving] {
+  z-index: 0;
+  pointer-events: none;
+  animation: railOut 240ms ease both;
+}
+
+@keyframes railIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+}
+
+@keyframes railOut {
+  to {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
+}
+
+/* Beside the list, with motion allowed, scroll picks the example and plays it.
+   Each card is held in view while the page scrolls through its travel; the
+   rail shows the example of the card in play (useAdditionalWorkScroll). */
+.rowTravel {
+  height: 0;
+}
+
+.section[data-examples="scroll"] .projectRow {
+  position: sticky;
+  top: calc(clamp(4.5rem, 9vh, 6.5rem) + 1.25rem);
+}
+
+/* The cards that are not in play recede: their names lose their brightness. Every
+   text keeps a contrast of at least 4.5:1, so a card can be read before its turn. */
+.section[data-examples="scroll"] .rowTitle h3 {
+  transition: color 260ms ease;
+}
+
+.section[data-examples="scroll"] .projectItem:not([data-active]) .rowTitle h3 {
+  color: #9da6ab;
+}
+
+/* The rail stays in place for the whole list, so its example has to fit the
+   window. The text keeps the rail's width and the drawing takes what a low
+   window leaves: useAdditionalWorkScroll notes that width on the panel. */
+.previewPanel [data-scene-stage] {
+  max-width: var(--drawing-width, none);
+  margin-inline: auto;
+}
+
+.section[data-examples="scroll"] .rowTravel {
+  height: 50svh;
+}
+
+/* Room under the last card, so the rail stays in place while that card's example plays. */
+.section[data-examples="scroll"] .projectList {
+  padding-bottom: var(--rail-tail, 0px);
 }
 
 .previewHeader {
@@ -281,13 +365,38 @@ a.rowAction:hover svg {
   font-size: var(--label-size);
 }
 
-/* The example opened in place, under its project. */
+/* The example opened in place, under its project. Its row of the grid grows
+   from nothing to the example's own height, so it opens and closes smoothly
+   without a height having to be measured. */
 .inlineExample {
-  padding: 0.25rem 0 2.25rem calc(2.4rem + clamp(1rem, 2vw, 2.2rem));
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.inlineExample[hidden] {
-  display: none;
+.inlineExample[data-open] {
+  grid-template-rows: 1fr;
+}
+
+/* Clipped while it opens. `clip` does not make it a scroll container, so the example inside can
+   still be held against the window. The side room keeps the focus ring of a control at the edge in view. */
+.inlineClip {
+  overflow: hidden;
+  overflow: clip;
+  min-height: 0;
+  margin-inline: -0.4rem;
+  padding-inline: 0.4rem;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.inlineExample[data-open] > .inlineClip {
+  opacity: 1;
+  transition-delay: 140ms;
+}
+
+.inlineClip > * {
+  padding: 0.25rem 0 2.25rem calc(2.4rem + clamp(1rem, 2vw, 2.2rem));
 }
 
 @media (max-width: 1240px) {
@@ -382,15 +491,22 @@ a.rowAction:hover svg {
     margin-left: 0.4rem;
   }
 
-  .inlineExample {
+  .inlineClip > * {
     padding: 0.25rem 0 2rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .projectItem::before,
+  .projectRow::before,
   .rowAction,
-  .rowAction svg {
+  .rowAction svg,
+  .rowTitle h3,
+  .inlineExample,
+  .inlineClip {
     transition: none;
+  }
+
+  .previewPanel {
+    animation: none;
   }
 }
