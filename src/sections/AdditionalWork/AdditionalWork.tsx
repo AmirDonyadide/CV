@@ -1,48 +1,41 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { Icon } from "../../components/icons/Icon";
+import { WIDE_LAYOUT_QUERY, additionalWorkPanel, nextOpenExample, shownExample } from "../../motion/layoutMode";
+import { useMediaQuery } from "../../motion/useMediaQuery";
+import { useScrollRefreshOnResize } from "../../motion/useScrollRefreshOnResize";
+import { SceneExample, preloadScene } from "../../scenes/SceneRenderer";
+import { additionalScenes } from "../../scenes/scenes.registry";
 import type { Locale } from "../Hero/hero.types";
 import { additionalWorkCopy } from "./additionalWork.copy";
 import type { AdditionalProject, AdditionalProjectId } from "./additionalWork.types";
-import { AdditionalWorkVisual } from "./AdditionalWorkVisual";
 import styles from "./AdditionalWork.module.css";
 
 interface AdditionalWorkProps {
   locale: Locale;
 }
 
+const RAIL_PANEL_ID = "additional-example";
+const inlinePanelId = (id: AdditionalProjectId) => `additional-example-${id}`;
+
 interface ProjectRowProps {
-  active: boolean;
+  exampleLabel: string;
+  /** True while this project's example is the one shown. */
   expanded: boolean;
-  onActivate: () => void;
-  onToggleWorkflow: () => void;
+  /** Set when the example opens in place, under this row. */
+  inline: boolean;
+  locale: Locale;
+  onToggle: () => void;
   openLabel: string;
-  privateLabel: string;
   project: AdditionalProject;
   technologiesLabel: string;
-  workflowLabel: string;
-  workflowSteps: string[];
 }
 
-function ProjectRow({
-  active,
-  expanded,
-  onActivate,
-  onToggleWorkflow,
-  openLabel,
-  privateLabel,
-  project,
-  technologiesLabel,
-  workflowLabel,
-  workflowSteps,
-}: ProjectRowProps) {
-  const workflowPanelId = `additional-workflow-${project.id}`;
+function ProjectRow({ exampleLabel, expanded, inline, locale, onToggle, openLabel, project, technologiesLabel }: ProjectRowProps) {
+  const scene = additionalScenes[project.id];
+  const preload = () => preloadScene(scene);
 
   return (
-    <li
-      className={styles.projectItem}
-      data-active={active ? "true" : undefined}
-      data-expanded={expanded ? "true" : undefined}
-    >
+    <li className={styles.projectItem} data-active={expanded ? "true" : undefined}>
       <article className={styles.projectRow}>
         <span className={styles.number}>{project.number}</span>
         <div className={styles.rowTitle}>
@@ -55,51 +48,50 @@ function ProjectRow({
             {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
           </ul>
         </div>
-        {project.href ? (
-          <a
-            className={styles.rowAction}
-            href={project.href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${openLabel}: ${project.title}`}
-            onMouseEnter={onActivate}
-            onFocus={onActivate}
-          >
-            <span>{openLabel}</span>
-            <Icon name="arrow-up-right" />
-          </a>
-        ) : (
+        <div className={styles.rowActions}>
           <button
             className={styles.rowAction}
             type="button"
-            onClick={onToggleWorkflow}
-            onMouseEnter={onActivate}
-            onFocus={onActivate}
-            aria-controls={workflowPanelId}
-            aria-expanded={expanded}
-            aria-label={`${privateLabel}: ${project.title}`}
+            onClick={(event) => {
+              const button = event.currentTarget;
+              onToggle();
+              // Opening this example closes the one that was open. If that one stood above,
+              // the page moves up by its height: keep the button that was used on screen.
+              window.requestAnimationFrame(() => button.scrollIntoView({ block: "nearest" }));
+            }}
+            onPointerEnter={preload}
+            onFocus={preload}
+            aria-controls={inline ? inlinePanelId(project.id) : RAIL_PANEL_ID}
+            // In place the button opens and closes its panel. Beside the list one example is
+            // always shown, so the button is the pressed one of four and cannot be released.
+            aria-expanded={inline ? expanded : undefined}
+            aria-pressed={inline ? undefined : expanded}
+            aria-label={`${exampleLabel}: ${project.title}`}
           >
-            <span>{privateLabel}</span>
-            {/* Beside the list the control shows a workflow drawing; below the
-                rail breakpoint it opens that drawing in place. */}
+            <span>{exampleLabel}</span>
             <Icon className={styles.workflowGlyph} name="data-pipeline" />
             <Icon className={styles.disclosureGlyph} name="chevron-down" />
           </button>
-        )}
+          {project.href ? (
+            <a
+              className={styles.rowAction}
+              href={project.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${openLabel}: ${project.title}`}
+            >
+              <span>{openLabel}</span>
+              <Icon name="arrow-up-right" />
+            </a>
+          ) : (
+            <span className={styles.rowNote}>{project.context}</span>
+          )}
+        </div>
       </article>
 
-      {project.id === "poliyoga" ? (
-        <div
-          id={workflowPanelId}
-          className={styles.inlineWorkflow}
-          hidden={!expanded}
-        >
-          <AdditionalWorkVisual
-            id={project.id}
-            title={project.title}
-            label={workflowLabel}
-            steps={workflowSteps}
-          />
+      {inline ? (
+        <div id={inlinePanelId(project.id)} className={styles.inlineExample} hidden={!expanded}>
+          {expanded ? <SceneExample id={scene} locale={locale} heading="h4" /> : null}
         </div>
       ) : null}
     </li>
@@ -108,29 +100,17 @@ function ProjectRow({
 
 export function AdditionalWork({ locale }: AdditionalWorkProps) {
   const copy = additionalWorkCopy[locale];
-  const [activeId, setActiveId] = useState<AdditionalProjectId>(copy.projects[0].id);
-  const [workflowOpen, setWorkflowOpen] = useState(false);
-  const activeProject = copy.projects.find((project) => project.id === activeId) ?? copy.projects[0];
-
-  useEffect(() => {
-    const desktopQuery = window.matchMedia("(min-width: 1100px)");
-    const closeInlineWorkflow = (event: MediaQueryListEvent) => {
-      if (event.matches) setWorkflowOpen(false);
-    };
-
-    desktopQuery.addEventListener("change", closeInlineWorkflow);
-    return () => desktopQuery.removeEventListener("change", closeInlineWorkflow);
-  }, []);
-
-  const togglePoliYogaWorkflow = () => {
-    setActiveId("poliyoga");
-    if (window.matchMedia("(max-width: 1099px)").matches) {
-      setWorkflowOpen((current) => !current);
-    }
-  };
+  const sectionRef = useRef<HTMLElement>(null);
+  const panel = additionalWorkPanel(useMediaQuery(WIDE_LAYOUT_QUERY));
+  useScrollRefreshOnResize(sectionRef);
+  // The project whose example the visitor chose. Beside the list one example is always shown; in place all start closed.
+  const [openId, setOpenId] = useState<AdditionalProjectId | null>(null);
+  const firstId = copy.projects[0].id;
+  const shownId = shownExample(panel, openId, firstId);
+  const shownProject = copy.projects.find((project) => project.id === shownId);
 
   return (
-    <section id="additional-work" className={styles.section} aria-labelledby="additional-work-title">
+    <section id="additional-work" ref={sectionRef} className={styles.section} aria-labelledby="additional-work-title">
       <header className={styles.sectionHeader}>
         <h2 id="additional-work-title" tabIndex={-1}>{copy.heading}</h2>
       </header>
@@ -141,35 +121,30 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
             <ProjectRow
               key={project.id}
               project={project}
-              active={activeProject.id === project.id}
-              expanded={project.id === "poliyoga" && workflowOpen}
-              onActivate={() => setActiveId(project.id)}
-              onToggleWorkflow={togglePoliYogaWorkflow}
+              locale={locale}
+              inline={panel === "inline"}
+              expanded={shownId === project.id}
+              onToggle={() => setOpenId((open) => nextOpenExample(panel, shownExample(panel, open, firstId), project.id))}
+              exampleLabel={copy.exampleLabel}
               openLabel={copy.openProject}
-              privateLabel={copy.privateProject}
               technologiesLabel={copy.technologiesLabel}
-              workflowLabel={copy.workflowLabel}
-              workflowSteps={copy.previewLabels[project.id]}
             />
           ))}
         </ol>
 
-        <div className={styles.previewRail} aria-live="polite">
-          <div className={styles.previewSticky}>
-            <div className={styles.previewHeader}>
-              <span>{activeProject.type}</span>
-              <strong>{activeProject.title}</strong>
-              <small>{activeProject.context}</small>
+        {panel === "rail" && shownProject ? (
+          <div id={RAIL_PANEL_ID} className={styles.previewRail} role="region" aria-label={`${copy.exampleLabel}: ${shownProject.title}`}>
+            <div className={styles.previewSticky}>
+              <div className={styles.previewHeader}>
+                <span>{shownProject.type}</span>
+                <strong>{shownProject.title}</strong>
+                <small>{shownProject.context}</small>
+              </div>
+              {/* The rail follows the last project in the document, so its title is not a heading under that project. */}
+              <SceneExample key={shownProject.id} id={additionalScenes[shownProject.id]} locale={locale} heading="p" />
             </div>
-            <AdditionalWorkVisual
-              key={activeProject.id}
-              id={activeProject.id}
-              title={activeProject.title}
-              label={copy.workflowLabel}
-              steps={copy.previewLabels[activeProject.id]}
-            />
           </div>
-        </div>
+        ) : null}
       </div>
     </section>
   );

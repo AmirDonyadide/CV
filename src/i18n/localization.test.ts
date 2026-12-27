@@ -16,8 +16,7 @@ const slugs = ["nl2map", "se4g", "landslide"] as const;
 const indexHtml = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 
 test("displayed numbers use the page language's separators and keep their precision", () => {
-  const share = 778 / 850 * 100;
-  assert.deepEqual(supportedLocales.map((locale) => formatNumber(share, locale, 2)), ["91.53", "91,53", "91,53"]);
+  assert.deepEqual(supportedLocales.map((locale) => formatNumber(12345.678, locale, 2)), ["12,345.68", "12.345,68", "12.345,68"]);
   assert.equal(formatNumber(-0.985611, "en", 6), "−0.985611");
   assert.equal(formatNumber(-0.985611, "de", 6), "−0,985611");
   assert.equal(formatNumber(3948, "en"), "3,948");
@@ -70,7 +69,7 @@ test("every CV download names the PDF's language before the click", () => {
 });
 
 test("case studies keep the same structure in every language", () => {
-  const lists = ["problem", "contribution", "data", "method", "outputs", "technologies", "evidence", "links"] as const;
+  const lists = ["problem", "contribution", "data", "method", "outputs", "technologies", "links"] as const;
   for (const locale of translations) {
     for (const slug of slugs) {
       for (const list of lists) {
@@ -80,16 +79,6 @@ test("case studies keep the same structure in every language", () => {
   }
   // Collect, Represent, Classify, Apply, Evaluate.
   for (const locale of supportedLocales) assert.equal(projectCaseStudies[locale].nl2map.method.length, 5);
-});
-
-test("translated figures never fall back to the English caption", () => {
-  for (const locale of translations) {
-    for (const slug of slugs) {
-      projectCaseStudies[locale][slug].evidence.forEach((figure, index) => {
-        assert.notEqual(figure.caption, projectCaseStudies.en[slug].evidence[index].caption, `${locale} ${slug} figure ${index + 1}`);
-      });
-    }
-  }
 });
 
 test("switching language keeps the route, the query and the hash", () => {

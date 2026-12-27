@@ -1,0 +1,71 @@
+import { useId } from "react";
+import { compareCopy } from "../copy/se4g-compare.copy";
+import type { SceneProps } from "../scene.types";
+import { SceneFigure } from "../SceneFigure";
+import { useScene } from "../useScene";
+import { compareModel } from "./compare.model";
+import { VENUE_ARM } from "./locate.model";
+import { ExtentHatch, MarkedBuildings, ScenarioExtent, ValleyBuildings, ValleyGround, VenueMark } from "./ValleyParts";
+import { buildingsInExtent, townView, venue, viewTransform } from "./valley.geometry";
+import styles from "../Scene.module.css";
+
+const town = viewTransform(townView);
+
+/** 2C. One map, two layers. Only the divider moves. */
+export default function CompareLayersScene(props: SceneProps) {
+  const copy = compareCopy[props.locale];
+  const { labels } = copy;
+  const clip = useId();
+  const hatch = useId();
+  const scene = useScene({ id: "se4g-compare", model: compareModel, initialProgress: props.variant === "preview" ? 2 / 3 : 0 });
+  const { bind, bindHtml } = scene;
+
+  return (
+    <SceneFigure
+      {...props}
+      id="se4g-compare"
+      scene={scene}
+      copy={copy}
+      aside={(
+        <>
+          <span className={`${styles.key} ${styles.keyList} ${styles.keyNarrow}`}>
+            <span className={styles.keyPart}><b>1</b>{labels.scenario}</span>
+            <span className={styles.keyPart}><b>2</b>{labels.base}</span>
+          </span>
+          <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchExtent}`} />{labels.keyExtent}</span>
+          <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchMarked}`} />{labels.keyMarked}</span>
+        </>
+      )}
+    >
+      <svg viewBox="0 0 720 420" focusable="false">
+        <defs>
+          <ExtentHatch id={hatch} />
+          <clipPath id={clip}><rect x="0" y="0" height="420" {...bind("reveal")} /></clipPath>
+        </defs>
+        {/* Base map: drawn everywhere, under the scenario layer. */}
+        <g transform={town}>
+          <ValleyGround />
+          <ValleyBuildings />
+        </g>
+        {/* Scenario layer: the same coordinates, cut at the divider. */}
+        <g clipPath={`url(#${clip})`}>
+          <rect className={styles.layerTint} width="720" height="420" />
+          <g transform={town}>
+            <ScenarioExtent hatchId={hatch} />
+            <MarkedBuildings ids={buildingsInExtent} />
+          </g>
+        </g>
+        <g transform={town}><VenueMark at={venue} arm={VENUE_ARM} /></g>
+        <g {...bind("divider")}>
+          <path className={styles.dividerLine} d="M0 0V420" />
+          <rect className={styles.dividerHandle} x="-13" y="188" width="26" height="44" rx="13" />
+          <path className={styles.dividerLine} d="M-3.5 203l-4.5 7 4.5 7M3.5 203l4.5 7-4.5 7" />
+        </g>
+      </svg>
+      <span className={`${styles.label} ${styles.labelEnd} ${styles.labelAccent}`} {...bindHtml("label-scenario")}>
+        <span className={styles.labelName}>{labels.scenario}</span><b className={styles.labelNumberEnd}>1</b>
+      </span>
+      <span className={styles.label} {...bindHtml("label-base")}><b>2</b><span className={styles.labelName}>{labels.base}</span></span>
+    </SceneFigure>
+  );
+}

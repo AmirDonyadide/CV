@@ -1,0 +1,1014 @@
+/* One stylesheet for every project illustration: the figure around a drawing,
+   its step controls, and the shared marks the drawings are made of. */
+
+.scene {
+  /* Principal silhouettes are light; context recedes. Amber marks the object an
+     example acts on, mint the geometry it produces. Both always come with a
+     second cue (hatch, ring, dash or outline weight). */
+  --ink: #dfe6e8;
+  --line: #67747b;
+  --faint: #343f45;
+  --body: #171d21;
+  --target: #ffc277;
+  --result: #66dbc4;
+
+  container-type: inline-size;
+  min-width: 0;
+  margin: 0;
+  color: var(--paper);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding-bottom: 0.9rem;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  min-width: 0;
+  margin: 0;
+  color: #e8ebec;
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.02rem, 1.25vw, 1.22rem);
+  font-weight: 440;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.code,
+.tag,
+.key,
+.readout,
+.label,
+.step,
+.promptMark,
+.chip {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: var(--label-size);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.code {
+  flex: none;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.tag {
+  flex: none;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--hairline);
+  color: var(--muted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The drawing. Its box keeps the drawing's proportions, so overlay labels can
+   be placed in the drawing's own coordinates. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.stage > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linejoin: miter;
+}
+
+.stage svg :is(path, rect, circle, line, polygon, polyline) {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Shared marks */
+.context {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+.contextStrong {
+  stroke: #4a575e;
+  stroke-width: 1;
+}
+
+.body {
+  fill: var(--body);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.bodyQuiet {
+  fill: var(--body);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.target {
+  stroke: var(--target);
+  stroke-width: 1.5;
+}
+
+.result {
+  fill: #16302e;
+  stroke: var(--result);
+  stroke-width: 1.5;
+}
+
+/* Amber hatch for a target area, and the ring on a target corner. */
+.hatchLine {
+  stroke: var(--target);
+  stroke-width: 1;
+  opacity: 0.75;
+}
+
+.targetNode {
+  fill: var(--graphite);
+  stroke: var(--target);
+  stroke-width: 1.5;
+}
+
+.ghost {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.water {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.accentLine {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+/* Map marks of the SE4G valley */
+.road {
+  stroke: #5d6a71;
+  stroke-width: 1.5;
+}
+
+.waterHalo {
+  stroke: var(--accent);
+  stroke-width: 7;
+  opacity: 0.13;
+}
+
+.boundary {
+  stroke: #56636a;
+  stroke-width: 1;
+  stroke-dasharray: 5 6;
+}
+
+.selection {
+  fill: rgba(69, 191, 230, 0.07);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.extentFill {
+  fill: rgba(69, 191, 230, 0.12);
+  stroke: none;
+}
+
+.extentHatch {
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.extentLine {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+
+.marked {
+  fill: rgba(255, 194, 119, 0.2);
+  stroke: var(--target);
+  stroke-width: 1.5;
+}
+
+.venueRing {
+  fill: var(--graphite);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.venueRingQuiet {
+  fill: var(--graphite);
+  stroke: #56636a;
+  stroke-width: 1;
+}
+
+.layerTint {
+  fill: rgba(69, 191, 230, 0.045);
+  stroke: none;
+}
+
+.dividerLine {
+  stroke: #cfeaf4;
+  stroke-width: 1.25;
+}
+
+.dividerHandle {
+  fill: #12242c;
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.panelRow {
+  fill: var(--body);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.panelCell {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.accentFill {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.targetFill {
+  fill: var(--target);
+  stroke: none;
+}
+
+.resultFill {
+  fill: var(--result);
+  stroke: none;
+}
+
+.inkFill {
+  fill: var(--ink);
+  stroke: none;
+}
+
+/* Marks of the Landslide terrain */
+.frame {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+.contour {
+  stroke: #3f4b52;
+  stroke-width: 1;
+}
+
+.contourIndex {
+  stroke: #66737a;
+  stroke-width: 1;
+}
+
+.guide {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.profileLine {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.profileArea {
+  fill: rgba(69, 191, 230, 0.07);
+  stroke: none;
+}
+
+.samplePoint {
+  fill: var(--graphite);
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.plane {
+  fill: rgba(11, 13, 15, 0.84);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.slopeTick {
+  stroke: #8f9ba1;
+  stroke-width: 1;
+}
+
+.forest {
+  fill: rgba(223, 230, 232, 0.1);
+  stroke: #9aa6ac;
+  stroke-width: 1;
+}
+
+.built {
+  fill: var(--body);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.landmark {
+  fill: var(--graphite);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.scoreMiddle {
+  fill: rgba(255, 194, 119, 0.16);
+  stroke: rgba(255, 194, 119, 0.35);
+  stroke-width: 1;
+}
+
+.scoreHigher {
+  fill: rgba(255, 194, 119, 0.14);
+  stroke: var(--target);
+  stroke-width: 1;
+}
+
+.zoneFill {
+  fill: rgba(255, 194, 119, 0.1);
+  stroke: none;
+}
+
+.zoneLine {
+  stroke: var(--target);
+  stroke-width: 1.25;
+}
+
+.settlement {
+  fill: var(--body);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+/* Raster cells of the two grid scenes */
+.cellEmpty {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+.cellBlank {
+  fill: var(--graphite);
+  stroke: none;
+}
+
+.noDataLine {
+  stroke: #7c888e;
+  stroke-width: 1;
+}
+
+.changedCell {
+  stroke: var(--result);
+  stroke-width: 1;
+}
+
+.centreDot {
+  stroke: #7c888e;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.centreDotInside {
+  stroke: var(--target);
+  stroke-width: 4;
+}
+
+.polygonLine {
+  fill: rgba(255, 194, 119, 0.05);
+  stroke: var(--target);
+  stroke-width: 1.5;
+}
+
+/* The classifier scene */
+.tile {
+  fill: var(--body);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.sketch {
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.wheel {
+  fill: var(--body);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.networkNode {
+  fill: var(--body);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+/* A label laid over the drawing, placed in percent of the stage. */
+.label {
+  position: absolute;
+  top: calc(var(--y) * 1%);
+  left: calc(var(--x) * 1%);
+  color: var(--muted);
+  line-height: 1.2;
+  pointer-events: none;
+  /* A dark edge keeps a name readable where it crosses a line of the drawing. */
+  text-shadow: 0 0 2px #0b0d0f, 0 0 4px #0b0d0f, 0 0 7px #0b0d0f;
+  white-space: nowrap;
+  transform: translate(0, -50%);
+}
+
+.labelCentre {
+  transform: translate(-50%, -50%);
+}
+
+.labelEnd {
+  transform: translate(-100%, -50%);
+}
+
+.labelTarget {
+  color: var(--target);
+}
+
+.labelResult {
+  color: var(--result);
+}
+
+.labelInk {
+  color: var(--ink);
+}
+
+.labelAccent {
+  color: var(--accent);
+}
+
+/* A numbered label: the number always shows, the name only where the stage is wide enough for it. */
+.label b,
+.key b {
+  margin-right: 0.45rem;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+/* One entry of a key that lists several: its mark and its name wrap together. */
+.keyPart {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-right: 0.4rem;
+  white-space: nowrap;
+}
+
+.keyPart > b {
+  margin-right: 0;
+}
+
+/* The number of a label that ends at its anchor stands at that end. */
+.label b.labelNumberEnd {
+  margin-right: 0;
+  margin-left: 0.45rem;
+}
+
+/* A key entry that stands in for overlay names on a narrow stage. */
+.key.keyNarrow {
+  display: none;
+}
+
+/* A heading that stands on a drawn panel: as wide as the panel (--w, in percent of
+   the stage), wrapping where it must, with its last line just above the panel. */
+.labelBlock {
+  width: calc(var(--w) * 1%);
+  white-space: normal;
+  transform: translate(0, -100%);
+}
+
+/* A label in the reading face, for words that belong to a drawn panel. */
+.labelPlain {
+  font-family: "Manrope", "Helvetica Neue", sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The written instruction of the NL2MAP examples. */
+/* Where the bar is too narrow for both, the operation drops under the prompt. Both are
+   always laid out, shown or not, so the bar keeps its height through the steps. */
+.prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--hairline);
+  border-bottom: 0;
+}
+
+.promptMark {
+  flex: none;
+  color: var(--accent);
+}
+
+.promptText {
+  position: relative;
+  display: grid;
+  flex: 1 1 11rem;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.promptText > span {
+  grid-area: 1 / 1;
+}
+
+.promptPlaceholder {
+  color: var(--quiet);
+}
+
+.chip {
+  flex: none;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid currentColor;
+  color: var(--accent);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Key and readouts under the drawing */
+.aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.4rem;
+  padding-top: 0.8rem;
+  color: var(--muted);
+}
+
+/* One mark and its name. A long name wraps beside its mark, never under it. */
+.key {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem 0.55rem;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+.key > i,
+.key > .swatchCells {
+  align-self: center;
+}
+
+/* A key that lists several entries wraps between them. */
+.keyList {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.swatch {
+  flex: none;
+  width: 1.1rem;
+  height: 0.7rem;
+  border: 1px solid var(--ink);
+  background: var(--body);
+}
+
+.swatchTarget {
+  border-color: var(--target);
+  background: repeating-linear-gradient(135deg, transparent 0 2px, rgba(255, 194, 119, 0.7) 2px 3px);
+}
+
+.swatchResult {
+  border-color: var(--result);
+  background: rgba(102, 219, 196, 0.16);
+}
+
+.swatchGhost {
+  border: 1px dashed var(--line);
+  background: none;
+}
+
+.swatchAccent {
+  border-color: var(--accent);
+  background: rgba(69, 191, 230, 0.16);
+}
+
+.swatchExtent {
+  border: 1px dashed var(--accent);
+  background: repeating-linear-gradient(50deg, rgba(69, 191, 230, 0.12) 0 3px, rgba(69, 191, 230, 0.45) 3px 4px);
+}
+
+.swatchMarked {
+  border: 1.5px solid var(--target);
+  background: rgba(255, 194, 119, 0.2);
+}
+
+.swatchSmall {
+  width: 0.7rem;
+}
+
+/* A class that is left undrawn: a dotted box with nothing in it. */
+.swatchNone {
+  border: 1px dotted var(--line);
+  background: none;
+}
+
+.swatchScoreMiddle {
+  border-color: rgba(255, 194, 119, 0.5);
+  background: rgba(255, 194, 119, 0.18);
+}
+
+.swatchRule {
+  height: 0;
+  border: 0;
+  border-top: 1px solid #66737a;
+  background: none;
+}
+
+.swatchPoint,
+.swatchRing {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+.swatchRing {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-color: var(--target);
+}
+
+/* A small tree, as on the land-use plane. */
+.swatchTree {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-right: 0.35rem solid transparent;
+  border-bottom: 0.7rem solid #9aa6ac;
+  border-left: 0.35rem solid transparent;
+}
+
+/* Three cells in a row: the three scenarios an indicator is reported for. */
+.swatchCells {
+  display: inline-flex;
+  flex: none;
+  gap: 0.2rem;
+}
+
+.swatchCells > i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--line);
+}
+
+.swatchLine {
+  height: 0;
+  border: 0;
+  border-top: 2px solid var(--accent);
+  background: none;
+}
+
+.swatchFollowed {
+  border: 1.5px solid var(--target);
+  background: none;
+}
+
+.swatchNoData {
+  border-color: var(--faint);
+  background: repeating-linear-gradient(45deg, transparent 0 2px, #7c888e 2px 3px);
+}
+
+.swatchUndefined {
+  border-color: var(--faint);
+  background:
+    linear-gradient(45deg, transparent 46%, #7c888e 46% 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, #7c888e 46% 54%, transparent 54%);
+}
+
+.swatchPolygon {
+  border: 1.5px solid var(--target);
+  background: rgba(255, 194, 119, 0.06);
+}
+
+.swatchDot {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--target);
+}
+
+/* A continuous scale in a key. */
+.scaleBar {
+  flex: none;
+  width: 4.5rem;
+  height: 0.55rem;
+  border: 1px solid var(--faint);
+}
+
+/* The index formula and its worked example: sentence case, in the reading face. */
+.formula {
+  flex-basis: 100%;
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.readout {
+  position: relative;
+  display: inline-grid;
+  margin-left: auto;
+  color: var(--ink);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.readout > span {
+  grid-area: 1 / 1;
+  justify-self: end;
+}
+
+/* The drawn page of the reflow scene. Its parts are HTML, placed and sized in
+   the stage's own units (720 x 440) through custom properties. */
+.mock {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+
+.mock > * {
+  position: absolute;
+  top: calc(var(--y) / 440 * 100%);
+  left: calc(var(--x) / 720 * 100%);
+  margin: 0;
+}
+
+.mockFrame {
+  width: calc(var(--w) / 720 * 100%);
+  height: calc(var(--h) / 440 * 100%);
+  border: 1px solid var(--ink);
+  border-radius: calc(var(--radius) / 720 * 100cqi);
+  background: var(--body);
+}
+
+.mockBar {
+  width: calc(var(--w) / 720 * 100%);
+  border-top: 1px solid var(--faint);
+}
+
+.mockDots {
+  display: flex;
+  gap: 0.3rem;
+  transform: translateY(-50%);
+}
+
+.mockDots > i {
+  width: 0.35rem;
+  height: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.mockNotch {
+  width: 14%;
+  max-width: 3.5rem;
+  height: 0.3rem;
+  border-radius: 0.15rem;
+  background: var(--line);
+  transform: translate(-50%, -50%);
+}
+
+.mockBrand,
+.mockLinks,
+.mockTitle,
+.mockCard {
+  --size: 20;
+  color: var(--ink);
+  /* Sized with the stage, but never below the label size. */
+  font-size: max(var(--label-size), calc(var(--size) / 720 * 100cqi));
+  line-height: 1.2;
+}
+
+.mockBrand {
+  --size: 22;
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-weight: 460;
+  letter-spacing: -0.02em;
+  transform: translateY(-50%);
+}
+
+.mockLinks {
+  --size: 17;
+  display: flex;
+  gap: 1.1em;
+  color: var(--muted);
+  white-space: nowrap;
+  transform: translate(-100%, -50%);
+}
+
+.mockMenu {
+  color: var(--accent);
+  transform: translate(-100%, -50%);
+}
+
+.mockMenu svg {
+  --icon-size: max(1rem, calc(26 / 720 * 100cqi));
+}
+
+.mockTitle {
+  --size: var(--fs);
+  width: calc(var(--w) / 720 * 100%);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-weight: 420;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.mockCard {
+  --size: 19;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: calc(var(--w) / 720 * 100%);
+  height: calc(var(--h) / 440 * 100%);
+  padding: 0 0.75em;
+  border: 1px solid var(--line);
+  background: #1c2328;
+  white-space: nowrap;
+}
+
+.mockCardMark {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+/* The mark on a class card: amber outline, a little outside the card. */
+.mockCardRing {
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid var(--target);
+  pointer-events: none;
+}
+
+/* Step controls */
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem 1.25rem;
+  padding-top: 1rem;
+}
+
+.steps {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.step:hover {
+  border-color: #56636a;
+  color: var(--paper);
+}
+
+.step[aria-current="step"] {
+  border-color: var(--accent);
+  background: rgba(69, 191, 230, 0.09);
+  color: var(--accent);
+}
+
+/* The four step texts lie in one grid cell and only the current one is visible. The
+   cell is as tall as the longest of them, so choosing a step never moves the page. */
+.stepTexts {
+  display: grid;
+}
+
+.stepText {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: #aeb6ba;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.stepText strong {
+  display: block;
+  color: #e8ebec;
+  font-weight: 520;
+}
+
+.stepText[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.note,
+.summary {
+  max-width: 62ch;
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.summary {
+  color: #aeb6ba;
+  font-size: 0.875rem;
+}
+
+.failed {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 30rem) {
+  .labelName {
+    display: none;
+  }
+
+  .key.keyNarrow {
+    display: inline-flex;
+  }
+
+  .header {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .readout {
+    margin-left: 0;
+  }
+
+  .readout > span {
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    transition: none;
+  }
+}

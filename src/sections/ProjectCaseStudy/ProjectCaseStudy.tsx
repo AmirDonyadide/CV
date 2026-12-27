@@ -1,10 +1,12 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
-import { ProjectEvidenceVisual } from "../../components/project-visuals/ProjectEvidenceVisual";
+import { hashTargetId } from "../../motion/hashTarget";
+import { SceneExample, loadScene } from "../../scenes/SceneRenderer";
+import { caseStudyChapters, sceneAnchor, sceneCodes } from "../../scenes/scenes.registry";
+import { sceneTitles, sceneUiCopy } from "../../scenes/scenes.titles";
 import type { Locale } from "../Hero/hero.types";
 import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
-import { CaseStudyHeroMedia } from "./CaseStudyHeroMedia";
 import { CaseStudyNavigation } from "./CaseStudyNavigation";
 import { caseStudyUiCopy, projectCaseStudies } from "./projectCaseStudy.copy";
 import { useCaseStudyMotion } from "./useCaseStudyMotion";
@@ -44,12 +46,42 @@ function TextSection({
   );
 }
 
+/** Loads the drawing a case study opens on, so the page can paint its hero complete the first time. */
+export const loadHeroScene = (slug: ProjectSlug) => loadScene(caseStudyChapters[slug][0]);
+
 export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseStudyProps) {
   const articleRef = useRef<HTMLElement>(null);
   const project = projectCaseStudies[locale][slug];
   const ui = caseStudyUiCopy[locale];
+  const sceneUi = sceneUiCopy[locale];
+  // The first chapter is the page's hero; the other two follow in "How it works".
+  const [heroScene, ...laterScenes] = caseStudyChapters[slug];
 
   useCaseStudyMotion({ articleRef });
+
+  // The page is rendered after the document has loaded, so the browser cannot
+  // follow a link to one of its sections or examples by itself.
+  useEffect(() => {
+    const target = document.getElementById(hashTargetId(window.location.hash));
+    const article = articleRef.current;
+    if (!target || !article) return;
+    target.scrollIntoView();
+    if (!("ResizeObserver" in window)) return;
+
+    // The examples above the target are still loading and will take their full height.
+    // The target is kept in place until the visitor takes over or the page has settled.
+    const observer = new ResizeObserver(() => target.scrollIntoView());
+    const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    const release = () => {
+      observer.disconnect();
+      window.clearTimeout(settled);
+      inputs.forEach((input) => window.removeEventListener(input, release));
+    };
+    const settled = window.setTimeout(release, 4000);
+    inputs.forEach((input) => window.addEventListener(input, release, { passive: true }));
+    observer.observe(article);
+    return release;
+  }, []);
 
   return (
     <div className={styles.pageShell}>
@@ -84,11 +116,22 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
           </div>
 
           <div className={styles.heroMediaWrap} data-case-reveal>
-            <CaseStudyHeroMedia
-              project={project}
-              locale={locale}
-            />
+            <SceneExample id={heroScene} locale={locale} heading="h2" />
           </div>
+
+          {/* After the first example, so the drawing is the first thing under the title on a phone. */}
+          <nav className={styles.chapterLinks} data-case-reveal aria-label={sceneUi.chaptersLabel}>
+            <ol>
+              {caseStudyChapters[slug].map((id) => (
+                <li key={id}>
+                  <a href={`#${sceneAnchor(id)}`}>
+                    <span aria-hidden="true">{sceneCodes[id]}</span>
+                    {sceneTitles[locale][id].title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </header>
 
         <div className={styles.caseBody}>
@@ -153,29 +196,17 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             </div>
           </section>
 
-          <section className={styles.evidenceSection} data-case-reveal aria-labelledby="evidence-title">
-            <div className={styles.evidenceHeading}>
+          <section id="how-it-works" className={styles.examplesSection} data-case-reveal aria-labelledby="how-it-works-title">
+            <div className={styles.examplesHeading}>
               <div className={styles.sectionHeading}>
                 <span>07</span>
-                <h2 id="evidence-title">{ui.visualEvidence}</h2>
+                <h2 id="how-it-works-title">{sceneUi.howItWorks}</h2>
               </div>
-              <p>{project.evidenceIntro}</p>
+              <p>{project.examplesIntro}</p>
             </div>
 
-            <div className={`${styles.evidenceGrid} ${styles[`evidenceGrid_${project.slug}`]}`}>
-              {project.evidence.map((item) => (
-                <figure
-                  key={item.src}
-                  className={`${styles.evidenceItem} ${item.featured ? styles.evidenceFeatured : ""}`}
-                >
-                  <ProjectEvidenceVisual item={item} locale={locale} />
-                  <figcaption>
-                    <h3>{item.title}</h3>
-                    <p>{item.caption}</p>
-                    <a className={styles.sourceImageLink} aria-label={`${ui.openImage}: ${item.title}`} href={item.src} target="_blank" rel="noreferrer">{ui.openImage}<Icon name="arrow-up-right" /></a>
-                  </figcaption>
-                </figure>
-              ))}
+            <div className={styles.examplesGrid}>
+              {laterScenes.map((id) => <SceneExample key={id} id={id} locale={locale} heading="h3" />)}
             </div>
           </section>
 

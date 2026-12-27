@@ -1,10 +1,4 @@
-import {
-  arrowPath,
-  polylineArrowPath,
-  rectangleAnchor,
-  transformPoint,
-  type Point,
-} from "../../geometry/geometry.ts";
+import { arrowPath, isoPlanePoint, polylineArrowPath, rectangleAnchor, transformPoint, type Point } from "../../geometry/geometry.ts";
 export const coordinateCenter = { x: 128, y: 372 };
 export const gridCenter = { x: 632, y: 372 };
 export const heroDataFrame = { x: 884, y: 280, width: 142, height: 190 };
@@ -145,7 +139,6 @@ export const HERO_GRID_STEP = 18;
  * so nothing has to be hidden behind another.
  */
 export const heroLayerStack = { centre: { x: 775, y: 381 }, halfWidth: 93, halfHeight: 32, spacing: 70 };
-const round = (value: number) => Math.round(value * 100) / 100;
 const stackPlanes = [-1, 0, 1].map((step) => heroLayerStack.centre.y + step * heroLayerStack.spacing);
 export const [pointPlaneY, vectorPlaneY, rasterPlaneY] = stackPlanes;
 
@@ -155,10 +148,7 @@ export const [pointPlaneY, vectorPlaneY, rasterPlaneY] = stackPlanes;
  */
 export function planePoint(centreY: number, u: number, v: number): Point {
   const { centre, halfWidth, halfHeight } = heroLayerStack;
-  return {
-    x: round(centre.x + halfWidth * (u - v)),
-    y: round(centreY - halfHeight + halfHeight * (u + v)),
-  };
+  return isoPlanePoint({ centre: { x: centre.x, y: centreY }, halfWidth, halfHeight }, u, v);
 }
 const at = (centreY: number, u: number, v: number) => {
   const { x, y } = planePoint(centreY, u, v);

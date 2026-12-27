@@ -101,10 +101,8 @@
 .visualScene {
   position: absolute;
   inset: 0;
-}
-
-.visualHost {
-  height: 100%;
+  display: grid;
+  align-content: center;
 }
 
 .stories {
@@ -277,7 +275,8 @@
   }
 }
 
-@media (max-width: 1099px) {
+/* The exact complement of the width from which the stage is mounted (layoutMode.ts). */
+@media (width < 1100px) {
   .sectionHeader {
     min-height: auto;
     padding: 5.5rem var(--page-gutter) 4.5rem;
@@ -314,13 +313,7 @@
 
   .mobileVisual {
     display: block;
-    margin: 0.4rem 0 0.75rem;
-  }
-
-  .compactVisual {
-    overflow: hidden;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
+    margin: 0.4rem 0 1.25rem;
   }
 
   .storyHeading {
@@ -395,12 +388,6 @@
 
   .mobileVisual {
     display: block;
-    margin: 0.4rem 0 0.75rem;
-  }
-
-  .compactVisual {
-    overflow: hidden;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
+    margin: 0.4rem 0 1.25rem;
   }
 }

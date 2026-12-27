@@ -1,3 +1,4 @@
+import { hashTargetId } from "./hashTarget";
 import { useLayoutEffect } from "react";
 import { loadGsap } from "./loadGsap";
 import { resolveRestoredScroll, restoresPreviousPosition } from "./scrollMemory";
@@ -60,7 +61,7 @@ function waitForHeroLayout(signal: AbortSignal) {
 export function useInitialHashRestoration() {
   useLayoutEffect(() => {
     const initialHash = window.location.hash;
-    const targetId = decodeURIComponent(initialHash.slice(1));
+    const targetId = hashTargetId(initialHash);
     const locationKey = initialHash || "#document";
     // Reloads and Back/Forward (for example returning from a case study when the
     // page is not served from the back/forward cache) resume where the visitor was.

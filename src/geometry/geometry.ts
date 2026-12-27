@@ -34,6 +34,20 @@ export function transformPoint(point: Point, transform: Transform): Point {
   return { x: transform.x + point.x * transform.scaleX, y: transform.y + point.y * transform.scaleY };
 }
 
+/** A flat plane drawn as a rhombus: its centre and the half-lengths of its two diagonals. */
+export type IsoPlane = { readonly centre: Point; readonly halfWidth: number; readonly halfHeight: number };
+
+/**
+ * A point on such a plane. `u` runs along the edge that falls to the right and
+ * `v` along the edge that falls to the left, both from the far corner (0..1).
+ */
+export function isoPlanePoint(plane: IsoPlane, u: number, v: number): Point {
+  return {
+    x: Math.round((plane.centre.x + plane.halfWidth * (u - v)) * 100) / 100,
+    y: Math.round((plane.centre.y - plane.halfHeight + plane.halfHeight * (u + v)) * 100) / 100,
+  };
+}
+
 export const point = ({ x, y }: Point) => `${x} ${y}`;
 export const segmentPath = ({ start, end }: Segment) => `M${point(start)}L${point(end)}`;
 export const polylinePath = (points: readonly Point[]) => points.map((p, i) => `${i ? "L" : "M"}${point(p)}`).join("");

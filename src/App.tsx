@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { localeFromPath, localizedPath, routePathFromLocalized } from "./i18n/routing";
 import { loadGsap } from "./motion/loadGsap";
-import { pickReadingAnchor, readingAnchorOffset, type BlockEdges, type ReadingAnchor } from "./motion/readingAnchor";
+import { movedReadingAnchor, pickReadingAnchor, readingAnchorOffset, type BlockEdges, type ReadingAnchor } from "./motion/readingAnchor";
 import { applySeo } from "./seo/applySeo";
 import { projectSlugFromRoute } from "./seo/seo.data";
 import { HeroStory } from "./sections/Hero/HeroStory";
@@ -13,11 +13,14 @@ const QuickCV = lazy(() =>
     default: module.QuickCV,
   })),
 );
-const ProjectCaseStudy = lazy(() =>
-  import("./sections/ProjectCaseStudy/ProjectCaseStudy").then((module) => ({
-    default: module.ProjectCaseStudy,
-  })),
-);
+const ProjectCaseStudy = lazy(async () => {
+  const module = await import("./sections/ProjectCaseStudy/ProjectCaseStudy");
+  // A case study opens on its first example. That drawing is fetched with the page
+  // (see vite.config.ts), so waiting for it here costs nothing and avoids a placeholder.
+  const slug = projectSlugFromRoute(routePathFromLocalized(window.location.pathname));
+  if (slug) await module.loadHeroScene(slug).catch(() => undefined);
+  return { default: module.ProjectCaseStudy };
+});
 const NotFound = lazy(() =>
   import("./sections/NotFound/NotFound").then((module) => ({
     default: module.NotFound,
@@ -55,7 +58,7 @@ function readingBlockEdges(anchorCandidatesOnly = false): BlockEdges[] {
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => localeFromPath(window.location.pathname));
   const preservedScrollRef = useRef<number | null>(null);
-  const readingAnchorRef = useRef<ReadingAnchor | null>(null);
+  const readingAnchorRef = useRef<{ anchor: ReadingAnchor; block: Element | undefined } | null>(null);
   const routePath = routePathFromLocalized(window.location.pathname);
   const projectSlug = projectSlugFromRoute(routePath);
   const isQuickCv = /^\/cv\/?$/.test(routePath);
@@ -68,9 +71,8 @@ export default function App() {
     // The first screen keeps its offset: a reader there expects the top to stay put.
     // Further down, each translation reflows the text above, so the page keeps the
     // block the reader was on instead of a scroll offset that now points elsewhere.
-    readingAnchorRef.current = window.scrollY >= window.innerHeight
-      ? pickReadingAnchor(readingBlockEdges(true))
-      : null;
+    const anchor = window.scrollY >= window.innerHeight ? pickReadingAnchor(readingBlockEdges(true)) : null;
+    readingAnchorRef.current = anchor && { anchor, block: document.querySelectorAll(readingBlocks)[anchor.index] };
     const nextPath = localizedPath(currentRoute, nextLocale);
     window.history.replaceState(
       window.history.state,
@@ -104,10 +106,13 @@ export default function App() {
         window.scrollTo({ top: Math.min(preservedScroll, maximumScroll), behavior: "auto" });
         preservedScrollRef.current = null;
 
-        const readingAnchor = readingAnchorRef.current;
+        const saved = readingAnchorRef.current;
         readingAnchorRef.current = null;
-        if (readingAnchor) {
-          window.scrollBy({ top: readingAnchorOffset(readingAnchor, readingBlockEdges()), behavior: "auto" });
+        if (saved) {
+          // The block keeps its node through a language change. Its place in the list is looked
+          // up again, because an illustration may have loaded above it and added blocks of its own.
+          const index = saved.block?.isConnected ? Array.from(document.querySelectorAll(readingBlocks)).indexOf(saved.block) : -1;
+          window.scrollBy({ top: readingAnchorOffset(movedReadingAnchor(saved.anchor, index), readingBlockEdges()), behavior: "auto" });
         }
       });
     };

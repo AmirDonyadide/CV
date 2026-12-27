@@ -20,7 +20,8 @@ export interface FlagshipProject {
 
 export interface SelectedWorkCopy {
   heading: string;
-  workflowVisualizationsLabel: string;
+  /** Accessible name of the stage that holds the project illustrations. */
+  illustrationsLabel: string;
   caseStudyCta: string;
   fields: {
     role: string;

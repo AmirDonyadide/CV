@@ -139,8 +139,10 @@
   display: grid;
   min-height: 100svh;
   grid-template-columns: minmax(25rem, 0.82fr) minmax(34rem, 1.18fr);
+  /* The title and the first example share the row that takes the free height; the links to the examples close the hero. */
+  grid-template-rows: 1fr auto;
   align-items: center;
-  gap: clamp(3rem, 6vw, 8rem);
+  gap: clamp(2.25rem, 4vh, 3.25rem) clamp(3rem, 6vw, 8rem);
   padding: clamp(8.5rem, 14vh, 10.5rem) var(--page-gutter) clamp(5rem, 10vh, 8rem);
 }
 
@@ -155,7 +157,7 @@
 .sectionHeading,
 .dataList dt,
 .methodList > li > span,
-.evidenceItem figcaption > span,
+.chapterLinks,
 .linksSection > div > h2,
 .nextProject > span,
 .caseFooter {
@@ -321,7 +323,7 @@
 }
 
 .prose p,
-.evidenceHeading > p {
+.examplesHeading > p {
   color: #aeb6ba;
   font-size: clamp(1rem, 1.15vw, 1.125rem);
   line-height: 1.7;
@@ -468,73 +470,75 @@
   content: "·";
 }
 
-.evidenceSection {
-  border-top: 1px solid var(--hairline);
-  padding: clamp(5.5rem, 9vw, 9rem) var(--page-gutter);
+/* Links to the three illustrated examples of a case study: one row under the hero's two columns. */
+.chapterLinks {
+  grid-column: 1 / -1;
+  font-size: var(--label-size);
 }
 
-.evidenceHeading {
+.chapterLinks ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(1.5rem, 3vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapterLinks a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  line-height: 1.35;
+  color: #c4cbce;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.chapterLinks a > span {
+  flex: none;
+  width: 1.6rem;
+  color: var(--accent);
+}
+
+.chapterLinks a:hover,
+.chapterLinks a:focus-visible {
+  color: var(--accent);
+}
+
+/* An example jumped to by a link stops below the fixed header. */
+.heroMediaWrap figure,
+.examplesGrid figure {
+  scroll-margin-top: 6.5rem;
+}
+
+.examplesSection {
+  border-top: 1px solid var(--hairline);
+  padding: clamp(5.5rem, 9vw, 9rem) var(--page-gutter);
+  scroll-margin-top: 4rem;
+}
+
+.examplesHeading {
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
   gap: clamp(2rem, 4vw, 5rem);
 }
 
-.evidenceHeading > p {
+.examplesHeading > p {
   max-width: 48rem;
   margin: 0;
 }
 
-.evidenceGrid {
+.examplesGrid {
   display: grid;
-  gap: clamp(1rem, 2vw, 2rem);
-  margin-top: clamp(3.5rem, 6vw, 6rem);
-}
-
-.evidenceGrid_nl2map {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.evidenceGrid_se4g {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.evidenceGrid_landslide {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.evidenceItem {
-  min-width: 0;
-  margin: 0;
-}
-
-.evidenceItem figcaption {
-  padding: 1.15rem 0 0;
-}
-
-.evidenceItem figcaption > span {
-  color: var(--accent);
-  font-size: var(--label-size);
-}
-
-.evidenceItem h3 {
-  margin: 0.45rem 0 0;
-  color: #e0e4e5;
-  font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(1rem, 1.35vw, 1.35rem);
-  font-weight: 440;
-  letter-spacing: -0.025em;
-}
-
-.evidenceItem p {
-  max-width: 35rem;
-  margin: 0.55rem 0 0;
-  color: #9da6ab;
-  font-size: 0.8125rem;
-  line-height: 1.6;
-}
-
-.evidenceGrid_landslide .evidenceFeatured {
-  grid-column: auto;
+  align-items: start;
+  gap: clamp(2.5rem, 4vw, 5rem);
+  margin-top: clamp(3.5rem, 6vw, 6rem);
 }
 
 .linksSection {
@@ -650,8 +654,8 @@
 }
 
 @media (max-width: 1099px) {
-  .evidenceGrid_landslide {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .examplesGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -729,11 +733,23 @@
     margin-top: 4rem;
   }
 
+  .chapterLinks {
+    margin-top: 2.5rem;
+  }
+
+  .chapterLinks ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapterLinks li + li > a {
+    border-top: 0;
+  }
+
 
   .overviewGrid,
   .dataMethodSection,
   .outputSection,
-  .evidenceHeading,
+  .examplesHeading,
   .linksSection {
     display: block;
     padding-right: var(--page-gutter);
@@ -762,23 +778,16 @@
     margin-top: 2.2rem;
   }
 
-  .evidenceSection {
+  .examplesSection {
     padding: 4.5rem var(--page-gutter);
   }
 
-  .evidenceHeading > p {
+  .examplesHeading > p {
     margin-top: 2rem;
   }
 
-  .evidenceGrid,
-  .evidenceGrid_nl2map,
-  .evidenceGrid_landslide {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.75rem;
-  }
-
-  .evidenceGrid_landslide .evidenceFeatured {
-    grid-column: auto;
+  .examplesGrid {
+    gap: 3.5rem;
   }
 
   .linksSection > div {
@@ -819,16 +828,3 @@
   }
 
 }
-
-.sourceImageLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  margin-top: 0.4rem;
-  color: var(--accent);
-  font-size: 0.8125rem;
-  text-decoration: underline;
-  text-underline-offset: 0.25rem;
-}
-.sourceImageLink svg { --icon-size: 0.875rem; }

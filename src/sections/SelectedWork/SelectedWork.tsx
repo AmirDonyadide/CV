@@ -1,8 +1,13 @@
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
+import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY, selectedWorkLayout } from "../../motion/layoutMode";
+import { useMediaQuery } from "../../motion/useMediaQuery";
+import { useScrollRefreshOnResize } from "../../motion/useScrollRefreshOnResize";
+import { ScenePreview, preloadScene } from "../../scenes/SceneRenderer";
+import { homePreviews } from "../../scenes/scenes.registry";
 import type { Locale } from "../Hero/hero.types";
-import { ProjectVisual } from "./ProjectVisuals";
 import { selectedWorkCopy } from "./selectedWork.copy";
 import { useSelectedWorkTimeline } from "./useSelectedWorkTimeline";
 import styles from "./SelectedWork.module.css";
@@ -14,8 +19,34 @@ interface SelectedWorkProps {
 export function SelectedWork({ locale }: SelectedWorkProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const copy = selectedWorkCopy[locale];
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  // One layout is mounted at a time: the sticky stage, or a figure above each story.
+  const layout = selectedWorkLayout(useMediaQuery(WIDE_LAYOUT_QUERY), reducedMotion);
+  // The stage holds the active project's illustration, and the one it replaces while the two crossfade.
+  const [staged, setStaged] = useState<{ active: number; leaving: number | null }>({ active: 0, leaving: null });
 
-  useSelectedWorkTimeline({ sectionRef });
+  const showOnStage = useCallback((active: number, leaving: number | null) => {
+    // The timeline calls this from a scroll update. Rendering before the next
+    // paint puts the incoming illustration in place as its fade begins.
+    queueMicrotask(() => flushSync(() => {
+      setStaged((current) => current.active === active && current.leaving === leaving ? current : { active, leaving });
+    }));
+  }, []);
+
+  useSelectedWorkTimeline({ sectionRef, layout, reducedMotion, onStageChange: showOnStage });
+  useScrollRefreshOnResize(sectionRef);
+
+  // All three drawings are fetched once the section exists, so the stage never
+  // fades in a placeholder when another project becomes the active one.
+  useEffect(() => {
+    Object.values(homePreviews).forEach(preloadScene);
+  }, []);
+
+  // A layout change can cut a crossfade short. The stage that is mounted next
+  // starts with the active illustration alone.
+  useEffect(() => {
+    setStaged((current) => (current.leaving === null ? current : { active: current.active, leaving: null }));
+  }, [layout]);
 
   return (
     <section id="projects" ref={sectionRef} className={styles.section} aria-labelledby="selected-work-title">
@@ -24,29 +55,30 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
       </header>
 
       <div className={styles.projectSequence} data-project-sequence>
-        <div className={styles.visualColumn} role="group" aria-label={copy.workflowVisualizationsLabel}>
-          <div className={styles.stickyStage}>
-            <ol className={styles.projectIndex} aria-label={copy.heading}>
-              {copy.projects.map((project) => (
-                <li key={project.slug} data-project-index>
-                  <span>{project.number}</span>
-                  <strong>{project.shortTitle}</strong>
-                </li>
-              ))}
-            </ol>
+        {layout === "stage" ? (
+          <div className={styles.visualColumn} role="group" aria-label={copy.illustrationsLabel}>
+            <div className={styles.stickyStage}>
+              <ol className={styles.projectIndex} aria-label={copy.heading}>
+                {copy.projects.map((project) => (
+                  <li key={project.slug} data-project-index>
+                    <span>{project.number}</span>
+                    <strong>{project.shortTitle}</strong>
+                  </li>
+                ))}
+              </ol>
 
-            <div className={styles.visualStack}>
-              {copy.projects.map((project) => (
-                <div key={project.slug} className={styles.visualScene} data-project-scene={project.slug}>
-                  <ProjectVisual
-                    slug={project.slug}
-                    locale={locale}
-                  />
-                </div>
-              ))}
+              <div className={styles.visualStack}>
+                {copy.projects.map((project, index) => (
+                  <div key={project.slug} className={styles.visualScene} data-project-scene={project.slug}>
+                    {index === staged.active || index === staged.leaving
+                      ? <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
+                      : null}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        ) : null}
 
         <div className={styles.stories}>
           {copy.projects.map((project) => (
@@ -56,13 +88,11 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
               data-project-story={project.slug}
               aria-labelledby={`${project.slug}-title`}
             >
-              <div className={styles.mobileVisual} data-project-mobile-visual>
-                <ProjectVisual
-                  slug={project.slug}
-                  locale={locale}
-                  compact
-                />
-              </div>
+              {layout === "stacked" ? (
+                <div className={styles.mobileVisual} data-project-mobile-visual>
+                  <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
+                </div>
+              ) : null}
 
               <div className={styles.storyHeading}>
                 <span className={styles.projectNumber}>{project.number}</span>

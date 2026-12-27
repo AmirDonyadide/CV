@@ -252,3 +252,16 @@ This section updates two statements in the audit above. The rest of the record s
 - The four Additional Work diagrams were reassessed. They stay conceptual, but their connectors now end in the open chevron used across the site, every stroke keeps its weight at any size, and the classifier network no longer has unconnected nodes. Explanatory scenes for these projects are planned separately.
 
 Interface glyphs live in `src/components/icons/` (one 24-unit grid, one line weight). Diagram connectors use `arrowPath` from `src/geometry/geometry.ts` instead of SVG markers, so the drawings carry no marker ids. The coordinate mark has one definition in `src/geometry/coordinateMark.ts`. Text inside figures uses `--label-size` (11 px) as its smallest size.
+
+## Project imagery retired (2026-12-27)
+
+The owner retired all real project imagery from the public site and its production build. Everything above this section that describes native map panels, raster layers, the SE4G dashboard reconstruction, evidence galleries or source-image links records an earlier state and no longer describes the site.
+
+What changed:
+
+- The 51 published files under `assets/projects/evidence/` (screenshots, rasters, the study map pair and their responsive derivatives) are no longer copied into `dist/`. The folder, its `SOURCES.md`, `scripts/data/`, `scripts/prepare-project-visuals.cjs` and the two JSON files in `src/components/project-visuals/` stay in the checkout for provenance. Nothing in `src/` imports them.
+- The components that displayed them were removed: the project-visual components, `ResponsiveEvidenceImage`, the case-study hero media and gallery, the "Original image" links, and the four Additional Work diagrams.
+- Thirteen illustrated examples replace them (`src/scenes/`). They are original drawings of invented geometry. None is traced from a source image, and each one is labelled as an illustrative example with a note on what is invented.
+- Measured results stay in the case-study text. The SE4G counts 778, 36 and 36 are quoted once, as documented figures, and are never added up or shown as shares.
+
+How it is kept that way: `src/geometry/published-media.test.ts` fails when client code refers to the retained material or to any raster file, and `scripts/check-published-media.mjs` checks every build for the retained files by content, by name and by traced path data, and for any raster or video file at all.

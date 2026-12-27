@@ -14,7 +14,7 @@ const landslideTechnologies = (remoteSensing: string) =>
 export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
   en: {
     heading: "Selected Work",
-    workflowVisualizationsLabel: "Project workflow visualizations",
+    illustrationsLabel: "Project illustrations",
     caseStudyCta: "View project",
     fields: { role: "Role", technologies: "Stack", output: "Output" },
     projects: [
@@ -66,7 +66,7 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
   },
   de: {
     heading: "Ausgewählte Projekte",
-    workflowVisualizationsLabel: "Visualisierungen der Projektabläufe",
+    illustrationsLabel: "Projektillustrationen",
     caseStudyCta: "Projekt ansehen",
     fields: { role: "Rolle", technologies: "Stack", output: "Ergebnis" },
     projects: [
@@ -118,7 +118,7 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
   },
   it: {
     heading: "Progetti selezionati",
-    workflowVisualizationsLabel: "Visualizzazioni dei flussi di progetto",
+    illustrationsLabel: "Illustrazioni dei progetti",
     caseStudyCta: "Vedi il progetto",
     fields: { role: "Ruolo", technologies: "Stack", output: "Risultato" },
     projects: [

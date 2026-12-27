@@ -24,11 +24,13 @@ export function useCaseStudyMotion({ articleRef }: UseCaseStudyMotionOptions) {
 
         reveals.forEach((element) => {
           if (element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+          // Opacity only: a block that has not faded in yet stays in the tab order and in the
+          // accessibility tree, so its links and step buttons can be reached before it is scrolled to.
           gsap.fromTo(
             element,
-            { autoAlpha: 0, y: 22 },
+            { opacity: 0, y: 22 },
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 0.75,
               ease: "power2.out",

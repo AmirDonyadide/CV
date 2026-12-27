@@ -1,8 +1,9 @@
-import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { localeOpenGraphTags, localizedPath, supportedLocales } from "./src/i18n/routing.ts";
+import { caseStudyChapters, sceneModules } from "./src/scenes/scenes.registry.ts";
 import type { Locale } from "./src/sections/Hero/hero.types.ts";
 import {
   absoluteLocalizedUrl,
@@ -129,19 +130,53 @@ function multilingualNotFoundHtml(notFoundHtml: string): string {
   );
 }
 
-function routeResourceLinks(assetFiles: string[], routePath: string): string {
-  if (routePath === "/") return "";
+/** What the build wrote for one chunk: its source module, the chunks it imports at once, and its stylesheets. */
+interface BuiltChunk {
+  fileName: string;
+  source: string | null;
+  isEntry: boolean;
+  imports: string[];
+  css: string[];
+}
 
-  const entryPrefix = /^\/cv\/?$/.test(routePath)
-    ? "QuickCV-"
-    : "ProjectCaseStudy-";
-  const script = assetFiles.find((file) => file.startsWith(entryPrefix) && file.endsWith(".js"));
-  const stylesheet = assetFiles.find((file) => file.startsWith(entryPrefix) && file.endsWith(".css"));
-
+/** The modules a route needs before it can paint, beyond the entry script every page loads. */
+function routeModules(routePath: string): string[] {
+  if (routePath === "/") return [];
+  if (/^\/cv\/?$/.test(routePath)) return ["src/sections/QuickCV/QuickCV.tsx"];
+  const slug = routePath.split("/").pop() as keyof typeof caseStudyChapters;
+  // A case study opens on its first chapter's illustration, so that drawing is fetched with the page.
+  const hero = caseStudyChapters[slug]?.[0];
   return [
-    stylesheet ? `    <link rel="stylesheet" href="/assets/${stylesheet}" />` : "",
-    script ? `    <link rel="modulepreload" href="/assets/${script}" />` : "",
-  ].filter(Boolean).join("\n").concat("\n");
+    "src/sections/ProjectCaseStudy/ProjectCaseStudy.tsx",
+    ...(hero ? [`src/scenes/${sceneModules[hero]}.tsx`] : []),
+  ];
+}
+
+/**
+ * Stylesheet and modulepreload links for a route: the route's own chunks and
+ * every chunk they import statically. Without them the browser learns of each
+ * chunk only after it has run the one before.
+ */
+function routeResourceLinks(chunks: readonly BuiltChunk[], routePath: string): string {
+  const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+  const wanted = new Set<BuiltChunk>();
+  const collect = (chunk: BuiltChunk | undefined) => {
+    if (!chunk || chunk.isEntry || wanted.has(chunk)) return;
+    wanted.add(chunk);
+    chunk.imports.forEach((fileName) => collect(byName.get(fileName)));
+  };
+  for (const module of routeModules(routePath)) {
+    const chunk = chunks.find((item) => item.source?.endsWith(`/${module}`));
+    if (!chunk) throw new Error(`No chunk was built for ${module}, which ${routePath} opens with.`);
+    collect(chunk);
+  }
+  if (wanted.size === 0) return "";
+
+  const stylesheets = new Set([...wanted].flatMap((chunk) => chunk.css));
+  return [
+    ...[...stylesheets].map((fileName) => `    <link rel="stylesheet" href="/${fileName}" />`),
+    ...[...wanted].map((chunk) => `    <link rel="modulepreload" href="/${chunk.fileName}" />`),
+  ].join("\n").concat("\n");
 }
 
 function outputFileForRoute(routePath: string, locale: Locale): string {
@@ -176,20 +211,25 @@ function createSitemap(): string {
 }
 
 function copyPortfolioFiles(): Plugin {
+  let chunks: BuiltChunk[] = [];
   return {
     name: "copy-portfolio-files",
+    generateBundle(_options, bundle) {
+      chunks = Object.values(bundle).flatMap((item) => item.type === "chunk" ? [{
+        fileName: item.fileName,
+        source: item.facadeModuleId,
+        isEntry: item.isEntry,
+        imports: item.imports,
+        css: [...((item as { viteMetadata?: { importedCss?: Iterable<string> } }).viteMetadata?.importedCss ?? [])],
+      }] : []);
+    },
     closeBundle() {
       const outputAssets = resolve("dist/assets");
       mkdirSync(outputAssets, { recursive: true });
+      // Fonts and the CV are the only files copied as they are. The projects'
+      // source imagery stays in the checkout and is never published;
+      // src/geometry/published-media.test.ts and the media check after the build guard that.
       cpSync(resolve("assets/fonts"), resolve(outputAssets, "fonts"), { recursive: true });
-      cpSync(
-        resolve("assets/projects/evidence"),
-        resolve(outputAssets, "projects/evidence"),
-        {
-          recursive: true,
-          filter: (source) => !source.endsWith("SOURCES.md"),
-        },
-      );
       copyFileSync(
         resolve("assets/amirhossein-donyadidegan-cv.pdf"),
         resolve(outputAssets, "amirhossein-donyadidegan-cv.pdf"),
@@ -203,9 +243,8 @@ function copyPortfolioFiles(): Plugin {
       ].join("\n    ");
       const indexHtml = readFileSync(resolve("dist/index.html"), "utf8")
         .replace("</head>", `    ${fontPreloads}\n  </head>`);
-      const assetFiles = readdirSync(resolve("dist/assets"));
       pageRoutes.forEach((routePath) => {
-        const routeResources = routeResourceLinks(assetFiles, routePath);
+        const routeResources = routeResourceLinks(chunks, routePath);
         supportedLocales.forEach((locale) => {
           writeFileSync(
             outputFileForRoute(routePath, locale),
@@ -218,7 +257,7 @@ function copyPortfolioFiles(): Plugin {
         indexHtml,
         "/404",
         "en",
-        routeResourceLinks(assetFiles, "/"),
+        routeResourceLinks(chunks, "/"),
       ));
       writeFileSync(resolve("dist/404.html"), notFoundHtml);
       writeFileSync(resolve("dist/sitemap.xml"), createSitemap());

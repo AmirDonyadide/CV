@@ -12,13 +12,6 @@ import {
   systemInput,
   spatialOutput,
 } from "../sections/WhatIBuild/build.geometry.ts";
-import {
-  classifierNodes,
-  classifierConnections,
-  classifierBaseline,
-  classifierImages,
-  classifierMatrix,
-} from "../sections/AdditionalWork/additional.geometry.ts";
 import { overviewAnchors } from "../sections/Hero/hero.geometry.ts";
 import { experienceNodes } from "../sections/Experience/experience.geometry.ts";
 import { journeyNodes } from "../sections/Journey/journey.geometry.ts";
@@ -34,28 +27,21 @@ test("capability workflow anchors share one horizontal axis", () => {
   ])
     near(anchor.y, spatialOutput.y);
 });
-test("classifier arrows, tiles, network and matrix share their vertical center", () => {
-  near(classifierImages.y + classifierImages.height / 2, classifierBaseline);
-  near(classifierMatrix.y + classifierMatrix.height / 2, classifierBaseline);
-  for (const column of [0, 1, 2, 3]) near(classifierNodes[`${column}-1`].point.y, classifierBaseline);
+// The classifier and PoliYoga drawings these tests once covered were replaced by the
+// illustrated examples; their invariants are in scene-geometry.test.ts.
+test("capability actual edges retain node identity and terminate on both node boundaries", () => {
+  for (const edge of buildModelConnections) {
+    const nodes: unknown[] = Object.values(buildModelNodes);
+    assert.ok(nodes.includes(edge.from));
+    assert.ok(nodes.includes(edge.to));
+    assert.ok(edge.segment);
+    near(
+      Math.hypot(edge.segment.start.x - edge.from.point.x, edge.segment.start.y - edge.from.point.y),
+      edge.from.radius,
+    );
+    near(Math.hypot(edge.segment.end.x - edge.to.point.x, edge.segment.end.y - edge.to.point.y), edge.to.radius);
+  }
 });
-for (const [name, nodes, edges] of [
-  ["capability", buildModelNodes, buildModelConnections],
-  ["classifier", classifierNodes, classifierConnections],
-] as const) {
-  test(`${name} actual edges retain node identity and terminate on both node boundaries`, () => {
-    for (const edge of edges) {
-      assert.ok(Object.values(nodes).includes(edge.from));
-      assert.ok(Object.values(nodes).includes(edge.to));
-      assert.ok(edge.segment);
-      near(
-        Math.hypot(edge.segment.start.x - edge.from.point.x, edge.segment.start.y - edge.from.point.y),
-        edge.from.radius,
-      );
-      near(Math.hypot(edge.segment.end.x - edge.to.point.x, edge.segment.end.y - edge.to.point.y), edge.to.radius);
-    }
-  });
-}
 test("hero overview arrows use a common row center at both layouts", () => {
   for (const mobile of [false, true]) {
     const anchors = overviewAnchors(mobile);
@@ -106,13 +92,6 @@ import {
   systemPane,
   systemRows,
 } from "../sections/WhatIBuild/build.geometry.ts";
-import {
-  classifierEdges,
-  yogaCard,
-  yogaDatabase,
-  yogaDatabaseX,
-  yogaWindow,
-} from "../sections/AdditionalWork/additional.geometry.ts";
 import { journeyArc } from "../sections/Journey/journey.geometry.ts";
 
 type XY = { x: number; y: number };
@@ -260,11 +239,6 @@ test("the workflow arrow points at the selected row of the system window", () =>
   assert.ok(row.left.selected);
   assert.equal(systemRows.filter((item) => item.left.selected).length, 1);
 });
-test("the PoliYoga window holds its content with equal margins", () => {
-  const left = yogaCard.x - yogaWindow.x;
-  const right = yogaWindow.x + yogaWindow.width - (yogaDatabaseX + yogaDatabase.inset + yogaDatabase.width);
-  near(left, right);
-});
 test("the capability system window is centred on the workflow axis at its drawn size", () => {
   near(systemFrame.y + systemFrame.height / 2, spatialOutput.y);
   near(systemPane.width, systemFrame.width - SYSTEM_SIDEBAR * 2);
@@ -280,10 +254,6 @@ test("phone capability edges terminate on both node boundaries", () => {
     near(span(edge.segment.end, edge.to.point), edge.to.radius);
   }
   for (const id of ["0", "3", "5"]) near(mobileModelNodes[id].point.y, mobileModelNodes["0"].point.y);
-});
-test("no classifier node is left without a connection", () => {
-  const connected = new Set(classifierEdges.flatMap((edge) => [edge.from, edge.to]));
-  for (const id of Object.keys(classifierNodes)) assert.ok(connected.has(id), `node ${id} floats`);
 });
 test("the education arc leaves and reaches its two cities alike", () => {
   const [startX, startY, c1x, c1y, c2x, c2y, endX, endY] = (journeyArc.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);

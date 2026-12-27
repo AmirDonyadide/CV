@@ -1,0 +1,51 @@
+import { arrowPath } from "../../geometry/geometry.ts";
+import { polygonPath, type XY } from "../../geometry/polygon.ts";
+import { leg, type SceneModel } from "../progress.ts";
+
+// 1C. Two buildings whose facing walls are the same length and a narrow gap
+// apart. Merging bridges the gap between those two walls: the result is one
+// outline, with no wall left inside it.
+
+export const leftBuilding: readonly XY[] = [[150, 130], [292, 130], [292, 160], [338, 160], [338, 290], [150, 290]];
+export const rightBuilding: readonly XY[] = [[356, 160], [420, 160], [420, 118], [560, 118], [560, 290], [356, 290]];
+
+/** The strip between the two facing walls. */
+export const gap: readonly XY[] = [[338, 160], [356, 160], [356, 290], [338, 290]];
+
+/**
+ * The merged footprint: both outlines, walked once, with the two facing walls
+ * left out and the ends of the gap joined.
+ */
+export const mergedFootprint: readonly XY[] = [
+  [150, 130], [292, 130], [292, 160], [420, 160], [420, 118], [560, 118], [560, 290], [150, 290],
+];
+
+export const leftPath = polygonPath(leftBuilding);
+export const rightPath = polygonPath(rightBuilding);
+export const gapPath = polygonPath(gap);
+export const mergedPath = polygonPath(mergedFootprint);
+
+/** Two arrows that close on the gap from either side. */
+export const gapArrows = [
+  arrowPath({ start: { x: 296, y: 225 }, end: { x: 330, y: 225 } }, 7, 4),
+  arrowPath({ start: { x: 398, y: 225 }, end: { x: 364, y: 225 } }, 7, 4),
+].join("");
+
+/** Stops: two buildings, read the instruction, inspect the gap, one footprint. */
+export const aggregateModel: SceneModel = (progress) => {
+  const read = leg(progress, 0);
+  const mark = leg(progress, 1);
+  const apply = leg(progress, 2);
+  return {
+    placeholder: { opacity: 1 - read },
+    prompt: { opacity: read },
+    operation: { opacity: mark },
+    pair: { opacity: 1 - apply },
+    gap: { opacity: mark * (1 - apply) },
+    merged: { opacity: apply },
+    "count-before": { opacity: 1 - apply },
+    "count-after": { opacity: apply },
+    "key-gap": { opacity: 0.35 + 0.65 * mark * (1 - apply) },
+    "key-merged": { opacity: 0.35 + 0.65 * apply },
+  };
+};

@@ -13,11 +13,10 @@ export interface AdditionalProject {
 
 export interface AdditionalWorkCopy {
   heading: string;
-  workflowLabel: string;
+  /** Label of the button that shows a project's illustrated example. */
+  exampleLabel: string;
   openProject: string;
-  privateProject: string;
   projectIndexLabel: string;
   technologiesLabel: string;
-  previewLabels: Record<AdditionalProjectId, string[]>;
   projects: AdditionalProject[];
 }

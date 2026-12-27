@@ -35,18 +35,7 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Limits: the study page opens the participant form, which needed an access key. The model code is in a private repository, and its results are reported in the thesis."
     ],
     technologies: ["Python", "Scikit-learn", "GeoPandas", "Shapely", "JavaScript", "GeoJSON"],
-    evidenceIntro: "Pair 1069 from the study set, redrawn from its source GeoJSON at one extent and scale. It is a stimulus shown to participants, not output from the trained pipeline.",
-    evidence: [
-      { visual: "nl2map-input", src: "/assets/projects/evidence/nl2map-input-1069.png", alt: "Original building map from NL2MAP study pair 1069", title: "Original map", caption: "Original building footprints, 441 polygons.", featured: true },
-      {
-        visual: "nl2map-generalized",
-        src: "/assets/projects/evidence/nl2map-generalized-1069.png",
-        alt: "Generalized building map from NL2MAP study pair 1069",
-        title: "Generalized map",
-        caption: "Generalized version shown beside it, 441 polygons.",
-        featured: true
-      }
-    ],
+    examplesIntro: "Two more examples of the kind of change the thesis is about: a written prompt, an operation, and geometry that changes. Like the first example at the top of this page, each starts from its own small drawing.",
     links: [
       { label: "Open study", href: "https://amirdonyadide.github.io/Thesis_UserStudy/", kind: "study" },
       { label: "Study source code", href: "https://github.com/AmirDonyadide/Thesis_UserStudy", kind: "repository" }
@@ -82,20 +71,11 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     outputs: [
       "Linked maps, tables, and pie/bar charts with city and parameter selection.",
       "CSV downloads of selected records.",
-      "Limits: a course prototype that runs on a local machine, so this page shows a static reconstruction. The released data covers flood risk; the landslide indicators named in the requirements were not added."
+      "Documented view (design document, p. 14): for Bormio the buildings indicator reads 778, 36, and 36 buildings at low, medium, and high risk. The three scenarios can overlap, so the counts are not parts of one total.",
+      "Limits: a course prototype that runs on a local machine, so there is no public demo, and the drawings on this page are illustrative. The released data covers flood risk; the landslide indicators named in the requirements were not added."
     ],
     technologies: ["Python", "Dash", "Flask", "Plotly", "Folium", "GeoPandas", "PostgreSQL", "PostGIS"],
-    evidenceIntro: "Static reconstruction of one documented view: Bormio, parameter Building. The counts and the satellite crop come from the original screenshot.",
-    evidence: [
-      {
-        visual: "se4g",
-        src: "/assets/projects/evidence/se4g-dashboard.webp",
-        alt: "Implemented SE4G dashboard state with city controls, map, table, and pie chart",
-        title: "Bormio dashboard",
-        caption: "Reconstructed view. The original image is a screenshot of the running app from the design document, p. 14.",
-        featured: true
-      }
-    ],
+    examplesIntro: "The invented valley from the top of this page, seen two more ways. The dashboard itself runs on a local machine, so these drawings explain how its map, its layers, and its indicators relate.",
     links: [
       { label: "Source code", href: "https://github.com/AmirDonyadide/SE4G", kind: "repository" }
     ],
@@ -137,34 +117,7 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Limits: the 0–100 score is uncalibrated classifier confidence. It ranks terrain within the study area and is not a probability that a landslide will occur."
     ],
     technologies: ["QGIS", "Dzetsaka", "Random Forest", "Python", "Remote sensing", "OpenLayers", "WebGIS"],
-    evidenceIntro: "Original raster content · Source colors, values, and study boundaries preserved.",
-    evidence: [
-      { visual: "dtm", src: "/assets/projects/evidence/landslide-dtm.png", alt: "Digital terrain model used by the landslide project", title: "Terrain", caption: "DTM · Basis for terrain derivatives." },
-      { visual: "ndvi", src: "/assets/projects/evidence/landslide-ndvi.webp", alt: "NDVI input map from the landslide project", title: "Vegetation", caption: "NDVI · Source-data extent and study boundary." },
-      { visual: "slope", src: "/assets/projects/evidence/landslide-slope.webp", alt: "Slope raster derived for the landslide study area", title: "Slope", caption: "Terrain-derived slope classes." },
-      {
-        visual: "confidence",
-        src: "/assets/projects/evidence/landslide-confidence.webp",
-        alt: "Random Forest classification confidence map from the landslide project",
-        title: "Confidence",
-        caption: "QGIS/Dzetsaka classification confidence, 51–100."
-      },
-      {
-        visual: "reclassified",
-        src: "/assets/projects/evidence/landslide-reclassified.webp",
-        alt: "Reclassified landslide susceptibility raster",
-        title: "Susceptibility classes",
-        caption: "Four classes for exposure analysis."
-      },
-      {
-        visual: "susceptibility",
-        src: "/assets/projects/evidence/landslide-susceptibility.png",
-        alt: "Final landslide susceptibility map produced by the project",
-        title: "Susceptibility surface",
-        caption: "Continuous 0–100 score for the landslide class, uncalibrated.",
-        featured: true
-      }
-    ],
+    examplesIntro: "The synthetic terrain from the top of this page, in two more views: the inputs brought into register, and what the result is used for. The measured results are listed above.",
     links: [
       { label: "Open WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/", kind: "demo" },
       { label: "Source code", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024", kind: "repository" }
@@ -208,14 +161,7 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Python-Pipeline, die den Operator und seine Parameter aus einem Prompt vorhersagt und die Operation anschließend auf die Geometrie anwendet.",
       "Grenzen: Die Studienseite öffnet das Teilnahmeformular, für das ein Zugangsschlüssel nötig war. Der Modellcode liegt in einem privaten Repository; die Ergebnisse stehen in der Masterarbeit."
     ],
-    evidenceIntro: "Paar 1069 aus dem Studiendatensatz, neu gezeichnet aus dem Quell-GeoJSON mit gleichem Ausschnitt und Maßstab. Es ist ein Stimulus, der den Teilnehmenden gezeigt wurde, kein Ergebnis der trainierten Pipeline.",
-    evidence: english.nl2map.evidence.map((item, index) => ({
-      ...item,
-      ...[
-        { title: "Originalkarte", caption: "Ursprüngliche Gebäudegrundrisse, 441 Polygone.", alt: "Originalkarte · Studienpaar 1069" },
-        { title: "Generalisierte Karte", caption: "Daneben gezeigte generalisierte Version, 441 Polygone.", alt: "Generalisierte Karte · Studienpaar 1069" }
-      ][index],
-    })),
+    examplesIntro: "Zwei weitere Beispiele für die Art von Änderung, um die es in der Masterarbeit geht: ein geschriebener Prompt, eine Operation und Geometrie, die sich ändert. Wie das erste Beispiel oben auf dieser Seite beginnt jedes mit seiner eigenen kleinen Zeichnung.",
     links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Studie öffnen", "Quellcode der Studie"][index] })),
   },
   se4g: {
@@ -244,16 +190,11 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     outputs: [
       "Verknüpfte Karten, Tabellen, Kreis- und Balkendiagramme mit Stadt- und Parameterauswahl.",
       "CSV-Downloads ausgewählter Datensätze.",
-      "Grenzen: Kursprototyp, der auf einem lokalen Rechner läuft; deshalb zeigt diese Seite eine statische Rekonstruktion. Die veröffentlichten Daten decken das Hochwasserrisiko ab; die in den Anforderungen genannten Hangrutschungsindikatoren wurden nicht ergänzt."
+      "Dokumentierte Ansicht (Designdokument, S. 14): Für Bormio nennt der Gebäude-Indikator 778, 36 und 36 Gebäude bei niedrigem, mittlerem und hohem Risiko. Die drei Szenarien können sich überschneiden; die Zahlen sind deshalb keine Teile einer Gesamtsumme.",
+      "Grenzen: Kursprototyp, der auf einem lokalen Rechner läuft; es gibt deshalb keine öffentliche Demo, und die Zeichnungen auf dieser Seite sind illustrativ. Die veröffentlichten Daten decken das Hochwasserrisiko ab; die in den Anforderungen genannten Hangrutschungsindikatoren wurden nicht ergänzt."
     ],
-    evidenceIntro: "Statische Rekonstruktion einer dokumentierten Ansicht: Bormio, Parameter Gebäude. Zahlen und Satellitenausschnitt stammen aus dem Original-Screenshot.",
+    examplesIntro: "Das erfundene Tal vom Anfang dieser Seite in zwei weiteren Ansichten. Das Dashboard selbst läuft auf einem lokalen Rechner; die Zeichnungen erklären deshalb, wie Karte, Ebenen und Indikatoren zusammenhängen.",
     nextTitle: "Hangrutschungskartierung",
-    evidence: english.se4g.evidence.map((item, index) => ({
-      ...item,
-      ...[
-        { title: "Bormio-Dashboard", caption: "Rekonstruierte Ansicht. Das Originalbild ist ein Screenshot der laufenden Anwendung aus dem Designdokument, S. 14.", alt: "Bormio-Dashboard · Bormio · SE4G" }
-      ][index],
-    })),
     links: english.se4g.links.map((link, index) => ({ ...link, label: ["Quellcode"][index] })),
   },
   landslide: {
@@ -288,19 +229,8 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Exposition: Die höchste Klasse nimmt mit 31,7 von 56 km² die größte Fläche ein und hat die wenigsten Einwohner je Flächeneinheit.",
       "Grenzen: Der 0–100-Wert ist eine unkalibrierte Klassifikator-Konfidenz. Er bringt das Gelände innerhalb des Untersuchungsgebiets in eine Rangfolge und ist keine Wahrscheinlichkeit, dass eine Rutschung eintritt."
     ],
-    evidenceIntro: "Originale Rasterinhalte · Farben, Werte und Grenzen des Untersuchungsgebiets unverändert.",
+    examplesIntro: "Das synthetische Gelände vom Anfang dieser Seite in zwei weiteren Ansichten: die passgenau übereinandergelegten Eingangsebenen und wofür das Ergebnis genutzt wird. Die gemessenen Ergebnisse stehen in der Liste oben.",
     technologies: landslideTechnologies("Fernerkundung"),
-    evidence: english.landslide.evidence.map((item, index) => ({
-      ...item,
-      ...[
-        { title: "Gelände", caption: "DGM · Grundlage der Geländevariablen.", alt: "Gelände · Bergamo · QGIS" },
-        { title: "Vegetation", caption: "NDVI · Quellraster mit Grenze des Untersuchungsgebiets.", alt: "Vegetation · Bergamo · QGIS" },
-        { title: "Hangneigung", caption: "Aus Geländedaten abgeleitete Neigungsklassen.", alt: "Hangneigung · Bergamo · QGIS" },
-        { title: "Konfidenz", caption: "QGIS/Dzetsaka-Klassifikationskonfidenz, 51–100.", alt: "Konfidenz · Bergamo · QGIS" },
-        { title: "Suszeptibilitätsklassen", caption: "Vier Klassen für die Expositionsanalyse.", alt: "Suszeptibilitätsklassen · Bergamo · QGIS" },
-        { title: "Suszeptibilitätsraster", caption: "Kontinuierlicher 0–100-Wert für die Klasse „Rutschung“, unkalibriert.", alt: "Suszeptibilitätsraster · Bergamo · QGIS" }
-      ][index],
-    })),
     links: english.landslide.links.map((link, index) => ({ ...link, label: ["WebGIS öffnen", "Quellcode"][index] })),
   },
 };
@@ -335,14 +265,7 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Pipeline Python che predice l’operatore e i suoi parametri da un prompt, poi applica l’operazione alla geometria.",
       "Limiti: la pagina dello studio apre il modulo di partecipazione, che richiedeva una chiave di accesso. Il codice del modello è in un repository privato; i risultati sono riportati nella tesi."
     ],
-    evidenceIntro: "Coppia 1069 dell’insieme di studio, ridisegnata dal GeoJSON sorgente con estensione e scala comuni. È uno stimolo mostrato ai partecipanti, non un output della pipeline addestrata.",
-    evidence: english.nl2map.evidence.map((item, index) => ({
-      ...item,
-      ...[
-        { title: "Mappa originale", caption: "Impronte originali degli edifici, 441 poligoni.", alt: "Mappa originale · Coppia di studio 1069" },
-        { title: "Mappa generalizzata", caption: "Versione generalizzata mostrata accanto, 441 poligoni.", alt: "Mappa generalizzata · Coppia di studio 1069" }
-      ][index],
-    })),
+    examplesIntro: "Altri due esempi del tipo di modifica di cui si occupa la tesi: un prompt scritto, un’operazione e una geometria che cambia. Come il primo esempio in cima alla pagina, ognuno parte dal proprio piccolo disegno.",
     links: english.nl2map.links.map((link, index) => ({ ...link, label: ["Apri lo studio", "Codice dello studio"][index] })),
   },
   se4g: {
@@ -371,16 +294,11 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     outputs: [
       "Mappe, tabelle e grafici a torta e a barre collegati, con selezione di città e parametro.",
       "Download CSV dei record selezionati.",
-      "Limiti: prototipo realizzato per un corso ed eseguito in locale; perciò questa pagina mostra una ricostruzione statica. I dati rilasciati coprono il rischio alluvione; gli indicatori di frana citati nei requisiti non sono stati aggiunti."
+      "Vista documentata (documento di design, p. 14): per Bormio l’indicatore degli edifici riporta 778, 36 e 36 edifici a rischio basso, medio e alto. I tre scenari possono sovrapporsi, quindi i conteggi non sono parti di un unico totale.",
+      "Limiti: prototipo realizzato per un corso ed eseguito in locale; non esiste quindi una demo pubblica e i disegni di questa pagina sono illustrativi. I dati rilasciati coprono il rischio alluvione; gli indicatori di frana citati nei requisiti non sono stati aggiunti."
     ],
-    evidenceIntro: "Ricostruzione statica di una vista documentata: Bormio, parametro Edifici. I conteggi e il ritaglio satellitare provengono dallo screenshot originale.",
+    examplesIntro: "La valle inventata vista in cima alla pagina, in altri due modi. La dashboard vera e propria viene eseguita in locale; questi disegni spiegano quindi come si collegano la mappa, i layer e gli indicatori.",
     nextTitle: "Suscettibilità alle frane",
-    evidence: english.se4g.evidence.map((item, index) => ({
-      ...item,
-      ...[
-        { title: "Dashboard di Bormio", caption: "Vista ricostruita. L’immagine originale è uno screenshot dell’applicazione in esecuzione, dal design document, p. 14.", alt: "Dashboard di Bormio · Bormio · SE4G" }
-      ][index],
-    })),
     links: english.se4g.links.map((link, index) => ({ ...link, label: ["Codice"][index] })),
   },
   landslide: {
@@ -415,19 +333,8 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       "Esposizione: la classe più alta copre l’area maggiore, 31,7 km² su 56, e ha il minor numero di residenti per unità di superficie.",
       "Limiti: il punteggio 0–100 è una confidenza non calibrata del classificatore. Ordina le zone all’interno dell’area di studio e non è la probabilità che si verifichi una frana."
     ],
-    evidenceIntro: "Raster originali · Colori, valori e confini dell’area di studio conservati.",
+    examplesIntro: "Il terreno sintetico visto in cima alla pagina, in altre due viste: i layer di input sovrapposti a registro e l’uso che si fa del risultato. I risultati misurati sono nell’elenco qui sopra.",
     technologies: landslideTechnologies("Telerilevamento"),
-    evidence: english.landslide.evidence.map((item, index) => ({
-      ...item,
-      ...[
-        { title: "Terreno", caption: "DTM · Base delle variabili del terreno.", alt: "Terreno · Bergamo · QGIS" },
-        { title: "Vegetazione", caption: "NDVI · Area dei dati sorgente e confine dell’area di studio.", alt: "Vegetazione · Bergamo · QGIS" },
-        { title: "Pendenza", caption: "Classi di pendenza derivate dal DTM.", alt: "Pendenza · Bergamo · QGIS" },
-        { title: "Confidenza", caption: "Confidenza della classificazione QGIS/Dzetsaka, 51–100.", alt: "Confidenza · Bergamo · QGIS" },
-        { title: "Classi di suscettibilità", caption: "Quattro classi per l’analisi dell’esposizione.", alt: "Classi di suscettibilità · Bergamo · QGIS" },
-        { title: "Superficie di suscettibilità", caption: "Punteggio continuo 0–100 per la classe frana, non calibrato.", alt: "Superficie di suscettibilità · Bergamo · QGIS" }
-      ][index],
-    })),
     links: english.landslide.links.map((link, index) => ({ ...link, label: ["Apri il WebGIS", "Codice"][index] })),
   },
 };
@@ -446,8 +353,6 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     method: "Approach",
     results: "Results & limits",
     technology: "Stack",
-    visualEvidence: "Maps & interface",
-    openImage: "Original image",
     projectLinks: "Sources",
     nextProject: "Next project",
     backToWork: "All work"
@@ -465,8 +370,6 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     method: "Ansatz",
     results: "Ergebnisse & Grenzen",
     technology: "Stack",
-    visualEvidence: "Karten & Oberfläche",
-    openImage: "Originalbild",
     projectLinks: "Quellen",
     nextProject: "Nächstes Projekt",
     backToWork: "Alle Projekte"
@@ -484,8 +387,6 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     method: "Metodo",
     results: "Risultati e limiti",
     technology: "Stack",
-    visualEvidence: "Mappe e interfaccia",
-    openImage: "Immagine originale",
     projectLinks: "Fonti",
     nextProject: "Prossimo progetto",
     backToWork: "Tutti i progetti"

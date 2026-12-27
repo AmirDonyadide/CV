@@ -35,3 +35,14 @@ export function readingAnchorOffset(anchor: ReadingAnchor, blocks: ReadonlyArray
   const block = blocks[anchor.index];
   return block && isRendered(block) ? block.top - anchor.top : 0;
 }
+
+/**
+ * The same anchor after the page's blocks were listed again. `index` is where
+ * the anchored block is now, or -1 when it is no longer on the page; then the
+ * earlier position in the list is the best guess left.
+ * An illustration that loads between the two listings brings blocks of its
+ * own, so a position in the list alone would point at another block.
+ */
+export function movedReadingAnchor(anchor: ReadingAnchor, index: number): ReadingAnchor {
+  return index >= 0 ? { ...anchor, index } : anchor;
+}

@@ -1,4 +1,3 @@
-import type { EvidenceVisualId } from "../../components/project-visuals/projectVisual.types";
 import type { Locale } from "../Hero/hero.types";
 import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
 
@@ -18,15 +17,6 @@ export interface CaseStudyMethodStep {
   detail: string;
 }
 
-export interface CaseStudyEvidence {
-  visual: EvidenceVisualId;
-  src: string;
-  alt: string;
-  title: string;
-  caption: string;
-  featured?: boolean;
-}
-
 export interface ProjectCaseStudyCopy {
   slug: ProjectSlug;
   number: string;
@@ -40,8 +30,8 @@ export interface ProjectCaseStudyCopy {
   method: CaseStudyMethodStep[];
   outputs: string[];
   technologies: string[];
-  evidenceIntro: string;
-  evidence: CaseStudyEvidence[];
+  /** Introduces the illustrated examples in the "How it works" section. */
+  examplesIntro: string;
   links: CaseStudyLink[];
   nextSlug: ProjectSlug;
   nextTitle: string;
@@ -60,8 +50,6 @@ export interface CaseStudyUiCopy {
   method: string;
   results: string;
   technology: string;
-  visualEvidence: string;
-  openImage: string;
   projectLinks: string;
   nextProject: string;
   backToWork: string;

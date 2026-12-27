@@ -13,8 +13,8 @@ and flagship project case studies.
   and a usable software system.
 - Continuous “What I Build” workflow connecting spatial information, data and
   intelligence, and software systems without a card grid.
-- Scroll-driven Selected Work sequence with real project artifacts and technical
-  summaries for NL2MAP, SE4G, and landslide susceptibility mapping.
+- Scroll-driven Selected Work sequence with one illustrated example and a technical
+  summary each for NL2MAP, SE4G, and landslide susceptibility mapping.
 - Dedicated case studies at `/projects/nl2map`, `/projects/se4g`, and
   `/projects/landslide`, with route-specific metadata and direct static-host entry pages.
 - Scroll-linked Experience timeline with a semantic mobile fallback and SAFE as
@@ -22,8 +22,9 @@ and flagship project case studies.
 - Geographic Journey section connecting verified education in Tehran and Milan
   with MSc exchange study in Karlsruhe and Bonn—without campus photography.
 - Editorial Additional Work index for LandsatToolkit, LayerAlterator, PoliYoga,
-  and verified computer-vision coursework, using conceptual workflow diagrams
-  instead of generic project imagery.
+  and verified computer-vision coursework. Every project has its own Example
+  button, separate from its repository link; the example opens beside the list
+  on wide screens and in place under the project on narrow ones.
 - Typography-led Technical Stack grouped into Programming, Geospatial, Data / ML,
   Web, and Engineering, with project-based evidence notes instead of logos.
 - Minimal Contact finale with direct email, LinkedIn, GitHub, and CV actions.
@@ -41,10 +42,12 @@ and flagship project case studies.
   hints for faster first rendering without third-party requests.
 - Deferred GSAP loading: the Hero starts after first-paint idle time or immediate
   user intent, while later timelines initialize only near their sections.
-- Native project visuals shared by the homepage and case studies: real NL2MAP
-  geometry in SVG, a reconstructed SE4G dashboard with a source satellite crop,
-  and Landslide raster layers with selectable legends. Responsive WebP layers
-  retain scientific content; original images remain available through source links.
+- Thirteen illustrated examples in place of project imagery: three per case
+  study (the first is the page's hero) and one per Additional Work project.
+  Each is an original inline-SVG drawing of invented geometry with four named
+  steps, keyboard and touch step buttons, a key, and a note on what is
+  invented and what the project verified. No screenshot, raster, study
+  stimulus or traced source geometry is published.
 - Persistent site header on the homepage: transparent over the Hero, then a
   compact bar that hides while reading down and returns on scroll-up or keyboard
   focus, with the current section marked. Section jumps are added to the browser
@@ -64,13 +67,20 @@ and flagship project case studies.
   responsive SVG compositions, and lighter scroll timeline.
 - `src/sections/SelectedWork/` contains the flagship homepage sequence.
 - `src/sections/ProjectCaseStudy/` contains localized, data-driven case-study pages,
-  real evidence galleries, and restrained reveal motion.
+  their three illustrated examples with chapter links, and restrained reveal motion.
 - `src/sections/Experience/` contains the localized experience data, SVG career
   trajectory, and responsive GSAP timeline.
 - `src/sections/Journey/` contains the localized education data, abstract SVG
   route, and lightweight responsive journey motion.
-- `src/sections/AdditionalWork/` contains localized secondary-project data,
-  editorial index rows, and code-native workflow previews.
+- `src/sections/AdditionalWork/` contains localized secondary-project data and the
+  editorial index rows with their example and repository controls.
+- `src/scenes/` contains the illustrated examples. `scenes.registry.ts` lists the
+  thirteen scene ids, their chapter order and their modules; each scene has a
+  model (`*.model.ts`, a pure function from one progress value in [0, 1] to
+  the drawing's attributes, with stops at 0, 1/3, 2/3 and 1), a drawing
+  (`*Scene.tsx`) and its text in `copy/`. `useScene.ts` paints a model's frame
+  straight to the DOM and `sceneControllers.ts` exposes `setProgress` for each
+  mounted scene; `SceneRenderer.tsx` loads each drawing as its own chunk.
 - `src/sections/TechnicalStack/` contains the localized, evidence-led skill index.
 - `src/sections/Contact/` contains the calm final contact composition.
 - `src/sections/QuickCV/` contains the no-animation, recruiter-focused CV route.
@@ -83,18 +93,20 @@ and flagship project case studies.
   `siteHeaderState.ts` and `scrollMemory.ts` hold the tested header visibility,
   current-section, scroll-restoration, and history rules; `readingAnchor.ts` keeps
   the block being read in view when the language changes on a text page.
-- `src/components/project-visuals/` contains the shared native frames, map panels,
-  dashboard, source-derived geometry, legends, workflows and localized visual copy.
-- `src/components/ResponsiveEvidenceImage.tsx` owns responsive project-image
-  selection and optional near-viewport loading.
-- `docs/visual-assets-audit.md` records the complete asset inventory, classification,
-  implementation decisions, source integrity and browser verification.
-- `scripts/prepare-project-visuals.cjs` regenerates map presentation layers and SVG
-  geometry from the retained evidence; see `assets/projects/evidence/SOURCES.md`.
+- `src/geometry/polygon.ts` and `contours.ts` hold the polygon and contour helpers
+  the drawings are computed with.
+- `docs/visual-assets-audit.md` records the asset inventory, the earlier
+  implementation decisions and the retirement of the project imagery.
+- `scripts/check-published-media.mjs` runs after every build and fails when the
+  output holds any retired project file, a copy of one, a reference to one, or
+  any other raster image or video.
+- `src/components/project-visuals/` (two JSON files), `scripts/data/` and
+  `scripts/prepare-project-visuals.cjs` are retained source-derived material from
+  the earlier project visuals. Nothing imports them and nothing publishes them.
 - `src/styles/global.css` contains shared tokens, fonts, and accessibility rules.
-- `assets/` contains local webfonts, the downloadable CV, and repository-sourced
-  project evidence. Evidence provenance is documented in
-  `assets/projects/evidence/SOURCES.md`.
+- `assets/` contains local webfonts and the downloadable CV, which are published,
+  and `assets/projects/evidence/`, the projects' original source imagery, which is
+  kept for provenance (see its `SOURCES.md`) and is not part of the site.
 
 ## Run Locally
 
@@ -111,7 +123,7 @@ Quality checks:
 npm run check
 ```
 
-`npm run check` runs the TypeScript-aware lint gate, the geometry, navigation and localization tests, type-check, and production build.
+`npm run check` runs the TypeScript-aware lint gate, the geometry, scene, navigation and localization tests, type-check, the production build, and the media check on the built output (`npm run check:media`).
 Run the mathematical geometry tests, the navigation-state tests and the localization tests separately with `npm test` (Node.js 24+, matching CI).
 
 ## Deploy With GitHub Pages
