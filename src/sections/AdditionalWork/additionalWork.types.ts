@@ -12,7 +12,6 @@ export interface AdditionalProject {
 }
 
 export interface AdditionalWorkCopy {
-  eyebrow: string;
   heading: string;
   workflowLabel: string;
   openProject: string;

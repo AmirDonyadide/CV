@@ -8,7 +8,7 @@
   height: 4.75rem;
   display: flex;
   align-items: center;
-  padding: 0 clamp(1.25rem, 3.5vw, 3.5rem);
+  padding: 0 var(--page-gutter);
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -20,21 +20,34 @@
   gap: 2rem;
 }
 
+/* Same brand, link and language treatment as the homepage and project headers. */
 .brand,
 .storyLink,
 .downloadLink {
   color: var(--paper);
-  font-family: "Geologica", sans-serif;
-  font-size: 0.72rem;
-  font-weight: 530;
-  letter-spacing: 0.13em;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: clamp(0.72rem, 0.82vw, 0.9rem);
+  letter-spacing: 0.055em;
   text-decoration: none;
   text-transform: uppercase;
 }
 
 .brand {
   color: var(--accent);
-  letter-spacing: 0.2em;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+}
+
+.brand:hover,
+.brand:focus-visible {
+  color: var(--paper);
+}
+
+.storyLink:hover,
+.storyLink:focus-visible,
+.downloadLink:hover,
+.downloadLink:focus-visible {
+  color: var(--accent);
 }
 
 .navActions,
@@ -49,24 +62,30 @@
 }
 
 .languagePicker {
-  gap: 0.55rem;
+  gap: 0.15rem;
 }
 
 .languagePicker button {
-  padding: 0.2rem;
+  padding: 0.4rem 0.35rem;
   border: 0;
   background: none;
   color: var(--muted);
   cursor: pointer;
-  font-family: "Geologica", sans-serif;
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: var(--label-size);
 }
 
 .languagePicker button:hover,
-.languagePicker button:focus-visible,
-.languagePicker .languageActive {
+.languagePicker button:focus-visible {
   color: var(--paper);
+}
+
+.languagePicker button:focus-visible {
+  outline-offset: 2px;
+}
+
+.languagePicker button.languageActive {
+  color: var(--accent);
 }
 
 .downloadLink {
@@ -82,8 +101,6 @@
 /* States the file format and language before the visitor downloads it. */
 .downloadDetail {
   color: var(--muted);
-  font-weight: 400;
-  letter-spacing: 0.1em;
 }
 
 .arrow {
@@ -96,7 +113,7 @@
 }
 
 .main {
-  padding: clamp(2rem, 3vw, 3rem) clamp(1.25rem, 3.5vw, 3.5rem) 0;
+  padding: clamp(2rem, 3vw, 3rem) var(--page-gutter) 0;
   display: grid;
   grid-template-columns: minmax(17rem, 0.92fr) minmax(22rem, 1.2fr) minmax(21rem, 1fr);
   column-gap: clamp(2.25rem, 5vw, 6rem);
@@ -109,6 +126,11 @@
   min-width: 0;
 }
 
+/* The name is sized from its own column, so "Donyadidegan" always fits it. */
+.identity {
+  container-type: inline-size;
+}
+
 .experienceColumn,
 .profileColumn {
   border-left: 1px solid var(--hairline);
@@ -119,7 +141,7 @@
   margin: 0 0 2.25rem;
   color: var(--accent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.62rem;
+  font-size: var(--label-size);
   font-weight: 520;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -130,8 +152,9 @@
   color: var(--paper);
   font-family: "Geologica", sans-serif;
   font-size: clamp(2.9rem, 4.2vw, 4.9rem);
+  font-size: clamp(2.4rem, 15.4cqi, 4.9rem);
   font-weight: 360;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.05em;
   line-height: 0.92;
 }
 
@@ -162,7 +185,7 @@
   margin: 0 0 0.65rem;
   color: var(--muted);
   font-family: "Geologica", sans-serif;
-  font-size: 0.6rem;
+  font-size: var(--label-size);
   font-weight: 520;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -180,9 +203,9 @@
 
 .contactLabel {
   margin-right: 0.35rem;
-  color: var(--quiet);
+  color: var(--muted);
   font-family: "Geologica", sans-serif;
-  font-size: 0.6rem;
+  font-size: var(--label-size);
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -205,7 +228,7 @@
   margin-bottom: 1.25rem;
   color: var(--accent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.66rem;
+  font-size: var(--label-size);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -223,7 +246,7 @@
   margin: 0 0 0.5rem;
   color: var(--muted);
   font-family: "Geologica", sans-serif;
-  font-size: 0.62rem;
+  font-size: var(--label-size);
   letter-spacing: 0.06em;
   line-height: 1.45;
   text-transform: uppercase;
@@ -270,7 +293,7 @@
   margin: 1rem 0 0;
   color: var(--accent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.63rem;
+  font-size: var(--label-size);
   line-height: 1.6;
 }
 
@@ -356,13 +379,13 @@
 .technologyGroup dt {
   color: var(--paper);
   font-family: "Geologica", sans-serif;
-  font-size: 0.62rem;
+  font-size: var(--label-size);
 }
 
 .technologyGroup dd {
   margin: 0;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -394,7 +417,7 @@
   margin-bottom: 1.25rem;
   color: var(--accent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.6rem;
+  font-size: var(--label-size);
   letter-spacing: 0.12em;
 }
 
@@ -421,7 +444,7 @@
   margin-top: 1.2rem;
   color: var(--paper);
   font-family: "Geologica", sans-serif;
-  font-size: 0.6rem;
+  font-size: var(--label-size);
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -432,14 +455,14 @@
 }
 
 .footer {
-  margin: 0 clamp(1.25rem, 3.5vw, 3.5rem);
+  margin: 0 var(--page-gutter);
   padding: 1.25rem 0 2rem;
   display: flex;
   justify-content: space-between;
   gap: 2rem;
   border-top: 1px solid var(--hairline);
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .footer a {
@@ -447,7 +470,9 @@
   text-underline-offset: 0.25rem;
 }
 
-@media (max-width: 1100px) {
+/* Three columns need 60rem plus two gaps; below 1200px that is wider than the
+   space between the page gutters, so the layout steps down to two columns. */
+@media (max-width: 1199px) {
   .main {
     grid-template-columns: minmax(16rem, 0.85fr) minmax(22rem, 1.15fr);
   }
@@ -501,7 +526,7 @@
   }
 
   .downloadLink {
-    font-size: 0.62rem;
+    font-size: var(--label-size);
   }
 
   .downloadLabel {
@@ -531,10 +556,6 @@
     border-top: 0;
   }
 
-  .identity h1 {
-    font-size: clamp(2.7rem, 14vw, 5.2rem);
-  }
-
   .contact {
     margin-top: 3.5rem;
   }
@@ -547,9 +568,8 @@
     margin-top: 3.5rem;
   }
 
-  .technologyGroup dt,
   .technologyGroup dd {
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
   }
 
   .projects {

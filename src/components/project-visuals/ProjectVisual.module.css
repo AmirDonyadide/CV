@@ -99,7 +99,7 @@
 .dashboardBody { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
 .satellitePanel { min-width: 0; border-right: 1px solid var(--hairline); }
 .satellitePanel img { display: block; width: 100%; height: auto; aspect-ratio: 804 / 340; object-fit: contain; }
-.attribution { padding: 0.35rem 0.75rem; color: var(--muted); font-size: 0.6rem; line-height: 1.5; }
+.attribution { padding: 0.35rem 0.75rem; color: var(--muted); font-size: 0.65rem; line-height: 1.5; }
 .chartPanel { min-width: 0; padding: 0.9rem 1rem; }
 .chartPanel > .technicalLabel { color: var(--muted); }
 .chartBody { display: flex; gap: 1rem; align-items: center; margin-top: 0.8rem; }
@@ -114,10 +114,10 @@
 .donut circle { stroke: var(--risk-color); }
 .indicators { flex: 1; width: 100%; min-width: 0; border-collapse: collapse; font-size: 0.75rem; }
 .indicators th { text-align: left; font-weight: 400; }
-.indicators thead { color: var(--muted); font-size: 0.58rem; letter-spacing: 0; }
+.indicators thead { color: var(--muted); font-size: 0.65rem; letter-spacing: 0; }
 .indicators th, .indicators td { padding: 0.55rem 0.2rem; border-bottom: 1px solid var(--hairline); }
 .indicators td { text-align: right; font-variant-numeric: tabular-nums; }
-.indicators th small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.6rem; }
+.indicators th small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.65rem; }
 .indicators i { display: inline-block; width: 0.4rem; height: 0.4rem; margin-right: 0.35rem; background: var(--risk-color); }
 .eventTable { width: calc(100% - 2rem); margin: 0.5rem 1rem 1rem; border-collapse: collapse; font-size: 0.8rem; }
 .eventTable th, .eventTable td { padding: 0.65rem 0.5rem; text-align: left; border-bottom: 1px solid var(--hairline); }
@@ -145,7 +145,7 @@
 .model svg { display: block; width: 5rem; margin: 0 auto 0.6rem; fill: var(--graphite); stroke: var(--muted); stroke-width: 1; }
 .model circle:first-of-type { fill: var(--accent); stroke: var(--accent); }
 .model > span { display: block; color: var(--accent); font-size: 0.78rem; }
-.model small { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.58rem; }
+.model small { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.65rem; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @container project-visual (max-width: 850px) {
@@ -193,7 +193,7 @@
   .donut { flex-basis: 5.5rem; width: 5.5rem; }
   .donut strong { font-size: 1.15rem; }
   .indicators { font-size: 0.7rem; }
-  .indicators th small { font-size: 0.55rem; }
+  .indicators th small { font-size: 0.6rem; }
   .eventTable { font-size: 0.72rem; }
 }
 

@@ -129,7 +129,6 @@ const projects = {
 
 export const additionalWorkCopy: Record<Locale, AdditionalWorkCopy> = {
   en: {
-    eyebrow: "Project index",
     heading: "Additional Work",
     workflowLabel: "Conceptual workflow",
     openProject: "Open repository",
@@ -145,7 +144,6 @@ export const additionalWorkCopy: Record<Locale, AdditionalWorkCopy> = {
     projects: projects.en,
   },
   de: {
-    eyebrow: "Projektindex",
     heading: "Weitere Projekte",
     workflowLabel: "Konzeptioneller Ablauf",
     openProject: "Repository öffnen",
@@ -161,7 +159,6 @@ export const additionalWorkCopy: Record<Locale, AdditionalWorkCopy> = {
     projects: projects.de,
   },
   it: {
-    eyebrow: "Indice progetti",
     heading: "Altri progetti",
     workflowLabel: "Flusso concettuale",
     openProject: "Apri il repository",

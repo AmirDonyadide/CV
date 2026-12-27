@@ -22,7 +22,7 @@
 .sectionHeader {
   position: relative;
   z-index: 1;
-  padding: clamp(5rem, 9vh, 6rem) clamp(2rem, 4.7vw, 4.75rem) clamp(4.5rem, 5.5vw, 5.5rem);
+  padding: clamp(5rem, 9vh, 6rem) var(--page-gutter) clamp(4.5rem, 5.5vw, 5.5rem);
 }
 
 .projectIndex,
@@ -36,16 +36,15 @@
 }
 
 .sectionHeader h2 {
-  overflow-wrap: anywhere;
-  hyphens: auto;
-  max-width: none;
+  overflow-wrap: break-word;
   margin: 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(3.25rem, 3.8vw, 4.25rem);
+  font-size: var(--section-title-size);
   font-weight: 410;
   line-height: 0.95;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--section-title-tracking);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .projectSequence {
@@ -54,7 +53,7 @@
   display: grid;
   grid-template-columns: minmax(32rem, 1.22fr) minmax(27rem, 0.78fr);
   gap: clamp(3.25rem, 6vw, 7rem);
-  padding: 0 clamp(2rem, 4.7vw, 4.75rem);
+  padding: 0 var(--page-gutter);
 }
 
 .visualColumn {
@@ -81,8 +80,8 @@
   display: flex;
   align-items: baseline;
   gap: 0.72rem;
-  color: #626c72;
-  font-size: clamp(0.68rem, 0.8vw, 0.82rem);
+  color: var(--quiet);
+  font-size: clamp(var(--label-size), 0.8vw, 0.82rem);
 }
 
 .projectIndex span {
@@ -143,25 +142,41 @@
   font-size: 0.82rem;
 }
 
+/* The title column measures itself so a long German compound can be sized to it. */
+.storyHeading > div {
+  container-type: inline-size;
+}
+
 .storyHeading h3 {
+  --title-size: clamp(2rem, 3.15vw, 3.65rem);
   overflow-wrap: anywhere;
   margin: 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(2rem, 3.15vw, 3.65rem);
+  font-size: var(--title-size);
   font-weight: 420;
   line-height: 1.03;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .storyHeading h3:lang(de) {
   hyphens: auto;
 }
 
+/* "Kartenoperationen" is about 8.6em wide. Capping the German title at 11.2% of
+   its column keeps every word whole; the other languages keep the shared size. */
+@supports (font-size: 1cqi) {
+  .storyHeading h3:lang(de) {
+    hyphens: manual;
+    font-size: min(var(--title-size), 11.2cqi);
+  }
+}
+
 .projectContext {
   display: block;
   margin-top: 1.05rem;
-  color: #7d878d;
-  font-size: 0.66rem;
+  color: var(--muted);
+  font-size: var(--label-size);
   line-height: 1.5;
 }
 
@@ -186,15 +201,15 @@
 }
 
 .projectFacts dt {
-  color: #7b858b;
-  font-size: 0.62rem;
+  color: var(--muted);
+  font-size: var(--label-size);
   line-height: 1.55;
 }
 
 .projectFacts dd {
   margin: 0;
   color: #bcc3c6;
-  font-size: clamp(0.82rem, 0.92vw, 0.95rem);
+  font-size: clamp(0.875rem, 1vw, 1rem);
   line-height: 1.58;
 }
 
@@ -228,7 +243,7 @@
   justify-content: space-between;
   gap: 1.5rem;
   color: #dfe4e6;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   text-decoration: none;
 }
 
@@ -268,14 +283,7 @@
 @media (max-width: 1099px) {
   .sectionHeader {
     min-height: auto;
-    padding: 5.5rem 1rem 4.5rem;
-  }
-
-  .sectionHeader h2 {
-    max-width: 12ch;
-    font-size: clamp(2.8rem, 11.5vw, 4.5rem);
-    line-height: 0.94;
-    letter-spacing: 0.035em;
+    padding: 5.5rem var(--page-gutter) 4.5rem;
   }
 
   .supporting {
@@ -286,7 +294,7 @@
 
   .projectSequence {
     display: block;
-    padding: 0 1rem;
+    padding: 0 var(--page-gutter);
   }
 
   .visualColumn {
@@ -324,7 +332,7 @@
   }
 
   .storyHeading h3 {
-    font-size: clamp(2rem, 8.5vw, 3rem);
+    --title-size: clamp(2rem, 8.5vw, 3rem);
   }
 
   .projectFacts > div {

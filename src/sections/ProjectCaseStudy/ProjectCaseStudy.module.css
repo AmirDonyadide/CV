@@ -33,11 +33,11 @@
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 2.5rem;
-  padding: 0 clamp(1rem, 4.7vw, 4.75rem);
+  padding: 0 var(--page-gutter);
   border-bottom: 1px solid rgba(41, 49, 55, 0.78);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.075em;
+  font-size: clamp(0.72rem, 0.82vw, 0.9rem);
+  letter-spacing: 0.055em;
   text-transform: uppercase;
 }
 
@@ -48,11 +48,9 @@
 
 .brand {
   justify-self: start;
-  color: var(--paper);
-  font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: 0.82rem;
-  font-weight: 570;
-  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-weight: 650;
+  letter-spacing: 0.14em;
 }
 
 .primaryLinks {
@@ -62,14 +60,17 @@
 }
 
 .primaryLinks a {
-  color: #a0a9ae;
+  color: #c5cacc;
 }
 
 .primaryLinks a:hover,
-.primaryLinks a:focus-visible,
+.primaryLinks a:focus-visible {
+  color: var(--accent);
+}
+
 .brand:hover,
 .brand:focus-visible {
-  color: var(--accent);
+  color: var(--paper);
 }
 
 .quickCv {
@@ -89,14 +90,23 @@
   border: 0;
   padding: 0.55rem 0.42rem;
   background: transparent;
-  color: #748087;
+  color: var(--muted);
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.62rem;
-  letter-spacing: 0.07em;
+  font-size: var(--label-size);
+  letter-spacing: 0;
 }
 
-.languagePicker .languageActive {
+.languagePicker button:hover,
+.languagePicker button:focus-visible {
+  color: var(--paper);
+}
+
+.languagePicker button:focus-visible {
+  outline-offset: 2px;
+}
+
+.languagePicker button.languageActive {
   color: var(--accent);
 }
 
@@ -131,11 +141,13 @@
   grid-template-columns: minmax(25rem, 0.82fr) minmax(34rem, 1.18fr);
   align-items: center;
   gap: clamp(3rem, 6vw, 8rem);
-  padding: clamp(8.5rem, 14vh, 10.5rem) clamp(2rem, 4.7vw, 4.75rem) clamp(5rem, 10vh, 8rem);
+  padding: clamp(8.5rem, 14vh, 10.5rem) var(--page-gutter) clamp(5rem, 10vh, 8rem);
 }
 
+/* The title column measures itself so the German title can be sized to it. */
 .heroCopy {
   max-width: 49rem;
+  container-type: inline-size;
 }
 
 .caseMeta,
@@ -157,8 +169,8 @@
   align-items: center;
   gap: 1rem;
   margin: 0 0 1.45rem;
-  color: #858f95;
-  font-size: 0.68rem;
+  color: var(--muted);
+  font-size: var(--label-size);
 }
 
 .caseMeta span:first-child {
@@ -187,11 +199,23 @@
   hyphens: auto;
 }
 
+/* German compounds such as "Kartenoperationen" (about 8.3em wide) do not fit the
+   title column at the shared display size, so they used to be split mid-word.
+   Sizing the German title from its column keeps every word whole and leaves the
+   figure and the other languages as they are. */
+@supports (font-size: 1cqi) {
+  .caseHero h1:lang(de) {
+    max-width: none;
+    hyphens: manual;
+    font-size: clamp(1.75rem, 11.2cqi, 5rem);
+  }
+}
+
 .context {
   max-width: 44rem;
   margin: 1.6rem 0 0;
-  color: #748087;
-  font-size: 0.63rem;
+  color: var(--muted);
+  font-size: var(--label-size);
   line-height: 1.55;
 }
 
@@ -219,7 +243,7 @@
   justify-content: space-between;
   gap: 1.5rem;
   color: #dde2e4;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   text-decoration: none;
 }
 
@@ -262,7 +286,7 @@
 .overviewGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 0 clamp(2rem, 4.7vw, 4.75rem);
+  padding: 0 var(--page-gutter);
 }
 
 .textSection {
@@ -283,13 +307,13 @@
 
 .sectionHeading > span {
   color: var(--accent);
-  font-size: 0.62rem;
+  font-size: var(--label-size);
 }
 
 .sectionHeading h2 {
   margin: 0;
   color: #e8ebec;
-  font-size: clamp(0.72rem, 0.86vw, 0.88rem);
+  font-size: clamp(0.8rem, 0.95vw, 1rem);
   font-weight: 510;
   letter-spacing: 0.075em;
 }
@@ -302,7 +326,7 @@
 .prose p,
 .evidenceHeading > p {
   color: #aeb6ba;
-  font-size: clamp(0.92rem, 1.08vw, 1.08rem);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
   line-height: 1.7;
 }
 
@@ -319,7 +343,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   border-top: 1px solid var(--hairline);
-  padding: 0 clamp(2rem, 4.7vw, 4.75rem);
+  padding: 0 var(--page-gutter);
 }
 
 .dataColumn,
@@ -351,14 +375,14 @@
 }
 
 .dataList dt {
-  color: #858f95;
-  font-size: 0.61rem;
+  color: var(--muted);
+  font-size: var(--label-size);
 }
 
 .dataList dd {
   margin: 0.6rem 0 0;
   color: #c1c7ca;
-  font-size: 0.88rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
 }
 
@@ -378,7 +402,7 @@
 
 .methodList > li > span {
   color: var(--accent);
-  font-size: 0.68rem;
+  font-size: var(--label-size);
 }
 
 .methodList h3 {
@@ -393,8 +417,8 @@
 .methodList p {
   max-width: 46rem;
   margin: 0.55rem 0 0;
-  color: #949da2;
-  font-size: 0.84rem;
+  color: #aeb6ba;
+  font-size: 0.9375rem;
   line-height: 1.65;
 }
 
@@ -409,7 +433,7 @@
   padding: 1rem 0 1rem 1.35rem;
   border-top: 1px solid rgba(41, 49, 55, 0.84);
   color: #bdc4c7;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 
@@ -449,7 +473,7 @@
 
 .evidenceSection {
   border-top: 1px solid var(--hairline);
-  padding: clamp(5.5rem, 9vw, 9rem) clamp(2rem, 4.7vw, 4.75rem);
+  padding: clamp(5.5rem, 9vw, 9rem) var(--page-gutter);
 }
 
 .evidenceHeading {
@@ -492,7 +516,7 @@
 
 .evidenceItem figcaption > span {
   color: var(--accent);
-  font-size: 0.68rem;
+  font-size: var(--label-size);
 }
 
 .evidenceItem h3 {
@@ -507,8 +531,8 @@
 .evidenceItem p {
   max-width: 35rem;
   margin: 0.55rem 0 0;
-  color: #7f8a90;
-  font-size: 0.78rem;
+  color: #9da6ab;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -520,7 +544,7 @@
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
   border-top: 1px solid var(--hairline);
-  padding: clamp(5rem, 8vw, 8rem) clamp(2rem, 4.7vw, 4.75rem);
+  padding: clamp(5rem, 8vw, 8rem) var(--page-gutter);
 }
 
 .linksSection > div {
@@ -529,8 +553,8 @@
 
 .linksSection > div > h2 {
   margin: 0 0 2rem;
-  color: #7f8a90;
-  font-size: 0.62rem;
+  color: var(--muted);
+  font-size: var(--label-size);
   font-weight: 500;
 }
 
@@ -542,6 +566,7 @@
 
 .nextProject {
   min-width: 0;
+  container-type: inline-size;
   display: grid !important;
   min-height: 12rem;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -553,19 +578,31 @@
 .nextProject > span {
   grid-column: 1 / -1;
   margin-bottom: 0.9rem;
-  color: #748087;
-  font-size: 0.66rem;
+  color: var(--muted);
+  font-size: var(--label-size);
 }
 
 .nextProject strong {
+  --title-size: clamp(2rem, 3.5vw, 4rem);
   overflow-wrap: anywhere;
   hyphens: auto;
   max-width: 19ch;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(2rem, 3.5vw, 4rem);
+  font-size: var(--title-size);
   font-weight: 410;
   line-height: 1.02;
   letter-spacing: -0.04em;
+}
+
+/* A title that is one very long word ("Hangrutschungskartierung", about 12em)
+   is sized from the link, less its arrow and gap, so it stays whole; shorter
+   titles keep the shared size. */
+@supports (font-size: 1cqi) {
+  .nextProject strong[data-long-word] {
+    max-width: none;
+    hyphens: manual;
+    font-size: min(var(--title-size), 6.4cqi);
+  }
 }
 
 .nextProject svg {
@@ -579,10 +616,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding: 0 clamp(2rem, 4.7vw, 4.75rem);
+  padding: 0 var(--page-gutter);
   border-top: 1px solid var(--hairline);
-  color: #748087;
-  font-size: 0.68rem;
+  color: var(--muted);
+  font-size: var(--label-size);
 }
 
 .footerLinks {
@@ -604,12 +641,17 @@
   color: var(--accent);
 }
 
-@media (max-width: 1099px) {
+/* Below about 1116px the wide column minimums (25rem + 34rem) plus the gap are
+   wider than the space between the page gutters, so the figure ran up to 14px
+   past the header's right edge. The narrower minimums take over before that. */
+@media (max-width: 1119px) {
   .caseHero {
     grid-template-columns: minmax(21rem, 0.9fr) minmax(28rem, 1.1fr);
     gap: 3rem;
   }
+}
 
+@media (max-width: 1099px) {
   .evidenceGrid_landslide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -628,7 +670,8 @@
     min-height: 4.5rem;
     grid-template-columns: 1fr auto;
     gap: 1rem;
-    padding: 0 1rem;
+    padding: 0 var(--page-gutter);
+    font-size: 0.68rem;
   }
 
   .primaryLinks {
@@ -656,13 +699,13 @@
   .languagePicker {
     position: absolute;
     top: 4.75rem;
-    right: 0.7rem;
+    right: calc(var(--page-gutter) - 0.42rem);
   }
 
   .caseHero {
     display: block;
     min-height: auto;
-    padding: 8.5rem 1rem 5rem;
+    padding: 8.5rem var(--page-gutter) 5rem;
   }
 
   .caseHero h1 {
@@ -695,8 +738,8 @@
   .evidenceHeading,
   .linksSection {
     display: block;
-    padding-right: 1rem;
-    padding-left: 1rem;
+    padding-right: var(--page-gutter);
+    padding-left: var(--page-gutter);
   }
 
   .textSection,
@@ -722,7 +765,7 @@
   }
 
   .evidenceSection {
-    padding: 4.5rem 1rem;
+    padding: 4.5rem var(--page-gutter);
   }
 
   .evidenceHeading > p {
@@ -754,7 +797,7 @@
 
   .caseFooter {
     min-height: 5.5rem;
-    padding: 0 1rem;
+    padding: 0 var(--page-gutter);
   }
 }
 
@@ -786,7 +829,7 @@
   min-height: 2.75rem;
   margin-top: 0.4rem;
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-decoration: underline;
   text-underline-offset: 0.25rem;
 }

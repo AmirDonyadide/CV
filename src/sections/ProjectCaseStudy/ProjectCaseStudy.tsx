@@ -15,6 +15,10 @@ interface ProjectCaseStudyProps {
   slug: ProjectSlug;
 }
 
+// One unbroken word this long cannot share the next-project link's display size
+// on a narrow screen; the stylesheet sizes those titles from the link instead.
+const hasLongWord = (text: string) => text.split(/[\s-]+/).some((word) => word.length > 20);
+
 function ExternalArrow() {
   return (
     <svg viewBox="0 0 18 18" aria-hidden="true">
@@ -202,7 +206,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             </div>
             <a className={styles.nextProject} href={localizedHref(`/projects/${project.nextSlug}`, locale)}>
               <span>{ui.nextProject}</span>
-              <strong>{project.nextTitle}</strong>
+              <strong data-long-word={hasLongWord(project.nextTitle) || undefined}>{project.nextTitle}</strong>
               <InternalArrow />
             </a>
           </section>

@@ -23,7 +23,7 @@
 .sectionHeader {
   position: relative;
   z-index: 1;
-  padding: clamp(5rem, 9vh, 6rem) clamp(2rem, 4.7vw, 4.75rem) clamp(1.25rem, 2vw, 2rem);
+  padding: clamp(5rem, 9vh, 6rem) var(--page-gutter) clamp(1.25rem, 2vw, 2rem);
 }
 
 .eyebrow,
@@ -42,14 +42,14 @@
 }
 
 .sectionHeader h2 {
-  max-width: none;
   margin: 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(3.25rem, 3.8vw, 4.25rem);
+  font-size: var(--section-title-size);
   font-weight: 410;
   line-height: 0.95;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--section-title-tracking);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .timeline {
@@ -58,7 +58,7 @@
   display: grid;
   grid-template-columns: minmax(29rem, 0.77fr) minmax(31rem, 1.23fr);
   gap: clamp(3rem, 4.2vw, 4.5rem);
-  padding: 0 clamp(2rem, 4.7vw, 4.75rem);
+  padding: 0 var(--page-gutter);
 }
 
 .pathColumn {
@@ -167,8 +167,10 @@
   stroke: #39444a;
 }
 
+/* The column measures itself so a long German job title can be sized to it. */
 .stories {
   min-width: 0;
+  container-type: inline-size;
 }
 
 .story {
@@ -185,8 +187,8 @@
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 0;
-  color: #889196;
-  font-size: clamp(0.67rem, 0.78vw, 0.78rem);
+  color: var(--muted);
+  font-size: clamp(var(--label-size), 0.78vw, 0.78rem);
 }
 
 .storyMeta span {
@@ -194,18 +196,29 @@
 }
 
 .story h3 {
+  --title-size: clamp(2.2rem, 2.55vw, 3.5rem);
   overflow-wrap: anywhere;
   max-width: 19ch;
   margin: 0.75rem 0 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(2.2rem, 2.55vw, 3.5rem);
+  font-size: var(--title-size);
   font-weight: 410;
   line-height: 0.98;
   letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
 .story h3:lang(de) {
   hyphens: auto;
+}
+
+/* "Hilfswissenschaftler" is about 8.7em wide. Capping the German title at 11%
+   of the column keeps it whole on a 320px screen without touching other sizes. */
+@supports (font-size: 1cqi) {
+  .story h3:lang(de) {
+    hyphens: manual;
+    font-size: min(var(--title-size), 11cqi);
+  }
 }
 
 .organization {
@@ -222,7 +235,7 @@
 
 .location {
   margin: 0.35rem 0 0;
-  color: #788289;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -271,17 +284,12 @@
 @media (max-width: 1099px) {
   .sectionHeader {
     min-height: auto;
-    padding: 5.5rem 1rem 4.5rem;
-  }
-
-  .sectionHeader h2 {
-    font-size: clamp(2.8rem, 11.5vw, 4.5rem);
-    letter-spacing: 0.025em;
+    padding: 5.5rem var(--page-gutter) 4.5rem;
   }
 
   .timeline {
     display: block;
-    padding: 0 1rem 2rem;
+    padding: 0 var(--page-gutter) 2rem;
   }
 
   .pathColumn {
@@ -304,12 +312,12 @@
     align-items: flex-start;
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--hairline);
-    font-size: 0.64rem;
+    font-size: var(--label-size);
   }
 
   .story h3 {
+    --title-size: clamp(2rem, 9vw, 3.25rem);
     margin-top: 1.45rem;
-    font-size: clamp(2rem, 9vw, 3.25rem);
   }
 
   .organization {

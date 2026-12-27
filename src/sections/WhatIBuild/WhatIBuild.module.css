@@ -18,7 +18,7 @@
 
 .inner {
   width: 100%;
-  padding: clamp(6.25rem, 10vh, 7.25rem) clamp(2rem, 4.7vw, 4.75rem) clamp(3.5rem, 6vh, 5.5rem);
+  padding: clamp(6.25rem, 10vh, 7.25rem) var(--page-gutter) clamp(3.5rem, 6vh, 5.5rem);
 }
 
 .header {
@@ -28,11 +28,12 @@
 .header h2 {
   margin: 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(3.6rem, 4.3vw, 4.8rem);
-  font-weight: 420;
-  line-height: 0.94;
-  letter-spacing: 0.1em;
+  font-size: var(--section-title-size);
+  font-weight: 410;
+  line-height: 0.95;
+  letter-spacing: var(--section-title-tracking);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .header p {
@@ -215,6 +216,11 @@
     padding-left: 2rem;
   }
 
+  /* The artwork keeps the wider measure; the heading stays on the page edge. */
+  .header {
+    padding-left: calc(var(--page-gutter) - 2rem);
+  }
+
   .pipeline {
     margin-top: 2.5rem;
   }
@@ -247,7 +253,11 @@
   }
 
   .inner {
-    padding: clamp(4.75rem, 8vw, 6rem) clamp(1.5rem, 4vw, 2.5rem) clamp(5.5rem, 9vw, 7rem);
+    padding: clamp(4.75rem, 8vw, 6rem) var(--page-gutter) clamp(5.5rem, 9vw, 7rem);
+  }
+
+  .header {
+    padding-left: 0;
   }
 
   .pipeline {
@@ -333,14 +343,7 @@
 
 @media (max-width: 699px) {
   .inner {
-    padding: 5rem 1rem 6rem;
-  }
-
-  .header h2 {
-    max-width: 9ch;
-    font-size: clamp(2.65rem, 13vw, 3.4rem);
-    line-height: 0.96;
-    letter-spacing: 0.07em;
+    padding: 5rem var(--page-gutter) 6rem;
   }
 
   .header p {

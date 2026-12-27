@@ -7,6 +7,10 @@ interface UseSelectedWorkTimelineOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
 }
 
+// Inactive index entries stay readable (about 4.8:1 on graphite) while still
+// reading as inactive beside the full-strength current entry.
+const INACTIVE_INDEX_OPACITY = 0.5;
+
 export function useSelectedWorkTimeline({ sectionRef }: UseSelectedWorkTimelineOptions) {
   useEffect(() => {
     const section = sectionRef.current;
@@ -120,7 +124,7 @@ export function useSelectedWorkTimeline({ sectionRef }: UseSelectedWorkTimelineO
                   y: 0,
                   zIndex: (index) => index === targetIndex ? 2 : 0,
                 });
-                gsap.set(indexItems, { opacity: (index) => index === targetIndex ? 1 : 0.34 });
+                gsap.set(indexItems, { opacity: (index) => index === targetIndex ? 1 : INACTIVE_INDEX_OPACITY });
                 return;
               }
 
@@ -142,7 +146,7 @@ export function useSelectedWorkTimeline({ sectionRef }: UseSelectedWorkTimelineO
                 .to(incoming, { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.04)
                 .to(outgoing, { autoAlpha: 0, y: direction * -16, duration: 0.1, ease: "power1.in" }, 0.06)
                 .to(indexItems, {
-                  opacity: (index) => index === targetIndex ? 1 : 0.34,
+                  opacity: (index) => index === targetIndex ? 1 : INACTIVE_INDEX_OPACITY,
                   duration: 0.1,
                   ease: "power1.out",
                 }, 0.04)
@@ -150,7 +154,7 @@ export function useSelectedWorkTimeline({ sectionRef }: UseSelectedWorkTimelineO
             };
 
             gsap.set(scenes, { autoAlpha: 0, y: 0, zIndex: 0 });
-            gsap.set(indexItems, { opacity: 0.34 });
+            gsap.set(indexItems, { opacity: INACTIVE_INDEX_OPACITY });
             updateStoryStarts();
             setProjectState(resolveActiveIndex(), true);
 

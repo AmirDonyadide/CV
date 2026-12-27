@@ -136,7 +136,6 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
   return (
     <section id="additional-work" className={styles.section} aria-labelledby="additional-work-title">
       <header className={styles.sectionHeader}>
-        <p className={styles.eyebrow}>{copy.eyebrow}</p>
         <h2 id="additional-work-title" tabIndex={-1}>{copy.heading}</h2>
       </header>
 

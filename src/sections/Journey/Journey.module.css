@@ -23,7 +23,7 @@
 .sectionHeader {
   position: relative;
   z-index: 2;
-  padding: clamp(5rem, 9vh, 6rem) clamp(2rem, 4.7vw, 4.75rem) 1rem;
+  padding: clamp(5rem, 9vh, 6rem) var(--page-gutter) 1rem;
 }
 
 .entry time,
@@ -34,14 +34,15 @@
 }
 
 .sectionHeader h2 {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   margin: 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(3.5rem, 4.3vw, 4.5rem);
+  font-size: var(--section-title-size);
   font-weight: 410;
-  line-height: 0.9;
-  letter-spacing: 0.045em;
+  line-height: 0.95;
+  letter-spacing: var(--section-title-tracking);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .supporting {
@@ -58,7 +59,7 @@
   z-index: 1;
   aspect-ratio: 1420 / 650;
   min-height: 0;
-  margin: 0 clamp(2rem, 4.7vw, 4.75rem);
+  margin: 0 var(--page-gutter);
 }
 
 .routeGraphic {
@@ -185,8 +186,8 @@
   flex-wrap: wrap;
   gap: 0.2rem 0.4rem;
   margin: 0 0 1.2rem;
-  color: #899297;
-  font-size: clamp(0.67rem, 0.78vw, 0.8rem);
+  color: var(--muted);
+  font-size: clamp(var(--label-size), 0.78vw, 0.8rem);
 }
 
 .datePart {
@@ -257,8 +258,8 @@
 }
 
 .thesis > span {
-  color: #788289;
-  font-size: 0.65rem;
+  color: var(--muted);
+  font-size: var(--label-size);
 }
 
 .thesis strong {
@@ -300,19 +301,14 @@
   }
 
   .sectionHeader {
-    padding: 7rem 1rem 5.5rem;
-  }
-
-  .sectionHeader h2 {
-    font-size: clamp(2.5rem, 11.5vw, 4.5rem);
-    letter-spacing: 0.025em;
+    padding: 7rem var(--page-gutter) 5.5rem;
   }
 
   .routeStage {
     height: auto;
     aspect-ratio: auto;
     min-height: auto;
-    margin: 0 1rem;
+    margin: 0 var(--page-gutter);
     padding: 0 0 2rem 1.85rem;
   }
 
