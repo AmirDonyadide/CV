@@ -1,3 +1,4 @@
+import { formatNumber } from "../../i18n/formatNumber";
 import type { Locale } from "../../sections/Hero/hero.types";
 import { ResponsiveEvidenceImage } from "../ResponsiveEvidenceImage";
 import { projectVisualCopy } from "./projectVisual.copy";
@@ -10,6 +11,10 @@ export function RasterMapPanel({ layer, locale, eager = false }: { layer: Raster
   const copy = projectVisualCopy[locale];
   const spec = rasterLayers[layer];
   const base = `/assets/projects/evidence/native/landslide-${layer}`;
+  const range = spec.range && ([
+    formatNumber(spec.range[0], locale, spec.fractionDigits),
+    formatNumber(spec.range[1], locale, spec.fractionDigits),
+  ] as const);
   return (
     <div className={styles.mapPanel} data-raster-layer={layer}>
       <div className={styles.panelHeading}><TechnicalLabel>{copy[layer]}</TechnicalLabel></div>
@@ -21,7 +26,7 @@ export function RasterMapPanel({ layer, locale, eager = false }: { layer: Raster
           width={spec.width} height={spec.width} loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "auto"} decoding="async" />
       </div>
-      <DataLegend label={`${copy.legend}: ${copy[layer]}`} range={spec.range} colors={spec.colors} classes={spec.classes} boundaryLabel={copy.studyArea} />
+      <DataLegend label={`${copy.legend}: ${copy[layer]}`} range={range} colors={spec.colors} classes={spec.classes} boundaryLabel={copy.studyArea} />
     </div>
   );
 }

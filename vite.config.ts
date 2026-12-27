@@ -111,6 +111,24 @@ function localizedRouteHtml(
     );
 }
 
+// GitHub Pages serves one 404.html for every language, so its no-JavaScript
+// fallback names the missing page and the ways back in all three.
+function multilingualNotFoundHtml(notFoundHtml: string): string {
+  const lines = supportedLocales.map((locale) => {
+    const localeCopy = seoContent[locale];
+    const links = [
+      [localizedPath("/", locale), "Portfolio"],
+      [localizedPath("/cv", locale), localeCopy.quickCvLabel],
+    ].map(([href, label]) => `<a href="${href}" style="color:#45bfe6">${escapeAttribute(label)}</a>`);
+    return `        <p lang="${locale}">${escapeAttribute(localeCopy.notFound.entityName)} · ${links.join(" · ")}</p>`;
+  });
+
+  return notFoundHtml.replace(
+    /(<noscript>[\s\S]*?<\/h1>)[\s\S]*?(\s*<\/main>\s*<\/noscript>)/,
+    `$1\n${lines.join("\n")}$2`,
+  );
+}
+
 function routeResourceLinks(assetFiles: string[], routePath: string): string {
   if (routePath === "/") return "";
 
@@ -196,12 +214,12 @@ function copyPortfolioFiles(): Plugin {
         });
       });
 
-      const notFoundHtml = localizedRouteHtml(
+      const notFoundHtml = multilingualNotFoundHtml(localizedRouteHtml(
         indexHtml,
         "/404",
         "en",
         routeResourceLinks(assetFiles, "/"),
-      );
+      ));
       writeFileSync(resolve("dist/404.html"), notFoundHtml);
       writeFileSync(resolve("dist/sitemap.xml"), createSitemap());
       writeFileSync(

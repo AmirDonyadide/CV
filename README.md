@@ -31,7 +31,8 @@ and flagship project case studies.
   experience timeline, education, core technologies, selected projects, and contact details.
 - English, German, and Italian language switcher.
 - Shareable localized routes: English at the existing URLs, German under `/de/`,
-  and Italian under `/it/`, with language switching that preserves scroll and UI state.
+  and Italian under `/it/`, with language switching that preserves the query, the
+  hash and the reader's place. Numbers in figures follow the page language.
 - Route-specific titles, descriptions, canonicals, OpenGraph/Twitter metadata,
   `hreflang` alternates, JSON-LD, sitemap, and robots output for every localized page.
 - Downloadable CV PDF at `assets/amirhossein-donyadidegan-cv.pdf`.
@@ -74,11 +75,14 @@ and flagship project case studies.
 - `src/sections/Contact/` contains the calm final contact composition.
 - `src/sections/QuickCV/` contains the no-animation, recruiter-focused CV route.
 - `src/data/contact.ts` is the canonical source for public contact and CV links.
-- `src/i18n/routing.ts` owns locale-aware URLs and localized route parsing.
+- `src/i18n/routing.ts` owns locale-aware URLs and localized route parsing;
+  `formatNumber.ts` prints figure values with the page language's separators, and
+  `localization.test.ts` keeps the three languages and the `index.html` mirrors in step.
 - `src/seo/` contains shared localized metadata, language alternates, and runtime SEO updates.
 - `src/motion/` contains the shared deferred-activation and lazy GSAP runtime helpers.
   `siteHeaderState.ts` and `scrollMemory.ts` hold the tested header visibility,
-  current-section, scroll-restoration, and history rules.
+  current-section, scroll-restoration, and history rules; `readingAnchor.ts` keeps
+  the block being read in view when the language changes on a text page.
 - `src/components/project-visuals/` contains the shared native frames, map panels,
   dashboard, source-derived geometry, legends, workflows and localized visual copy.
 - `src/components/ResponsiveEvidenceImage.tsx` owns responsive project-image
@@ -107,8 +111,8 @@ Quality checks:
 npm run check
 ```
 
-`npm run check` runs the TypeScript-aware lint gate, the geometry and navigation tests, type-check, and production build.
-Run the mathematical geometry tests and the navigation-state tests separately with `npm test` (Node.js 24+, matching CI).
+`npm run check` runs the TypeScript-aware lint gate, the geometry, navigation and localization tests, type-check, and production build.
+Run the mathematical geometry tests, the navigation-state tests and the localization tests separately with `npm test` (Node.js 24+, matching CI).
 
 ## Deploy With GitHub Pages
 

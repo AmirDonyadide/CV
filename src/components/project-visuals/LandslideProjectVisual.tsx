@@ -39,6 +39,7 @@ export function LandslideProjectVisual({ locale, eager = false }: { locale: Loca
           <div className={styles.variableList}>
             <TechnicalLabel>{copy.variables}</TechnicalLabel>
             <ul>
+              {/* Layer names as the project publishes them: identifiers, the same in every language. */}
               {["NDVI", "DUSAF", "SLOPE", "ASPECT", "BUFFERS", "INVENTORY"].map((label) => (
                 <li key={label}>{label}</li>
               ))}

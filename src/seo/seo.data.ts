@@ -67,13 +67,13 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     tagline: "Ich entwickle Geodaten-Pipelines, Modelle und WebGIS-Anwendungen.",
     home: {
       title: "Amirhossein Donyadidegan | Ingenieur für Geodaten und Software",
-      description: "Amirhossein Donyadidegan — Geodaten-Pipelines, Machine Learning und WebGIS. Projekte, Forschung und Erfahrung.",
+      description: "Amirhossein Donyadidegan – Geodaten-Pipelines, Machine Learning und WebGIS. Projekte, Forschung und Erfahrung.",
       entityName: "Amirhossein Donyadidegan",
     },
     quickCv: {
       title: "Kurzprofil | Amirhossein Donyadidegan",
       description: "Amirhossein Donyadidegan: Erfahrung, Ausbildung, Kenntnisse und Geodatenprojekte. Vollständigen Lebenslauf herunterladen.",
-      entityName: "Amirhossein Donyadidegan — Kurzprofil",
+      entityName: "Amirhossein Donyadidegan – Kurzprofil",
     },
     notFound: {
       title: "Seite nicht gefunden | Amirhossein Donyadidegan",
@@ -82,36 +82,36 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     projects: {
       nl2map: {
-        title: "NL2MAP Fallstudie | Amirhossein Donyadidegan",
+        title: "Fallstudie NL2MAP | Amirhossein Donyadidegan",
         description: "Masterarbeit: Generalisierungsoperatoren und ihre Parameter aus kurzen geschriebenen Prompts vorhersagen und auf die Geometrie anwenden. Webstudie und Python-Pipeline.",
         entityName: "Inferring Map Generalization Operations from User Prompts",
       },
       se4g: {
-        title: "SE4G Fallstudie | Amirhossein Donyadidegan",
-        description: "Kurs-Teamprojekt: Dashboard mit Dash, Flask und PostGIS für Hochwasserrisiko-Indikatoren von ISPRA IdroGEO in italienischen Gemeinden und an den Austragungsorten von Milano Cortina 2026.",
+        title: "Fallstudie SE4G | Amirhossein Donyadidegan",
+        description: "Kursprojekt im Team: Dashboard mit Dash, Flask und PostGIS für Hochwasserrisiko-Indikatoren von ISPRA IdroGEO in italienischen Gemeinden und an den Austragungsorten von Milano Cortina 2026.",
         entityName: "Geoinformatics Data Visualization Dashboard",
       },
       landslide: {
-        title: "Hangrutschungskartierung Fallstudie | Amirhossein Donyadidegan",
+        title: "Fallstudie Hangrutschungskartierung | Amirhossein Donyadidegan",
         description: "Teamprojekt: Hangrutschungssuszeptibilität mit Random Forest für ein 56 km² großes Gebiet in der Provinz Bergamo, mit Bevölkerungsexposition je Klasse und OpenLayers-WebGIS.",
         entityName: "AI-Based Landslide Susceptibility Mapping",
       },
     },
   },
   it: {
-    downloadCv: "Scarica il CV (PDF, tedesco)",
-    quickCvLabel: "CV rapido",
+    downloadCv: "Scarica il CV (PDF in tedesco)",
+    quickCvLabel: "CV in breve",
     role: "Ingegnere di dati geospaziali e software",
     tagline: "Sviluppo pipeline geospaziali, modelli e applicazioni WebGIS.",
     home: {
-      title: "Amirhossein Donyadidegan | Ingegnere geospaziale e software",
+      title: "Amirhossein Donyadidegan | Ingegnere di dati geospaziali e software",
       description: "Amirhossein Donyadidegan — pipeline geospaziali, machine learning e WebGIS. Progetti, ricerca ed esperienza.",
       entityName: "Amirhossein Donyadidegan",
     },
     quickCv: {
-      title: "CV rapido | Amirhossein Donyadidegan",
+      title: "CV in breve | Amirhossein Donyadidegan",
       description: "Amirhossein Donyadidegan: esperienza, formazione, competenze e progetti geospaziali. Scarica il CV completo.",
-      entityName: "Amirhossein Donyadidegan — CV rapido",
+      entityName: "Amirhossein Donyadidegan — CV in breve",
     },
     notFound: {
       title: "Pagina non trovata | Amirhossein Donyadidegan",
@@ -121,12 +121,12 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     projects: {
       nl2map: {
         title: "Caso studio NL2MAP | Amirhossein Donyadidegan",
-        description: "Tesi magistrale: predire gli operatori di generalizzazione cartografica e i loro parametri da brevi prompt scritti e applicarli alla geometria. Studio web e pipeline Python.",
+        description: "Tesi magistrale: predire gli operatori di generalizzazione cartografica e i loro parametri da brevi prompt scritti e applicarli alla geometria. Studio online e pipeline Python.",
         entityName: "Inferring Map Generalization Operations from User Prompts",
       },
       se4g: {
         title: "Caso studio SE4G | Amirhossein Donyadidegan",
-        description: "Progetto di gruppo di un corso: dashboard Dash, Flask e PostGIS con indicatori di rischio alluvione ISPRA IdroGEO per i comuni italiani e le sedi di Milano Cortina 2026.",
+        description: "Progetto di gruppo per un corso: dashboard Dash, Flask e PostGIS con indicatori di rischio alluvione ISPRA IdroGEO per i comuni italiani e le sedi di Milano Cortina 2026.",
         entityName: "Geoinformatics Data Visualization Dashboard",
       },
       landslide: {

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { localeFromPath, localizedPath, routePathFromLocalized } from "./i18n/routing";
 import { loadGsap } from "./motion/loadGsap";
+import { pickReadingAnchor, readingAnchorOffset, type BlockEdges, type ReadingAnchor } from "./motion/readingAnchor";
 import { applySeo } from "./seo/applySeo";
 import { projectSlugFromRoute } from "./seo/seo.data";
 import { HeroStory } from "./sections/Hero/HeroStory";
@@ -26,12 +27,35 @@ const NotFound = lazy(() =>
 const loadingLabels: Record<Locale, string> = {
   en: "Loading page",
   de: "Seite wird geladen",
-  it: "Caricamento pagina",
+  it: "Caricamento della pagina",
 };
+
+const readingBlocks = "main :is(h1, h2, h3, p, li, dt, dd, figure)";
+const unrendered: BlockEdges = { top: 0, bottom: 0 };
+
+/** Pinned and sticky content does not move with the page, so it cannot mark the reader's place. */
+function scrollsWithPage(element: Element): boolean {
+  for (let node: Element | null = element; node && node.tagName !== "MAIN"; node = node.parentElement) {
+    const { position } = getComputedStyle(node);
+    if (position === "fixed" || position === "sticky") return false;
+  }
+  return true;
+}
+
+/** Block edges in document order; `anchorCandidatesOnly` blanks every block that cannot be the anchor. */
+function readingBlockEdges(anchorCandidatesOnly = false): BlockEdges[] {
+  const nearby = window.innerHeight * 2;
+  return Array.from(document.querySelectorAll(readingBlocks), (block) => {
+    const { top, bottom } = block.getBoundingClientRect();
+    if (anchorCandidatesOnly && (bottom <= 0 || top > nearby || !scrollsWithPage(block))) return unrendered;
+    return { top, bottom };
+  });
+}
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => localeFromPath(window.location.pathname));
   const preservedScrollRef = useRef<number | null>(null);
+  const readingAnchorRef = useRef<ReadingAnchor | null>(null);
   const routePath = routePathFromLocalized(window.location.pathname);
   const projectSlug = projectSlugFromRoute(routePath);
   const isQuickCv = /^\/cv\/?$/.test(routePath);
@@ -40,7 +64,14 @@ export default function App() {
     if (nextLocale === locale) return;
 
     preservedScrollRef.current = window.scrollY;
-    const nextPath = localizedPath(routePathFromLocalized(window.location.pathname), nextLocale);
+    const currentRoute = routePathFromLocalized(window.location.pathname);
+    // The first screen keeps its offset: a reader there expects the top to stay put.
+    // Further down, each translation reflows the text above, so the page keeps the
+    // block the reader was on instead of a scroll offset that now points elsewhere.
+    readingAnchorRef.current = window.scrollY >= window.innerHeight
+      ? pickReadingAnchor(readingBlockEdges(true))
+      : null;
+    const nextPath = localizedPath(currentRoute, nextLocale);
     window.history.replaceState(
       window.history.state,
       "",
@@ -72,6 +103,12 @@ export default function App() {
         const maximumScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         window.scrollTo({ top: Math.min(preservedScroll, maximumScroll), behavior: "auto" });
         preservedScrollRef.current = null;
+
+        const readingAnchor = readingAnchorRef.current;
+        readingAnchorRef.current = null;
+        if (readingAnchor) {
+          window.scrollBy({ top: readingAnchorOffset(readingAnchor, readingBlockEdges()), behavior: "auto" });
+        }
       });
     };
 

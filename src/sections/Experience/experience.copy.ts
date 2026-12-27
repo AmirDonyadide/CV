@@ -63,7 +63,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
   },
   de: {
     heading: "Erfahrung",
-    timelineLabel: "Beruflicher Weg von 2021 bis zur aktuellen Position",
+    timelineLabel: "Beruflicher Werdegang von 2021 bis zur aktuellen Position",
     pathCurrentLabel: "AKTUELL",
     pathOriginLabel: "ANFANG · 2021",
     currentRole: "Aktuelle Position",
@@ -76,7 +76,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Frankfurt am Main, Deutschland",
         responsibilities: [
           "Geo- und Umweltdaten in reproduzierbaren Python-Workflows verarbeiten.",
-          "Python-Pipeline zur Geokodierung von Unternehmensadressen entwickeln: Sie parst Adressen, bewertet Kandidatenstandorte und hält fest, warum ein Treffer übernommen oder offen gelassen wird.",
+          "Python-Pipeline zur Geokodierung von Unternehmensadressen entwickeln: Sie parst jede Adresse, bringt Kandidatenstandorte in eine Rangfolge und hält fest, warum ein Treffer übernommen oder offen gelassen wird.",
           "Unternehmensstandorte mit Umwelt- und Fernerkundungsdaten verknüpfen."
         ],
         focus: ["Python", "Geodaten-Engineering", "Umweltdaten", "Research Computing"],
@@ -103,7 +103,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         role: "Webentwickler, Hilfswissenschaftler",
         organization: "KIT nova",
         location: "Karlsruhe, Deutschland",
-        responsibilities: ["Webanwendungen, Benutzerfreundlichkeit und Geovisualisierungen mitentwickelt.", "VR/AR-Projekte unterstützt."],
+        responsibilities: ["An Webanwendungen, Benutzerfreundlichkeit und Geovisualisierungen mitgearbeitet.", "VR/AR-Projekte unterstützt."],
         focus: ["Webanwendungen", "VR/AR", "Geovisualisierung", "Digitale Karten"],
         pathLabel: "KIT nova",
       },
@@ -113,7 +113,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         role: "Praktikant",
         organization: "Naghsheh Gostaran Fartak Co.",
         responsibilities: [
-          "Vermessung, Photogrammetrie, Datenerhebung und räumliche Analyse unterstützt.",
+          "Bei Vermessung, Photogrammetrie, Datenerhebung und räumlicher Analyse unterstützt.",
           "Geodaten mit AutoCAD und GIS-Werkzeugen erstellt und verarbeitet."
         ],
         focus: ["Vermessung", "Photogrammetrie", "AutoCAD", "GIS"],
@@ -130,7 +130,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
     roles: [
       {
         id: "safe",
-        date: "Agosto 2026 – Presente",
+        date: "agosto 2026 – oggi",
         role: "Research Assistant",
         organization: "Leibniz Institute for Financial Research SAFE",
         location: "Francoforte sul Meno, Germania",
@@ -145,36 +145,36 @@ export const experienceCopy: ExperienceCopyByLocale = {
       },
       {
         id: "iip",
-        date: "Luglio 2025 – Marzo 2026",
+        date: "luglio 2025 – marzo 2026",
         role: "Analista GIS e dati, assistente di ricerca",
         organization: "IIP, Karlsruhe Institute of Technology (KIT)",
         location: "Karlsruhe, Germania",
         responsibilities: [
-          "Sviluppate pipeline Python per dati energetici e di mobilità.",
-          "Analizzati dati spaziali per modelli di domanda energetica e decarbonizzazione.",
-          "Sviluppate dashboard di ricerca con mappe integrate."
+          "Ho sviluppato pipeline Python per dati energetici e di mobilità.",
+          "Ho analizzato dati spaziali per modelli di domanda energetica e di decarbonizzazione.",
+          "Ho sviluppato dashboard per la ricerca con mappe integrate."
         ],
         focus: ["Python", "Analisi spaziale", "Dati energia e mobilità", "Dashboard"],
         pathLabel: "IIP · KIT",
       },
       {
         id: "nova",
-        date: "Luglio 2025 – Dicembre 2025",
+        date: "luglio 2025 – dicembre 2025",
         role: "Sviluppatore web, assistente di ricerca",
         organization: "KIT nova",
         location: "Karlsruhe, Germania",
-        responsibilities: ["Contributo ad applicazioni web, usabilità e visualizzazioni geospaziali.", "Supporto a progetti VR/AR."],
+        responsibilities: ["Ho contribuito ad applicazioni web, usabilità e visualizzazioni geospaziali.", "Ho supportato progetti VR/AR."],
         focus: ["Applicazioni web", "VR/AR", "Geovisualizzazione", "Mappe digitali"],
         pathLabel: "KIT nova",
       },
       {
         id: "fartak",
-        date: "Maggio 2021 – Settembre 2021",
+        date: "maggio 2021 – settembre 2021",
         role: "Tirocinante",
         organization: "Naghsheh Gostaran Fartak Co.",
         responsibilities: [
-          "Supporto a rilievo, fotogrammetria, raccolta dati e analisi spaziale.",
-          "Creazione ed elaborazione di geodati con AutoCAD e strumenti GIS."
+          "Ho supportato attività di rilievo, fotogrammetria, raccolta dati e analisi spaziale.",
+          "Ho creato ed elaborato dati geospaziali con AutoCAD e strumenti GIS."
         ],
         focus: ["Rilievo", "Fotogrammetria", "AutoCAD", "GIS"],
         pathLabel: "Fartak Co.",

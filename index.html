@@ -6,8 +6,13 @@
     <link rel="preload" href="/assets/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script>
-      if (/^\/(?:de|it)?\/?$/.test(window.location.pathname)) {
-        document.documentElement.classList.add("hero-prepaint-enabled");
+      {
+        // 404.html is one file for every language: take the language from the path before the app mounts.
+        const pathLocale = window.location.pathname.match(/^\/(de|it)(?:\/|$)/);
+        if (pathLocale) document.documentElement.lang = pathLocale[1];
+        if (/^\/(?:de|it)?\/?$/.test(window.location.pathname)) {
+          document.documentElement.classList.add("hero-prepaint-enabled");
+        }
       }
     </script>
     <style>
@@ -121,7 +126,7 @@
         const locale = window.location.pathname.startsWith("/de") ? "de" : window.location.pathname.startsWith("/it") ? "it" : "en";
         const localizedPrepaint = {
           de: { work: "PROJEKTE", experience: "ERFAHRUNG", education: "AUSBILDUNG", skills: "KENNTNISSE", contact: "KONTAKT", skip: "INTRO ÜBERSPRINGEN", quickCv: "KURZPROFIL", role: "Ingenieur für Geodaten und Software", tagline: "Ich entwickle Geodaten-Pipelines, Modelle und WebGIS-Anwendungen.", explore: "Projekte ansehen", download: "Lebenslauf herunterladen", downloadDetail: "PDF · Deutsch", state: "STATUS 01", coordinate: "KOORDINATE" },
-          it: { work: "PROGETTI", experience: "ESPERIENZA", education: "FORMAZIONE", skills: "COMPETENZE", contact: "CONTATTI", skip: "SALTA INTRODUZIONE", quickCv: "CV RAPIDO", role: "Ingegnere di dati geospaziali e software", tagline: "Sviluppo pipeline geospaziali, modelli e applicazioni WebGIS.", explore: "Vedi i progetti", download: "Scarica il CV", downloadDetail: "PDF · Tedesco", state: "STATO 01", coordinate: "COORDINATA" }
+          it: { work: "PROGETTI", experience: "ESPERIENZA", education: "FORMAZIONE", skills: "COMPETENZE", contact: "CONTATTI", skip: "SALTA INTRODUZIONE", quickCv: "CV IN BREVE", role: "Ingegnere di dati geospaziali e software", tagline: "Sviluppo pipeline geospaziali, modelli e applicazioni WebGIS.", explore: "Vedi i progetti", download: "Scarica il CV", downloadDetail: "PDF · Tedesco", state: "STATO 01", coordinate: "COORDINATA" }
         };
         const copy = localizedPrepaint[locale];
         if (copy) {

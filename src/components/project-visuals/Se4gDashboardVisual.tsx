@@ -1,3 +1,4 @@
+import { formatNumber } from "../../i18n/formatNumber";
 import type { Locale } from "../../sections/Hero/hero.types";
 import { ResponsiveEvidenceImage } from "../ResponsiveEvidenceImage";
 import { projectVisualCopy } from "./projectVisual.copy";
@@ -36,7 +37,7 @@ function IndicatorChart({ locale }: { locale: Locale }) {
           <thead><tr><th scope="col">{copy.risk}</th><th scope="col">{copy.count}</th><th scope="col">%</th></tr></thead>
           <tbody>{se4gIndicators.map(row => <tr key={row.code}>
             <th scope="row"><i className={styles[row.level]} aria-hidden="true" />{copy[row.level]}<small>{row.code}</small></th>
-            <td>{row.value}</td><td>{(row.value / total * 100).toFixed(2)}</td>
+            <td>{row.value}</td><td>{formatNumber(row.value / total * 100, locale, 2)}</td>
           </tr>)}</tbody>
         </table>
       </div>

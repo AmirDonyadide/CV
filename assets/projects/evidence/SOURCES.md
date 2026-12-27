@@ -56,6 +56,9 @@ The portfolio now separates source evidence from its presentation:
   versions use the same mask. No recoloring, inversion or blending is applied.
   Native legends transcribe the source values; color ramps/swatches are sampled
   directly from the original legends. No units absent from the images are added.
+  The values are unchanged in every language; only the separators follow the page
+  language (the source legend's `3,948` reads `3.948` in German), and the SE4G
+  percentages keep two decimals.
 
 `scripts/prepare-project-visuals.cjs` records the deterministic recipes
 and generates the geometry module, legend samples and 20 raster derivatives.

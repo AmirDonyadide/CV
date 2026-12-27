@@ -24,9 +24,14 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
       const nodes = select<SVGGElement>("[data-journey-node]");
       const entries = select<HTMLElement>("[data-journey-entry]");
 
+      // Clear only what this timeline sets. Clearing "all" also removes the entries'
+      // inline --location-x/--location-y and the nodes' transform attribute, which
+      // place them on the route, so the static layout would collapse into one corner.
       const showStatic = () => {
         section.dataset.motionMode = "static";
-        gsap.set([...segments, ...nodes, ...entries], { clearProps: "all" });
+        gsap.set(segments, { clearProps: "strokeDasharray,strokeDashoffset" });
+        gsap.set(nodes, { clearProps: "opacity" });
+        gsap.set(entries, { clearProps: "opacity,transform" });
       };
 
       media.add(

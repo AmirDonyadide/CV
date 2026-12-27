@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "lint": "oxlint src vite.config.ts --deny-warnings",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/geometry/*.test.ts src/motion/*.test.ts",
+    "test": "node --test src/geometry/*.test.ts src/motion/*.test.ts src/i18n/*.test.ts",
     "preview": "vite preview",
     "check": "npm run lint && npm test && npm run build"
   },

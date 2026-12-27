@@ -7,6 +7,10 @@ const technologies = {
   landslide: ["QGIS", "Random Forest", "Remote sensing", "Python", "OpenLayers", "WebGIS"],
 };
 
+// "Remote sensing" names a discipline, not a product, so it is the one entry that is translated.
+const landslideTechnologies = (remoteSensing: string) =>
+  technologies.landslide.map((technology) => technology === "Remote sensing" ? remoteSensing : technology);
+
 export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
   en: {
     heading: "Selected Work",
@@ -70,22 +74,22 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
         slug: "nl2map",
         number: "01",
         shortTitle: "NL2MAP",
-        title: "Kartenoperationen aus Sprache",
+        title: "Kartenoperationen aus natürlicher Sprache",
         context: "Masterarbeit · Universität Bonn + Politecnico di Milano",
         role: "Autor der Masterarbeit · Entwickler von Studienoberfläche und Modell-Pipeline",
         technologies: technologies.nl2map,
-        output: "Webstudie mit 824 Gebäudekartenpaaren und Python-Pipeline, die den Operator und seine Parameter vorhersagt und die Operation auf die Geometrie anwendet.",
+        output: "Webstudie mit 824 Gebäudekartenpaaren und Python-Pipeline, die den Operator und seine Parameter vorhersagt und die Operation anschließend auf die Geometrie anwendet.",
         evidenceLinks: [
           { label: "Studie öffnen", href: "https://amirdonyadide.github.io/Thesis_UserStudy/" },
           { label: "Quellcode der Studie", href: "https://github.com/AmirDonyadide/Thesis_UserStudy" }
         ],
-        summary: "Menschen beschreiben Kartenänderungen in Alltagssprache; Kartensoftware benötigt eine benannte Operation. Meine Masterarbeit sagt den Generalisierungsoperator und seine Parameter aus einem geschriebenen Prompt vorher und wendet die Operation anschließend auf die Geometrie an."
+        summary: "Menschen beschreiben Kartenänderungen in Alltagssprache; Kartensoftware benötigt eine eindeutig benannte Operation. Meine Masterarbeit sagt den Generalisierungsoperator und seine Parameter aus einem geschriebenen Prompt vorher und wendet die Operation anschließend auf die Geometrie an."
       },
       {
         slug: "se4g",
         number: "02",
         shortTitle: "SE4G",
-        title: "Gefahren an Olympia-Standorten",
+        title: "Gefährdungs-Dashboard für Olympia-Standorte",
         context: "Geoinformatik-Kursprojekt",
         role: "Entwickler · Vierköpfiges Team",
         technologies: technologies.se4g,
@@ -93,16 +97,16 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
         evidenceLinks: [
           { label: "Quellcode", href: "https://github.com/AmirDonyadide/SE4G" }
         ],
-        summary: "Dashboard mit Hochwasserrisiko-Indikatoren von ISPRA IdroGEO für italienische Gemeinden, ausgerichtet auf die Austragungsorte der Olympischen Winterspiele Milano Cortina 2026. Dash-Frontend, Flask-API, PostGIS-Datenbank."
+        summary: "Dashboard mit Hochwasserrisiko-Indikatoren von ISPRA IdroGEO für italienische Gemeinden, mit Schwerpunkt auf den Austragungsorten der Olympischen Winterspiele Milano Cortina 2026. Dash-Frontend, Flask-API, PostGIS-Datenbank."
       },
       {
         slug: "landslide",
         number: "03",
         shortTitle: "Landslide",
-        title: "Anfälligkeit für Hangrutschungen",
-        context: "MSc-GIS-Kursprojekt · Provinz Bergamo, Italien",
+        title: "Suszeptibilität für Hangrutschungen",
+        context: "GIS-Kursprojekt im Masterstudium · Provinz Bergamo, Italien",
         role: "Mitwirkender · Dreiköpfiges Team",
-        technologies: technologies.landslide,
+        technologies: landslideTechnologies("Fernerkundung"),
         output: "Suszeptibilitätskarten, Bevölkerungsexposition und WebGIS.",
         evidenceLinks: [
           { label: "WebGIS öffnen", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
@@ -115,18 +119,18 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
   it: {
     heading: "Progetti selezionati",
     workflowVisualizationsLabel: "Visualizzazioni dei flussi di progetto",
-    caseStudyCta: "Vedi progetto",
-    fields: { role: "Ruolo", technologies: "Stack", output: "Output" },
+    caseStudyCta: "Vedi il progetto",
+    fields: { role: "Ruolo", technologies: "Stack", output: "Risultato" },
     projects: [
       {
         slug: "nl2map",
         number: "01",
         shortTitle: "NL2MAP",
-        title: "Operazioni cartografiche dal linguaggio",
+        title: "Operazioni cartografiche dal linguaggio naturale",
         context: "Tesi magistrale · Università di Bonn + Politecnico di Milano",
-        role: "Autore della tesi · Sviluppatore dell’interfaccia di studio e della pipeline del modello",
+        role: "Autore della tesi · Sviluppatore dell’interfaccia dello studio e della pipeline del modello",
         technologies: technologies.nl2map,
-        output: "Studio web con 824 coppie di mappe di edifici e pipeline Python che predice l’operatore e i suoi parametri, poi applica l’operazione alla geometria.",
+        output: "Studio online con 824 coppie di mappe di edifici e pipeline Python che predice l’operatore e i suoi parametri, poi applica l’operazione alla geometria.",
         evidenceLinks: [
           { label: "Apri lo studio", href: "https://amirdonyadide.github.io/Thesis_UserStudy/" },
           { label: "Codice dello studio", href: "https://github.com/AmirDonyadide/Thesis_UserStudy" }
@@ -137,30 +141,30 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
         slug: "se4g",
         number: "02",
         shortTitle: "SE4G",
-        title: "Dashboard dei rischi nelle sedi olimpiche",
-        context: "Progetto di geoinformatica",
+        title: "Dashboard di pericolosità per le sedi olimpiche",
+        context: "Progetto per un corso di geoinformatica",
         role: "Sviluppatore · Team di quattro persone",
         technologies: technologies.se4g,
         output: "Mappe, grafici, tabelle ed esportazione CSV.",
         evidenceLinks: [
           { label: "Codice", href: "https://github.com/AmirDonyadide/SE4G" }
         ],
-        summary: "Dashboard di indicatori di rischio alluvione ISPRA IdroGEO per i comuni italiani, costruita attorno alle sedi delle Olimpiadi invernali Milano Cortina 2026. Frontend Dash, API Flask, database PostGIS."
+        summary: "Dashboard di indicatori di rischio alluvione ISPRA IdroGEO per i comuni italiani, incentrata sulle sedi delle Olimpiadi invernali Milano Cortina 2026. Frontend Dash, API Flask, database PostGIS."
       },
       {
         slug: "landslide",
         number: "03",
         shortTitle: "Landslide",
         title: "Suscettibilità alle frane",
-        context: "Progetto del corso GIS magistrale · Provincia di Bergamo, Italia",
-        role: "Contributore · Team di tre persone",
-        technologies: technologies.landslide,
+        context: "Progetto del corso magistrale di GIS · Provincia di Bergamo, Italia",
+        role: "Membro di un team di tre persone",
+        technologies: landslideTechnologies("Telerilevamento"),
         output: "Mappe di suscettibilità, esposizione della popolazione e WebGIS.",
         evidenceLinks: [
-          { label: "Apri WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
+          { label: "Apri il WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
           { label: "Codice", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024" }
         ],
-        summary: "Suscettibilità alle frane con Random Forest per un’area di 56 km² in provincia di Bergamo: parametri del DTM, uso del suolo DUSAF, NDVI e buffer, con il numero di residenti per classe di suscettibilità."
+        summary: "Suscettibilità alle frane con Random Forest per un’area di 56 km² in provincia di Bergamo: parametri derivati dal DTM, uso del suolo DUSAF, NDVI e buffer, con il numero di residenti per classe di suscettibilità."
       }
     ]
   }

@@ -45,7 +45,7 @@ export const journeyCopy: JourneyCopyByLocale = {
   de: {
     heading: "Ausbildung",
     routeLabel: "Akademischer Weg von Teheran nach Mailand mit Austauschstudium in Karlsruhe und Bonn",
-    thesisLabel: "Thesis",
+    thesisLabel: "Abschlussarbeit",
     degrees: [
       {
         id: "tehran",
@@ -91,7 +91,7 @@ export const journeyCopy: JourneyCopyByLocale = {
       {
         id: "tehran",
         city: "Teheran",
-        date: "Settembre 2018 – Luglio 2022",
+        date: "settembre 2018 – luglio 2022",
         title: "BSc Surveying Engineering",
         institution: "Università di Teheran, Iran",
         grade: "Voto 16,5 / 20",
@@ -100,7 +100,7 @@ export const journeyCopy: JourneyCopyByLocale = {
       {
         id: "milan",
         city: "Milano",
-        date: "Settembre 2023 – Marzo 2026",
+        date: "settembre 2023 – marzo 2026",
         title: "MSc Geoinformatics Engineering",
         institution: "Politecnico di Milano, Italia",
         grade: "Voto 102 / 110",
@@ -111,14 +111,14 @@ export const journeyCopy: JourneyCopyByLocale = {
       {
         id: "karlsruhe",
         city: "Karlsruhe",
-        date: "Aprile 2025 – Settembre 2025",
+        date: "aprile 2025 – settembre 2025",
         institution: "Karlsruhe Institute of Technology",
         description: "Erasmus+ · Telerilevamento e geoinformazione",
       },
       {
         id: "bonn",
         city: "Bonn",
-        date: "Ottobre 2025 – Marzo 2026",
+        date: "ottobre 2025 – marzo 2026",
         institution: "Università di Bonn",
         description: "Erasmus+ · Geodesia · Tesi magistrale",
       },
