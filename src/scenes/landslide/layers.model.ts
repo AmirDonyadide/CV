@@ -133,6 +133,6 @@ export const layersModel: SceneModel = (progress) => {
     "label-use": label(2),
     "use-symbols": { opacity: 1 - 0.85 * result },
     result: { opacity: result },
-    "key-score": { opacity: 0.35 + 0.65 * result },
+    "key-score": { "--lit": result },
   };
 };

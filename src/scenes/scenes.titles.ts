@@ -17,7 +17,7 @@ export interface SceneUiCopy {
   /** Accessible name of the step buttons. */
   stepsLabel: string;
   /** "Step 2 of 4" */
-  stepOf: (step: number, total: number) => string;
+  stepOf: (step: number | string, total: number) => string;
   loading: string;
   /** Shown with the summary when a drawing cannot be loaded. */
   loadFailed: string;

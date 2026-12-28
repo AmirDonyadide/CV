@@ -33,10 +33,6 @@ interface UseSelectedWorkTimelineOptions {
   onStoryProgress?: (active: number, progress: number) => void;
 }
 
-// Inactive index entries stay readable (about 4.8:1 on graphite) while still
-// reading as inactive beside the full-strength current entry.
-const INACTIVE_INDEX_OPACITY = 0.5;
-
 /** Share of the viewport height at which the reading line sits. */
 const READING_LINE = 0.52;
 
@@ -93,9 +89,8 @@ export function useSelectedWorkTimeline({
 
           stories.forEach((story) => {
             // The story's illustration is inside it and comes in with it.
-            gsap.set(story, { opacity: 0.45, y: 24 });
             const timeline = gsap.timeline({ defaults: { ease: "none" } })
-              .to(story, { opacity: 1, y: 0, duration: 1 }, 0);
+              .fromTo(story, { "--lit": 0, y: 24 }, { "--lit": 1, y: 0, duration: 1 }, 0);
 
             triggers.push(ScrollTrigger.create({
               trigger: story,
@@ -145,7 +140,12 @@ export function useSelectedWorkTimeline({
             scene.setAttribute("aria-hidden", index === nextIndex ? "false" : "true");
           });
           // The current entry of the index carries the line that follows its scene.
-          indexItems.forEach((item, index) => item.toggleAttribute("data-current", index === nextIndex));
+          indexItems.forEach((item, index) => {
+            item.toggleAttribute("data-current", index === nextIndex);
+            // Says in words which project the illustration on the stage belongs to.
+            if (index === nextIndex) item.setAttribute("aria-current", "true");
+            else item.removeAttribute("aria-current");
+          });
         };
 
         // Project selection. An unchanged project returns early here; the
@@ -177,7 +177,7 @@ export function useSelectedWorkTimeline({
               y: 0,
               zIndex: (index) => index === targetIndex ? 2 : 0,
             });
-            gsap.set(indexItems, { opacity: (index) => index === targetIndex ? 1 : INACTIVE_INDEX_OPACITY });
+            gsap.set(indexItems, { "--lit": (index: number) => (index === targetIndex ? 1 : 0) });
             return;
           }
 
@@ -203,7 +203,7 @@ export function useSelectedWorkTimeline({
             .to(incoming, { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.04)
             .to(outgoing, { autoAlpha: 0, y: direction * -16, duration: 0.1, ease: "power1.in" }, 0.06)
             .to(indexItems, {
-              opacity: (index) => index === targetIndex ? 1 : INACTIVE_INDEX_OPACITY,
+              "--lit": (index: number) => (index === targetIndex ? 1 : 0),
               duration: 0.1,
               ease: "power1.out",
             }, 0.04)
@@ -265,7 +265,7 @@ export function useSelectedWorkTimeline({
         };
 
         gsap.set(scenes, { autoAlpha: 0, y: 0, zIndex: 0 });
-        gsap.set(indexItems, { opacity: INACTIVE_INDEX_OPACITY });
+        gsap.set(indexItems, { "--lit": 0 });
         updateStoryStarts();
         update(true);
 

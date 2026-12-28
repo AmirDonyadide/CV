@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
+import { HEADER_ROW_QUERY } from "../../motion/layoutMode";
 import type { HeroCopy, HeroNavigationTarget, Locale } from "./hero.types";
 import { useSiteHeader } from "./useSiteHeader";
 import styles from "./Hero.module.css";
@@ -37,6 +38,7 @@ export function HeroNavigation({
 }: HeroNavigationProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const { activeTarget, hidden, holdHidden, introAvailable, pastHero } = useSiteHeader(heroRef);
 
   useEffect(() => {
@@ -52,20 +54,70 @@ export function HeroNavigation({
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
-  const navigate = (target: HeroNavigationTarget) => {
+  // The links in a row and the menu take turns as the window changes its width. A control that has the
+  // focus is then taken off the page, and the focus with it. It goes to the same control in the other
+  // form, or to the menu button that now leads to it.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    let focused: HTMLElement | null = null;
+    // Followed on the whole page: a link of the menu that was used is gone before the focus arrives elsewhere.
+    const onFocusIn = (event: FocusEvent) => {
+      focused = event.target instanceof HTMLElement && nav.contains(event.target) ? event.target : null;
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      // Without a new place the control was taken away, or the window lost the focus: then it still counts.
+      if (!(event.relatedTarget instanceof Node)) return;
+      focused = null;
+      // Like any disclosure the menu closes behind a focus that has left it, so it covers nothing further on.
+      if (!nav.contains(event.relatedTarget)) setMenuOpen(false);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !nav.contains(event.target)) focused = null;
+    };
+    const row = window.matchMedia(HEADER_ROW_QUERY);
+    const onChange = () => {
+      setMenuOpen(false);
+      const lost = focused;
+      const now = document.activeElement;
+      if (!lost || lost.offsetParent !== null || (now && now !== lost && now !== document.body)) return;
+      const twin = Array.from(nav.querySelectorAll<HTMLElement>(`[data-nav="${lost.dataset.nav}"]`)).find((control) => control.offsetParent !== null);
+      (twin ?? (menuButtonRef.current?.offsetParent ? menuButtonRef.current : nav.querySelector<HTMLElement>("a")))?.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusin", onFocusIn);
+    nav.addEventListener("focusout", onFocusOut);
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    row.addEventListener("change", onChange);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      nav.removeEventListener("focusout", onFocusOut);
+      window.removeEventListener("pointerdown", onPointerDown);
+      row.removeEventListener("change", onChange);
+    };
+  }, []);
+
+  // The menu closes with the link that was used in it. The focus waits on the menu button until the page
+  // has arrived and its heading takes it: if the visitor stops the page on the way, it is not lost.
+  const closeMenu = () => {
+    if (menuOpen) menuButtonRef.current?.focus({ preventScroll: true });
     setMenuOpen(false);
+  };
+
+  const navigate = (target: HeroNavigationTarget) => {
+    closeMenu();
     holdHidden();
     onNavigate(target);
   };
 
   const skipIntro = () => {
-    setMenuOpen(false);
+    closeMenu();
     onSkipIntro();
   };
 
   const renderSectionLinks = () => sectionLinks.map(({ target, label }) => (
     <a
       key={target}
+      data-nav={target}
       href={`#${target}`}
       aria-current={activeTarget === target ? "location" : undefined}
       onClick={(event) => {
@@ -83,7 +135,7 @@ export function HeroNavigation({
       data-past-hero={pastHero ? "true" : undefined}
       data-hidden={hidden && !menuOpen ? "true" : undefined}
     >
-      <nav className={styles.navigation} aria-label={copy.navLabel}>
+      <nav ref={navRef} className={styles.navigation} aria-label={copy.navLabel}>
         <a
           className={styles.brand}
           href="#hero"
@@ -104,6 +156,7 @@ export function HeroNavigation({
               <button
                 type="button"
                 key={item}
+                data-nav={`language-${item}`}
                 className={item === locale ? styles.languageActive : undefined}
                 aria-pressed={item === locale}
                 onClick={() => onLocaleChange(item)}
@@ -114,7 +167,7 @@ export function HeroNavigation({
           </div>
 
           {introAvailable ? (
-            <button className={styles.skipIntro} type="button" onClick={skipIntro}>
+            <button className={styles.skipIntro} type="button" data-nav="skip-intro" onClick={skipIntro}>
               {copy.skipIntro}
             </button>
           ) : null}
@@ -139,7 +192,7 @@ export function HeroNavigation({
         <div id="mobile-navigation" className={styles.mobilePanel} hidden={!menuOpen}>
           {renderSectionLinks()}
           {introAvailable ? (
-            <button type="button" onClick={skipIntro}>
+            <button type="button" data-nav="skip-intro" onClick={skipIntro}>
               {copy.skipIntro}
             </button>
           ) : null}
@@ -148,8 +201,14 @@ export function HeroNavigation({
               <button
                 type="button"
                 key={item}
+                data-nav={`language-${item}`}
                 aria-pressed={item === locale}
-                onClick={() => { onLocaleChange(item); setMenuOpen(false); }}
+                onClick={() => {
+                  onLocaleChange(item);
+                  setMenuOpen(false);
+                  // The menu closes with this button in it: the focus goes back to the button that opened it.
+                  menuButtonRef.current?.focus();
+                }}
               >
                 {item.toUpperCase()}
               </button>

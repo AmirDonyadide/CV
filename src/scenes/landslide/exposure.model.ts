@@ -34,9 +34,9 @@ export const exposureModel: SceneModel = (progress) => {
     zone: { opacity: zone },
     settlements: { opacity: places },
     exposed: { opacity: overlap },
-    "key-zone": { opacity: 0.35 + 0.65 * zone },
-    "key-settlement": { opacity: 0.35 + 0.65 * places },
-    "key-exposed": { opacity: 0.35 + 0.65 * overlap },
+    "key-zone": { "--lit": zone },
+    "key-settlement": { "--lit": places },
+    "key-exposed": { "--lit": overlap },
     count: { opacity: overlap },
   };
 };

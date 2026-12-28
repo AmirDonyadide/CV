@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "../sections/Hero/hero.types";
 import type { StopIndex } from "./progress";
 import type { SceneCopy, SceneHeading, SceneProps, SceneVariant } from "./scene.types";
@@ -6,6 +6,9 @@ import { sceneAnchor, sceneCodes, sceneSizes, type SceneId } from "./scenes.regi
 import { sceneTitles, sceneUiCopy } from "./scenes.titles";
 import type { SceneHandle } from "./useScene";
 import styles from "./Scene.module.css";
+
+/** Milliseconds a chosen step may take to be reached. After that the visitor has stopped the scene on its way there. */
+const ARRIVAL_TIMEOUT = 3000;
 
 const stopNumbers = ["01", "02", "03", "04"] as const;
 
@@ -45,6 +48,8 @@ interface SceneFigureProps extends SceneProps {
   aside?: ReactNode;
   /** The drawing: one SVG and its overlay labels. */
   children: ReactNode;
+  /** A control laid over the drawing for a keyboard and a screen reader. The drawing itself stays hidden from the latter. */
+  control?: ReactNode;
 }
 
 /**
@@ -53,7 +58,7 @@ interface SceneFigureProps extends SceneProps {
  * the text of the current step and a note on what is invented. Both draw a
  * line that follows the scene's progress.
  */
-export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, aside, children }: SceneFigureProps) {
+export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, aside, children, control }: SceneFigureProps) {
   const ui = sceneUiCopy[locale];
   const titleId = useId();
   const summaryId = useId();
@@ -66,6 +71,13 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
     if (announced.locale !== locale || (announced.reached && !there)) setAnnounced(null);
     else if (!announced.reached && there) setAnnounced({ ...announced, reached: true });
   }
+  // A step that was not reached is forgotten: the page coming to it much later is not the answer to that choice.
+  const awaited = announced !== null && !announced.reached ? announced : null;
+  useEffect(() => {
+    if (!awaited) return;
+    const timer = window.setTimeout(() => setAnnounced((current) => (current === awaited ? null : current)), ARRIVAL_TIMEOUT);
+    return () => window.clearTimeout(timer);
+  }, [awaited]);
   const announcement = announced && announced.stop === scene.stop && announced.locale === locale ? announced.text : "";
 
   const select = (index: StopIndex) => {
@@ -88,11 +100,17 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
       // A link to the example moves the focus to it, so the keyboard goes on from the example.
       tabIndex={variant === "full" ? -1 : undefined}
       aria-labelledby={titleId}
-      aria-describedby={summaryId}
+      // Said when a link to the example takes the focus here.
+      aria-describedby={variant === "full" ? summaryId : undefined}
     >
       <SceneHeader id={id} locale={locale} heading={heading} titleId={titleId} />
+      {/* The drawing in words, read where the drawing stands. A preview shows these words below it. */}
+      {variant === "full" ? <p id={summaryId} className={styles.srOnly}>{sceneTitles[locale][id].summary}</p> : null}
       {lead}
-      <div className={styles.stage} style={stageStyle(id)} data-scene-stage aria-hidden="true">{children}</div>
+      <div className={styles.stage} style={stageStyle(id)} data-scene-stage>
+        <div className={styles.drawing} aria-hidden="true">{children}</div>
+        {control}
+      </div>
       {aside ? <div className={styles.aside} aria-hidden="true">{aside}</div> : null}
       <figcaption>
         {variant === "full" ? (
@@ -105,7 +123,8 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
                       type="button"
                       className={styles.step}
                       aria-current={index === scene.stop ? "step" : undefined}
-                      aria-label={`${ui.stepOf(index + 1, copy.stops.length)}: ${stop.name}`}
+                      // The visible "01" is part of the name, so the button can be called by what it shows.
+                      aria-label={`${ui.stepOf(stopNumbers[index], copy.stops.length)}: ${stop.name}`}
                       onClick={() => select(index as StopIndex)}
                     >
                       <span aria-hidden="true">{stopNumbers[index]}</span>
@@ -129,7 +148,6 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
               </div>
             </div>
             <p className={styles.note}>{copy.note}</p>
-            <p id={summaryId} className={styles.srOnly}>{sceneTitles[locale][id].summary}</p>
             <p className={styles.srOnly} role="status">{announcement}</p>
           </>
         ) : (
@@ -145,7 +163,7 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
                 ))}
               </span>
             </div>
-            <p id={summaryId} className={styles.summary}>{sceneTitles[locale][id].summary}</p>
+            <p className={styles.summary}>{sceneTitles[locale][id].summary}</p>
           </>
         )}
       </figcaption>

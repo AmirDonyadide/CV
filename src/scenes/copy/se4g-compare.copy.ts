@@ -1,6 +1,6 @@
 import type { LocalizedSceneCopy } from "../scene.types";
 
-type Label = "scenario" | "base" | "keyExtent" | "keyMarked";
+type Label = "scenario" | "base" | "keyExtent" | "keyMarked" | "slider" | "sliderValue";
 
 export const compareCopy: LocalizedSceneCopy<Label> = {
   en: {
@@ -16,6 +16,8 @@ export const compareCopy: LocalizedSceneCopy<Label> = {
       base: "Base map",
       keyExtent: "Schematic scenario extent",
       keyMarked: "Intersects the extent",
+      slider: "Position of the divider between the scenario layer and the base map",
+      sliderValue: "Scenario layer {scenario}%, base map {base}%",
     },
   },
   de: {
@@ -31,6 +33,8 @@ export const compareCopy: LocalizedSceneCopy<Label> = {
       base: "Basiskarte",
       keyExtent: "Schematische Szenariofläche",
       keyMarked: "Schneidet die Fläche",
+      slider: "Position der Trennlinie zwischen Szenario-Ebene und Basiskarte",
+      sliderValue: "Szenario-Ebene {scenario} %, Basiskarte {base} %",
     },
   },
   it: {
@@ -46,6 +50,8 @@ export const compareCopy: LocalizedSceneCopy<Label> = {
       base: "Mappa di base",
       keyExtent: "Estensione schematica",
       keyMarked: "Interseca l’estensione",
+      slider: "Posizione del divisore tra il layer dello scenario e la mappa di base",
+      sliderValue: "Layer dello scenario {scenario}%, mappa di base {base}%",
     },
   },
 };

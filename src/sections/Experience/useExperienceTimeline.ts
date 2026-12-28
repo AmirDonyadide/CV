@@ -28,7 +28,8 @@ export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptio
       const setStaticState = () => {
         section.dataset.motionMode = "static";
         if (path) gsap.set(path, { clearProps: "all" });
-        gsap.set([...nodes, ...stories], { clearProps: "all" });
+        gsap.set(stories, { clearProps: "all" });
+        nodes.forEach((node) => node.removeAttribute("data-reached"));
       };
 
       media.add(
@@ -65,22 +66,19 @@ export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptio
               });
             }
 
-            gsap.set(stories, { opacity: 0.58 });
-            gsap.set(stories[0], { opacity: 1 });
-            gsap.set(nodes, { opacity: 0.5 });
-            gsap.set(nodes[0], { opacity: 1 });
+            // The job in the middle of the window leads. The others step back in colour (see global.css):
+            // they are read as well, wherever the page comes to rest.
+            const reach = (activeIndex: number) => nodes.forEach((node, index) => node.setAttribute("data-reached", String(index <= activeIndex)));
+            gsap.set(stories, { "--lit": (index: number) => (index === 0 ? 1 : 0) });
+            reach(0);
 
             const activateStory = (activeIndex: number) => {
               gsap.to(stories, {
-                opacity: (index) => (index === activeIndex ? 1 : 0.58),
+                "--lit": (index: number) => (index === activeIndex ? 1 : 0),
                 duration: 0.28,
                 overwrite: "auto",
               });
-              gsap.to(nodes, {
-                opacity: (index) => (index <= activeIndex ? 1 : 0.5),
-                duration: 0.28,
-                overwrite: "auto",
-              });
+              reach(activeIndex);
             };
 
             stories.forEach((story, index) => {
@@ -93,16 +91,16 @@ export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptio
               });
             });
 
-            return;
+            return () => nodes.forEach((node) => node.removeAttribute("data-reached"));
           }
 
           section.dataset.motionMode = "mobile";
           stories.forEach((story) => {
             gsap.fromTo(
               story,
-              { opacity: 0.45 },
+              { "--lit": 0 },
               {
-                opacity: 1,
+                "--lit": 1,
                 ease: "none",
                 scrollTrigger: {
                   trigger: story,

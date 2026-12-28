@@ -79,7 +79,12 @@
   border-bottom: 1px solid var(--hairline);
 }
 
-.stage > svg {
+/* Only says that the drawing is hidden from a screen reader: its parts are laid out in the stage itself. */
+.drawing {
+  display: contents;
+}
+
+:is(.stage, .drawing) > svg {
   position: absolute;
   inset: 0;
   display: block;
@@ -499,6 +504,12 @@
 }
 
 /* A label in the reading face, for words that belong to a drawn panel. */
+/* The name of a row ends with its row: enlarged text wraps instead of running over the edge. */
+.labelRow {
+  max-width: 33%;
+  white-space: normal;
+}
+
 .labelPlain {
   font-family: "Manrope", "Helvetica Neue", sans-serif;
   font-size: 0.75rem;
@@ -540,7 +551,7 @@
 }
 
 .promptPlaceholder {
-  color: var(--quiet);
+  color: var(--muted);
 }
 
 .chip {
@@ -575,6 +586,18 @@
 .key > i,
 .key > .swatchCells {
   align-self: center;
+}
+
+/* An entry whose part of the drawing has not come yet, or has gone, steps back: its mark fades and its
+   name takes the palest grey that can still be read. `--lit` is painted with the scene, from 0 to 1. */
+.key i {
+  opacity: calc(0.35 + 0.65 * var(--lit, 1));
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .key {
+    color: color-mix(in srgb, #aeb6ba calc(var(--lit, 0.45) * 100%), var(--faded));
+  }
 }
 
 /* A key that lists several entries wraps between them. */
@@ -735,6 +758,12 @@
   letter-spacing: 0;
   line-height: 1.4;
   text-transform: none;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .formula {
+    color: color-mix(in srgb, var(--ink) calc(var(--lit, 1) * 100%), var(--faded));
+  }
 }
 
 .readout {
@@ -921,7 +950,8 @@
   min-height: var(--step-size);
   place-items: center;
   padding: 0;
-  border: 1px solid var(--hairline);
+  /* The number alone does not look like a button, so its edge has to be seen: 3:1 on the ground. */
+  border: 1px solid #5f6c73;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -930,7 +960,7 @@
 }
 
 .step:hover {
-  border-color: #56636a;
+  border-color: var(--muted);
   color: var(--paper);
 }
 
@@ -938,6 +968,30 @@
   border-color: var(--accent);
   background: rgba(69, 191, 230, 0.09);
   color: var(--accent);
+}
+
+/* With forced colours the border and the tint no longer tell the current step apart. */
+@media (forced-colors: active) {
+  .step[aria-current="step"] {
+    border: 3px solid Highlight;
+  }
+
+  /* A drawing and its key mean something by their colours, so they keep them, with the ground they were made for. */
+  .stage,
+  .aside {
+    background: #0b0d0f;
+    forced-color-adjust: none;
+  }
+
+  .aside {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .steps::after,
+  .previewRail::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }
 
 /* The four step texts lie in one grid cell and only the current one is visible. The
@@ -1065,12 +1119,12 @@
   fill: #18343f;
 }
 
-.splitStage:has(.splitInput:focus-visible) {
+.stage:has(.splitInput:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
-.splitStage:has(.splitInput:focus-visible) .dividerHandle {
+.stage:has(.splitInput:focus-visible) .dividerHandle {
   fill: #18343f;
   stroke-width: 2;
 }

@@ -46,7 +46,7 @@ export const aggregateModel: SceneModel = (progress) => {
     merged: { opacity: apply },
     "count-before": { opacity: leaving(apply) },
     "count-after": { opacity: arriving(apply) },
-    "key-gap": { opacity: 0.35 + 0.65 * mark * (1 - apply) },
-    "key-merged": { opacity: 0.35 + 0.65 * apply },
+    "key-gap": { "--lit": mark * (1 - apply) },
+    "key-merged": { "--lit": apply },
   };
 };

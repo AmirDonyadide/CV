@@ -11,6 +11,8 @@
 /** Width from which the two-column layouts with a sticky side panel are used: 1100 px at the default text size. */
 export const WIDE_LAYOUT_QUERY = "(min-width: 68.75em)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+/** Width from which the homepage's header shows its links in a row instead of behind a menu button: 1050 px at the default text size. */
+export const HEADER_ROW_QUERY = "(min-width: 65.625em)";
 
 export type SelectedWorkLayout = "stage" | "stacked";
 

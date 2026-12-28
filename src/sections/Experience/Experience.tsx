@@ -41,6 +41,7 @@ export function Experience({ locale }: ExperienceProps) {
               key={role.id}
               className={styles.story}
               data-experience-story={role.id}
+              data-lit
               data-current={role.current ? "true" : undefined}
               aria-current={role.current ? "true" : undefined}
               aria-labelledby={`${role.id}-experience-title`}

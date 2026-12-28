@@ -1,3 +1,4 @@
+import { SkipLink } from "../../components/a11y/SkipLink";
 import { coordinateMark } from "../../geometry/coordinateMark";
 import { localizedHref } from "../../i18n/routing";
 import type { Locale } from "../Hero/hero.types";
@@ -15,6 +16,7 @@ const copy: Record<Locale, {
   code: string;
   heading: string;
   message: string;
+  brand: string;
   home: string;
   quickCv: string;
   navigation: string;
@@ -24,6 +26,7 @@ const copy: Record<Locale, {
     code: "Coordinate not found · 404",
     heading: "This route ends here.",
     message: "Try the portfolio or Quick CV.",
+    brand: "Amir Donyadide — home",
     home: "Return home",
     quickCv: "Quick CV",
     navigation: "Page not found navigation",
@@ -33,6 +36,7 @@ const copy: Record<Locale, {
     code: "Koordinate nicht gefunden · 404",
     heading: "Diese Route endet hier.",
     message: "Weiter zum Portfolio oder Kurzprofil.",
+    brand: "Amir Donyadide – Startseite",
     home: "Zur Startseite",
     quickCv: "Kurzprofil",
     navigation: "Navigation der Fehlerseite",
@@ -42,6 +46,7 @@ const copy: Record<Locale, {
     code: "Coordinata non trovata · 404",
     heading: "Questo percorso termina qui.",
     message: "Vai al portfolio o al CV in breve.",
+    brand: "Amir Donyadide — home",
     home: "Torna alla home",
     quickCv: "CV in breve",
     navigation: "Navigazione della pagina non trovata",
@@ -56,9 +61,10 @@ export function NotFound({ locale, onLocaleChange }: NotFoundProps) {
 
   return (
     <div className={styles.page}>
+      <SkipLink locale={locale} targetId="not-found-title" />
       <header className={styles.header}>
         <nav className={styles.navigation} aria-label={content.navigation}>
-          <a className={styles.brand} href={localizedHref("/", locale)} aria-label={content.home}>AMIR</a>
+          <a className={styles.brand} href={localizedHref("/", locale)} aria-label={content.brand}>AMIR</a>
           <div className={styles.languages} role="group" aria-label={content.language}>
             {locales.map((item) => (
               <button
@@ -81,7 +87,7 @@ export function NotFound({ locale, onLocaleChange }: NotFoundProps) {
           <circle className={styles.coordinateCentre} r={mark.centre} />
         </svg>
         <p className={styles.eyebrow}>{content.code}</p>
-        <h1>{content.heading}</h1>
+        <h1 id="not-found-title" tabIndex={-1}>{content.heading}</h1>
         <p className={styles.message}>{content.message}</p>
         <div className={styles.actions}>
           <a className={styles.primaryAction} href={localizedHref("/", locale)}>{content.home}</a>

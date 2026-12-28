@@ -142,11 +142,10 @@ export default function App() {
   }
 
   return (
-    <main ref={homeRef}>
-      <HeroStory locale={locale} onLocaleChange={changeLocale} />
+    <HeroStory locale={locale} onLocaleChange={changeLocale} mainRef={homeRef}>
       <Suspense fallback={fallback}>
         <HomePage locale={locale} />
       </Suspense>
-    </main>
+    </HeroStory>
   );
 }

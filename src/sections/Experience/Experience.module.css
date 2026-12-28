@@ -115,7 +115,7 @@
    label size (11px) on screen at every column width. */
 .pathOrigin text,
 .nodeNote {
-  fill: #7b858b;
+  fill: var(--faded);
   font-size: calc(var(--label-size) / var(--svg-scale));
 }
 
@@ -136,7 +136,7 @@
 }
 
 .nodeIndex {
-  fill: #7b858b;
+  fill: var(--faded);
   font-size: calc(var(--label-size) / var(--svg-scale));
 }
 
@@ -144,6 +144,23 @@
   fill: #c6cccf;
   font-size: calc(0.75rem / var(--svg-scale));
   letter-spacing: 0.045em;
+}
+
+/* A station the page has not reached yet: its mark is fainter, and its name takes the grey of the labels. */
+.pathNode [data-reached="false"] :is(.nodeHalo, .nodeCore, .nodeTick) {
+  opacity: 0.5;
+}
+
+.pathNode [data-reached="false"] .nodeLabel {
+  fill: var(--muted);
+}
+
+.pathNode :is(circle, path) {
+  transition: opacity 280ms ease;
+}
+
+.nodeLabel {
+  transition: fill 280ms ease;
 }
 
 .pathNode[data-current="true"] .nodeHalo {
@@ -191,12 +208,12 @@
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 0;
-  color: var(--muted);
+  color: var(--lit-label, var(--muted));
   font-size: clamp(var(--label-size), 0.78vw, 0.78rem);
 }
 
 .storyMeta span {
-  color: var(--accent);
+  color: var(--lit-accent, var(--accent));
 }
 
 .story h3 {
@@ -204,6 +221,7 @@
   overflow-wrap: anywhere;
   max-width: 19ch;
   margin: 0.75rem 0 0;
+  color: var(--lit-lead, var(--paper));
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: var(--title-size);
   font-weight: 410;
@@ -228,18 +246,18 @@
 .organization {
   max-width: 34rem;
   margin: 0.55rem 0 0;
-  color: #c8ced1;
+  color: var(--lit-strong, #c8ced1);
   font-size: clamp(1rem, 1.25vw, 1.25rem);
   line-height: 1.45;
 }
 
 .story[data-current="true"] .organization {
-  color: var(--accent);
+  color: var(--lit-accent, var(--accent));
 }
 
 .location {
   margin: 0.35rem 0 0;
-  color: var(--muted);
+  color: var(--lit-label, var(--muted));
   font-size: 0.9rem;
 }
 
@@ -256,7 +274,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: #aeb5b9;
+  color: var(--lit-text, #aeb5b9);
   line-height: 1.55;
 }
 
@@ -350,7 +368,6 @@
     min-height: auto;
   }
 
-  .story,
   .pathProgress {
     opacity: 1 !important;
     transform: none !important;

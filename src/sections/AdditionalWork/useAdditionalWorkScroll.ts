@@ -35,7 +35,7 @@ const TALLEST_RATIO = Math.max(...Object.values(additionalScenes).map(ratioOf));
 /** What a rail panel holds besides its drawing, in rem: the project's name above the figure, and the figure's own text. */
 const RAIL_TEXT = 26;
 /** The least width a drawing is given, in rem, however low the window. */
-const LEAST_DRAWING = 17;
+const LEAST_DRAWING = 16;
 /** Width in rem below which a drawing shows its short labels and its key: the width at which a figure does so by itself. */
 const COMPACT_DRAWING = 30;
 /** Pixels kept free under an example that is fitted to the window. */
@@ -70,7 +70,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, onPrese
   useEffect(() => {
     report.current = { onActive, onPresence };
   });
-  const runtime = useRef({ value: 0, touched: false, goTo: null as ((index: number) => void) | null, fit: null as (() => void) | null });
+  const runtime = useRef({ value: 0, touched: false, goTo: null as ((index: number) => void) | null, show: null as ((index: number) => void) | null, fit: null as (() => void) | null });
 
   // The example in the rail counts as the visitor's own only once they have moved the page while it follows.
   useEffect(() => {
@@ -196,6 +196,10 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, onPrese
       }
       scrollToTrack(index, 0, "smooth");
     };
+    state.show = (index) => {
+      clearPending();
+      scrollToTrack(index, 0, "auto");
+    };
 
     const sticky = rail.querySelector<HTMLElement>("[data-rail-sticky]");
     const rootSize = () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -314,6 +318,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, onPrese
         panel.removeAttribute("data-compact-drawing");
       });
       state.goTo = null;
+      state.show = null;
       state.fit = null;
       state.value = 0;
     };
@@ -321,6 +326,8 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, onPrese
 
   /** Scrolls to the start of a project's track, where its example shows its first step. */
   const goTo = useCallback((index: number) => runtime.current.goTo?.(index), []);
+  /** Goes there at once: for a card that has taken the focus while the rail shows another's example. */
+  const show = useCallback((index: number) => runtime.current.show?.(index), []);
   /** The progress an example starts at when it is put in the rail. */
   const startProgress = useCallback(() => runtime.current.value, []);
   /**
@@ -328,5 +335,5 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, onPrese
    * Call it before the paint that shows the example, whether it is new to the rail or called back.
    */
   const fitRail = useCallback(() => runtime.current.fit?.(), []);
-  return { goTo, startProgress, fitRail };
+  return { goTo, show, startProgress, fitRail };
 }

@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from "react";
+import { useRef, type MouseEvent, type PointerEvent } from "react";
 
 interface DividerDragOptions {
   /** The box the divider moves in, as it is on screen now. */
@@ -25,11 +25,15 @@ const TOUCH_SLOP = 6;
  * `touch-action: pan-y`. A mouse or a pen takes the divider where it is
  * pressed and it follows the pointer. A finger may be about to scroll the
  * page, so it takes the divider only once it has moved sideways, and then
- * moves it from where it stands instead of making it jump to the finger.
+ * moves it from where it stands instead of making it jump to the finger. A tap
+ * puts it where it lands, so every place can be reached without dragging.
  * While the divider is held the element carries `data-dragging`.
  */
 export function useDividerDrag({ box, position, moveTo, remember, onTake }: DividerDragOptions) {
   const pointer = useRef<{ id: number; startX: number; startY: number; startPosition: number; dragging: boolean; touch: boolean; putBack: () => void } | null>(null);
+
+  // Set between the end of a touch that did not move and the click the browser makes of it, if it was a tap.
+  const touched = useRef(false);
 
   const under = (clientX: number) => {
     const rect = box();
@@ -39,6 +43,7 @@ export function useDividerDrag({ box, position, moveTo, remember, onTake }: Divi
   const onPointerDown = (event: PointerEvent<Element>) => {
     if (event.button !== 0) return;
     const direct = event.pointerType !== "touch";
+    touched.current = false;
     const startPosition = position();
     pointer.current = {
       id: event.pointerId, startX: event.clientX, startY: event.clientY, startPosition, dragging: direct, touch: !direct,
@@ -76,6 +81,18 @@ export function useDividerDrag({ box, position, moveTo, remember, onTake }: Divi
     pointer.current = null;
     event.currentTarget.removeAttribute("data-dragging");
   };
+  const release = (event: PointerEvent<Element>) => {
+    const state = pointer.current;
+    touched.current = state?.id === event.pointerId && state.touch && !state.dragging;
+    end(event);
+  };
+  // No click follows a touch that scrolled the page, stopped it or was held.
+  const onClick = (event: MouseEvent<Element>) => {
+    if (!touched.current) return;
+    touched.current = false;
+    onTake?.();
+    moveTo(under(event.clientX));
+  };
   // The browser takes a touch back when it turns out to scroll the page: the divider returns to where it stood.
   const cancel = (event: PointerEvent<Element>) => {
     const state = pointer.current;
@@ -83,5 +100,5 @@ export function useDividerDrag({ box, position, moveTo, remember, onTake }: Divi
     end(event);
   };
 
-  return { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: cancel, onLostPointerCapture: end };
+  return { onPointerDown, onPointerMove, onPointerUp: release, onPointerCancel: cancel, onLostPointerCapture: end, onClick };
 }

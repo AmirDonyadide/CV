@@ -212,9 +212,9 @@ export const classifierModel: SceneModel = (progress) => {
     "path-in": { "stroke-dashoffset": drawOffset(line), opacity: line > 0 ? 1 : 0 },
     "path-out": { "stroke-dashoffset": drawOffset(split), opacity: split > 0 ? 1 : 0 },
     groups: { opacity: 0.45 + 0.55 * settle },
-    // The examples' name recedes once they have left their starting places.
-    "label-examples": { opacity: 1 - 0.6 * line },
-    "key-groups": { opacity: 0.35 + 0.65 * settle },
+    // The examples' name recedes a little once they have left their starting places. It can still be read.
+    "label-examples": { opacity: 1 - 0.16 * line },
+    "key-groups": { "--lit": settle },
   };
   examples.forEach((example, index) => {
     const tile = tileAt(index, progress);

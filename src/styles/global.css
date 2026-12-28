@@ -24,7 +24,9 @@
   --graphite-raised: #13171a;
   --paper: #f2f4f3;
   --muted: #8d969d;
-  --quiet: #727b82;
+  /* The palest grey for text: at least 5:1 on every ground of the site. */
+  --faded: #7f898f;
+  --accent-faded: #4a9dba;
   --hairline: #293137;
   --accent: #45bfe6;
   --focus: #8adfff;
@@ -66,6 +68,14 @@ a {
   font: inherit;
 }
 
+/* The homepage's header comes back when the page moves up, as it does under Shift+Tab. What takes the
+   focus is brought into view below it. */
+a,
+button,
+input {
+  scroll-margin-block: 5.5rem 1.5rem;
+}
+
 a {
   color: inherit;
 }
@@ -76,6 +86,25 @@ button {
 
 picture {
   display: contents;
+}
+
+/*
+ * Items of which one leads while the others step back (the jobs, the stations
+ * of the route, the project index) and items that come to light as the page
+ * reaches them. They step back in colour and not in opacity: over the dark
+ * ground, half-transparent text fell to 2:1 and stayed there wherever the page
+ * came to rest. `--lit` runs from 0, stepped back, to 1. At 0 every text still
+ * has a contrast of at least 4.5:1.
+ */
+@supports (color: color-mix(in srgb, red, blue)) {
+  [data-lit] {
+    --lit-share: calc(var(--lit, 1) * 100%);
+    --lit-lead: color-mix(in srgb, var(--paper) var(--lit-share), var(--muted));
+    --lit-text: color-mix(in srgb, var(--lit-text-full, #aeb5b9) var(--lit-share), var(--lit-text-rest, var(--muted)));
+    --lit-strong: color-mix(in srgb, #d0d6d8 var(--lit-share), var(--muted));
+    --lit-label: color-mix(in srgb, var(--muted) var(--lit-share), var(--faded));
+    --lit-accent: color-mix(in srgb, var(--accent) var(--lit-share), var(--accent-faded));
+  }
 }
 
 :focus-visible {
@@ -101,5 +130,26 @@ picture {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* On paper the ground is white and the ink dark. Browsers leave backgrounds out by themselves, and then
+   made the off-white headings a pale grey. */
+@media print {
+  :root {
+    color-scheme: light;
+    --graphite: #fff;
+    --graphite-raised: #fff;
+    --paper: #14181b;
+    --muted: #3d464c;
+    --faded: #525c62;
+    --hairline: #b4bcc1;
+    --accent: #0b5a76;
+    --accent-faded: #0b5a76;
+  }
+
+  html,
+  body {
+    background: #fff;
   }
 }

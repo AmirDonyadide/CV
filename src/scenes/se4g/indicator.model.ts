@@ -63,7 +63,7 @@ export const indicatorModel: SceneModel = (progress) => {
     rows: { opacity: 0.3 + 0.7 * read },
     "row-linked": { opacity: link },
     linked: { opacity: link },
-    "key-selection": { opacity: 0.35 + 0.65 * select },
-    "key-linked": { opacity: 0.35 + 0.65 * link },
+    "key-selection": { "--lit": select },
+    "key-linked": { "--lit": link },
   };
 };

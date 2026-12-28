@@ -108,6 +108,8 @@
 
 .languagePicker button.languageActive {
   color: var(--accent);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.45em;
 }
 
 .article {
@@ -530,6 +532,8 @@
   margin: 0 0.55rem;
   color: var(--accent);
   content: "·";
+  /* A separator for the eye: with an empty alternative it is not read out between the words. */
+  content: "·" / "";
 }
 
 /* Links to the three illustrated examples of a case study: one row under the hero's two columns. */

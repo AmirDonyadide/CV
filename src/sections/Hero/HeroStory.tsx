@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { SkipLink } from "../../components/a11y/SkipLink";
 import { contactDetails } from "../../data/contact";
 import { contactCopy } from "../Contact/contact.copy";
 import { heroCopy } from "./hero.copy";
@@ -16,9 +17,12 @@ const FIRST_CONTENT_SECTION = "work";
 interface HeroStoryProps {
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
+  /** The page's main content: the hero, and the sections that follow it. */
+  mainRef: RefObject<HTMLElement | null>;
+  children: ReactNode;
 }
 
-export function HeroStory({ locale, onLocaleChange }: HeroStoryProps) {
+export function HeroStory({ locale, onLocaleChange, mainRef, children }: HeroStoryProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const { navigateTo, skipIntro } = useHeroTimeline({ sectionRef, viewportRef });
@@ -30,17 +34,9 @@ export function HeroStory({ locale, onLocaleChange }: HeroStoryProps) {
 
   return (
     <>
-      <a
-        className={styles.skipToContent}
-        href="#hero-title"
-        onClick={(event) => {
-          event.preventDefault();
-          skipIntro();
-        }}
-      >
-        {copy.skipToIdentity}
-      </a>
-      {/* The header sits outside the pinned hero so it stays reachable on every section. */}
+      <SkipLink locale={locale} targetId="hero-title" onFollow={() => skipIntro()} />
+      {/* The header sits outside the pinned hero, so it stays reachable on every section, and outside the
+          main content, so that a screen reader finds the one and the other as landmarks of their own. */}
       <HeroNavigation
         copy={copy}
         heroRef={sectionRef}
@@ -49,25 +45,28 @@ export function HeroStory({ locale, onLocaleChange }: HeroStoryProps) {
         onSkipIntro={() => skipIntro(FIRST_CONTENT_SECTION)}
         onNavigate={navigateTo}
       />
-      <section
-        id="hero"
-        ref={sectionRef}
-        className={styles.hero}
-        data-motion-mode="pending"
-        data-coordinate-intro="pending"
-        aria-labelledby="hero-title"
-      >
-        <div ref={viewportRef} className={styles.viewport}>
-          <HeroStage />
-          <HeroIdentity
-            copy={copy}
-            cvHref={contactDetails.cv.href}
-            cvDetail={contactCopy[locale].downloadDetail}
-            onExploreWork={() => navigateTo("projects")}
-          />
-          <HeroMetadata labels={copy.metadataStates} scrollHint={copy.scrollHint} />
-        </div>
-      </section>
+      <main ref={mainRef}>
+        <section
+          id="hero"
+          ref={sectionRef}
+          className={styles.hero}
+          data-motion-mode="pending"
+          data-coordinate-intro="pending"
+          aria-labelledby="hero-title"
+        >
+          <div ref={viewportRef} className={styles.viewport}>
+            <HeroStage />
+            <HeroIdentity
+              copy={copy}
+              cvHref={contactDetails.cv.href}
+              cvDetail={contactCopy[locale].downloadDetail}
+              onExploreWork={() => navigateTo("projects")}
+            />
+            <HeroMetadata labels={copy.metadataStates} scrollHint={copy.scrollHint} />
+          </div>
+        </section>
+        {children}
+      </main>
     </>
   );
 }

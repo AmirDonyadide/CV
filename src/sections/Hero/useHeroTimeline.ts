@@ -318,7 +318,7 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
                   { attr: { transform: scaleTransform(outgoingState.origin, outgoingState.historyScale) }, duration: 0.52 },
                   cursor,
                 )
-                .to(labels[index], { autoAlpha: 0, scale: 0.7, duration: 0.28 }, cursor)
+                .to(labels[index], { autoAlpha: 0, scale: 0.7, duration: 0.1 }, cursor + 0.24)
                 .to(
                   layers[incomingState.key],
                   {
@@ -333,7 +333,7 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
                   { attr: { transform: scaleTransform(incomingState.origin, incomingScale) }, duration: 0.46 },
                   incomingStart,
                 )
-                .to(labels[index + 1], { autoAlpha: 1, scale: 1, duration: 0.38 }, incomingStart + 0.04);
+                .to(labels[index + 1], { autoAlpha: 1, scale: 1, duration: 0.1 }, incomingStart + 0.04);
 
               revealArtwork(incomingState.key, incomingStart + 0.02);
 
@@ -382,8 +382,8 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
               );
             });
             timeline
-              .to(labels[6], { autoAlpha: 0, scale: 0.7, duration: 0.28 }, overviewStart)
-              .to(labels[7], { autoAlpha: 1, scale: 1, duration: 0.4 }, overviewStart + 0.32)
+              .to(labels[6], { autoAlpha: 0, scale: 0.7, duration: 0.1 }, overviewStart + 0.2)
+              .to(labels[7], { autoAlpha: 1, scale: 1, duration: 0.1 }, overviewStart + 0.32)
               // Connectors use the final overview anchors: reveal only once the
               // artwork has reached those anchors, including when scrubbing back.
               .to(layers.arrows, { autoAlpha: isMobile ? 0 : 0.44, duration: OVERVIEW_ARROW_DURATION }, overviewStart + OVERVIEW_MOVE_DURATION)

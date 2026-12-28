@@ -342,7 +342,7 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
 export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
   en: {
     navigationLabel: "Case study navigation",
-    homeLabel: "Amirhossein Donyadidegan — home",
+    homeLabel: "Amir Donyadide — home",
     allWork: "All work",
     contact: "Contact",
     quickCv: "Quick CV",
@@ -359,7 +359,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
   },
   de: {
     navigationLabel: "Navigation der Fallstudie",
-    homeLabel: "Amirhossein Donyadidegan – Startseite",
+    homeLabel: "Amir Donyadide – Startseite",
     allWork: "Alle Projekte",
     contact: "Kontakt",
     quickCv: "Kurzprofil",
@@ -376,7 +376,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
   },
   it: {
     navigationLabel: "Navigazione del caso studio",
-    homeLabel: "Amirhossein Donyadidegan — home",
+    homeLabel: "Amir Donyadide — home",
     allWork: "Tutti i progetti",
     contact: "Contatti",
     quickCv: "CV in breve",

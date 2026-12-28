@@ -118,6 +118,6 @@ export const reflowModel: SceneModel = (progress) => {
     "width-wide": { opacity: leaving(narrow) },
     "width-medium": { opacity: arriving(narrow) * leaving(stack) },
     "width-narrow": { opacity: arriving(stack) },
-    "key-cards": { opacity: 0.35 + 0.65 * identify },
+    "key-cards": { "--lit": identify },
   };
 };

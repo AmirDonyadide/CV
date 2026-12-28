@@ -30,29 +30,6 @@
   pointer-events: none;
 }
 
-.skipToContent {
-  position: fixed;
-  top: 0.75rem;
-  left: 50%;
-  z-index: 100;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--accent);
-  background: var(--graphite);
-  color: var(--paper);
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
-  font-size: 0.78rem;
-  letter-spacing: 0.035em;
-  text-decoration: none;
-  transform: translate(-50%, -160%);
-}
-
-.skipToContent:focus,
-.skipToContent:focus-visible {
-  outline: 2px solid var(--paper);
-  outline-offset: 3px;
-  transform: translate(-50%, 0);
-}
-
 .header {
   position: fixed;
   inset: 0 0 auto;
@@ -209,8 +186,11 @@
   outline-offset: 2px;
 }
 
+/* The page's language is underlined as well as coloured: colour alone does not tell it apart for everyone. */
 .languagePicker button.languageActive {
   color: var(--accent);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.45em;
 }
 
 .quickCv {
@@ -752,6 +732,8 @@
 
   .mobileLanguages button[aria-pressed="true"] {
     color: var(--accent);
+    text-decoration: underline 1px;
+    text-underline-offset: 0.45em;
   }
 }
 

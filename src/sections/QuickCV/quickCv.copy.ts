@@ -22,7 +22,7 @@ export interface QuickCvCopy {
 export const quickCvCopy: Record<Locale, QuickCvCopy> = {
   en: {
     navigationLabel: "Quick CV navigation",
-    homeLabel: "Amirhossein Donyadidegan — home",
+    homeLabel: "Amir Donyadide — home",
     storyMode: "Portfolio",
     languageLabel: "Language",
     downloadCv: "Download CV",
@@ -40,7 +40,7 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
   },
   de: {
     navigationLabel: "Navigation des Kurzprofils",
-    homeLabel: "Amirhossein Donyadidegan – Startseite",
+    homeLabel: "Amir Donyadide – Startseite",
     storyMode: "Portfolio",
     languageLabel: "Sprache",
     downloadCv: "Lebenslauf herunterladen",
@@ -58,7 +58,7 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
   },
   it: {
     navigationLabel: "Navigazione del CV in breve",
-    homeLabel: "Amirhossein Donyadidegan — home",
+    homeLabel: "Amir Donyadide — home",
     storyMode: "Portfolio",
     languageLabel: "Lingua",
     downloadCv: "Scarica il CV",

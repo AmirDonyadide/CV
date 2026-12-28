@@ -39,7 +39,7 @@ export const indicatorCopy: LocalizedSceneCopy<Label> = {
       panelTitle: "Ausgewählte Gemeinde",
       rowPopulation: "Bevölkerung",
       rowBuildings: "Gebäude",
-      rowBusiness: "Betriebsstätten",
+      rowBusiness: "Betriebs\u00ADstätten",
       keySelection: "Ausgewählte Gemeinde",
       keyLinked: "Verknüpfte Zeile und Gebäude",
       keyScenarios: "Szenario niedrig, mittel, hoch",

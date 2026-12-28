@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { newTabLabels } from "../../components/a11y/a11y.copy";
 import { Icon } from "../../components/icons/Icon";
 import { deferUntilNearViewport } from "../../motion/deferUntilNearViewport";
 import {
@@ -16,6 +17,7 @@ import type { Locale } from "../Hero/hero.types";
 import { additionalWorkCopy } from "./additionalWork.copy";
 import type { AdditionalProject, AdditionalProjectId } from "./additionalWork.types";
 import { useAdditionalWorkScroll, type ListPresence } from "./useAdditionalWorkScroll";
+import { useExampleFocus } from "./useExampleFocus";
 import styles from "./AdditionalWork.module.css";
 
 interface AdditionalWorkProps {
@@ -107,7 +109,7 @@ function ProjectRow({
               href={project.href}
               target="_blank"
               rel="noreferrer"
-              aria-label={`${openLabel}: ${project.title}`}
+              aria-label={`${openLabel}: ${project.title} (${newTabLabels[locale]})`}
             >
               <span>{openLabel}</span>
               <Icon name="arrow-up-right" />
@@ -187,16 +189,20 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
   const shownId = scrolled ? copy.projects[scrollIndex]?.id ?? firstId : shownExample(panel, openId, firstId);
   const shownProject = copy.projects.find((project) => project.id === shownId);
 
-  // Where scroll picks the example, the keyboard needs a way from a card to its example and back: the
-  // rail follows the whole list in the document, and the page would move on under a focus that walked
-  // there through the other cards. So the rail takes the focus when a card is used with a key, and
-  // the Tab key leads from the example back to its card or on to the next one.
+  // Where scroll picks the example, the keyboard has a short way from a card to its example and back: the
+  // rail follows the whole list in the document. So the rail takes the focus when a card is used with a
+  // key, and from there the Tab key leads back to that card or on to the next one. Who comes to the rail
+  // by the Tab key alone, past the last card or back from the section below, goes on in the order of the
+  // document. That way out has to stay: with the short way always in force, Tab went round for ever
+  // between the last card and the example.
   const regionRef = useRef<HTMLDivElement>(null);
   const scrollIndexRef = useRef(0);
   // The example a card was used for with a key: the rail takes the focus once it shows it.
   const wanted = useRef<{ id: AdditionalProjectId; cancel: () => void } | null>(null);
   // Set when the example in the rail is about to be replaced while the focus is on one of its controls.
   const keepFocus = useRef(false);
+  // True while the focus is in the rail because a card was used with a key.
+  const cameFromCard = useRef(false);
   const dropWanted = useCallback(() => {
     wanted.current?.cancel();
     wanted.current = null;
@@ -211,7 +217,7 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
     }
     setScrollIndex(index);
   }, []);
-  const { goTo, startProgress, fitRail } = useAdditionalWorkScroll({
+  const { goTo, show, startProgress, fitRail } = useAdditionalWorkScroll({
     sectionRef, enabled: scrolled, onActive: reach, onPresence: setPresence, layoutKey: locale,
   });
 
@@ -221,6 +227,7 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
     const asked = wanted.current?.id === shownId;
     if (asked) dropWanted();
     // The controls the focus was on are gone with their example; the focus stays with the rail.
+    if (asked) cameFromCard.current = true;
     if (asked || keepFocus.current) regionRef.current?.focus({ preventScroll: true });
     keepFocus.current = false;
   }, [shownId, dropWanted, fitRail]);
@@ -231,7 +238,7 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
     if (!scrolled || !region || !section) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!cameFromCard.current || event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
       const stops = Array.from(region.querySelectorAll<HTMLElement>(RAIL_STOPS));
       const cards = section.querySelectorAll<HTMLElement>("[data-example-button]");
       const index = scrollIndexRef.current;
@@ -244,9 +251,28 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
       event.preventDefault();
       next.focus();
     };
+    const onFocusOut = (event: FocusEvent) => {
+      // The focus has left for something else. When its control was replaced it has no other place yet: the rail takes it back.
+      if (event.relatedTarget instanceof Node && !region.contains(event.relatedTarget)) cameFromCard.current = false;
+    };
     region.addEventListener("keydown", onKeyDown);
-    return () => region.removeEventListener("keydown", onKeyDown);
+    region.addEventListener("focusout", onFocusOut);
+    return () => {
+      cameFromCard.current = false;
+      region.removeEventListener("keydown", onKeyDown);
+      region.removeEventListener("focusout", onFocusOut);
+    };
   }, [scrolled, panel]);
+
+  useExampleFocus({
+    sectionRef,
+    layout: scrolled ? "scroll" : panel,
+    rail: scrolled ? { shown: () => scrollIndexRef.current, show } : null,
+    // Back in the rail, the Tab key leads on from the example as if its card had been used.
+    onRestored: () => {
+      cameFromCard.current = scrolled;
+    },
+  });
 
   // In the rail the example that is replaced fades out under the one that takes its place. It is
   // noted in the same render that shows the new one, so it stays mounted as it was while it fades.
@@ -272,6 +298,7 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
       setClosedByHand(false);
       dropWanted();
       if (byKeyboard && shownId === project.id) {
+        cameFromCard.current = true;
         regionRef.current?.focus({ preventScroll: true });
       } else if (byKeyboard) {
         // The rail takes the focus when the page has arrived, unless the visitor moves on first.

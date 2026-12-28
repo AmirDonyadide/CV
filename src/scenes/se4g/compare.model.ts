@@ -3,7 +3,7 @@ import { VALLEY_SIZE } from "./valley.geometry.ts";
 
 // 2C. One map, two layers, and a divider. Only the divider moves: the scenario
 // layer is clipped at it and the base map is drawn everywhere. The visitor
-// moves the divider: by dragging it, or with the step buttons.
+// moves the divider: by dragging it, with a slider for the keyboard, or with the step buttons.
 
 /** Divider position at the four stops, as a share of the map's width. */
 // At the third stop the divider cuts the extent in two, so it is plain that the layer is clipped there.

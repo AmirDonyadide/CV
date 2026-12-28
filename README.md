@@ -69,8 +69,9 @@ and flagship project case studies.
   larger text gets the layout of a narrower window instead of running off its edge.
 - Two drawings are moved by hand: a before-and-after figure on the thesis page
   (one invented group of buildings, original and generalized) and the layer
-  comparison on the SE4G page. Their divider can be dragged, moved with the
-  keyboard, or sent to either end with a button.
+  comparison on the SE4G page. Their divider can be dragged, put somewhere with
+  a click or a tap, moved with the keyboard on a slider that says its position,
+  or set with buttons.
 - Persistent site header on the homepage: transparent over the Hero, then a
   compact bar that hides while reading down and returns on scroll-up or keyboard
   focus, with the current section marked. Section jumps are added to the browser
@@ -78,8 +79,17 @@ and flagship project case studies.
 - “Skip intro” jumps past the pinned Hero sequence to the first content section
   and is only offered while there is an intro to skip.
 - CV download actions state the file format and language next to the label.
-- Accessible mobile navigation, visible keyboard focus, semantic headings, and
-  static reduced-motion alternatives for both implemented sections.
+- Every page starts with a link past its header to the main heading, and every
+  stop of the Tab key is visible and clear of the header. The menu of the
+  narrow header gives the focus back to its button when a language is chosen,
+  and hands it on when the header changes its form. Among the project examples
+  the focus stays with its step when the layout changes (`useExampleFocus.ts`).
+- Text that steps back while another item leads does so in colour, not in
+  opacity (`data-lit` and `--lit` in `global.css`), and keeps a contrast of at
+  least 4.5:1. The current language, section or step is never shown by colour alone.
+- Quick CV prints as one page on A4 or Letter: dark ink, no controls, and links
+  with their addresses.
+- Semantic headings and static reduced-motion alternatives.
 
 ## Files
 
@@ -144,6 +154,8 @@ and flagship project case studies.
   `scripts/prepare-project-visuals.cjs` are retained source-derived material from
   the earlier project visuals. Nothing imports them and nothing publishes them.
 - `src/styles/global.css` contains shared tokens, fonts, and accessibility rules.
+- `src/components/a11y/` contains the skip link and the note on links that open a
+  new tab; `src/i18n/accessibility.test.ts` keeps names, contrast and those notes.
 - `assets/` contains local webfonts and the downloadable CV, which are published,
   and `assets/projects/evidence/`, the projects' original source imagery, which is
   kept for provenance (see its `SOURCES.md`) and is not part of the site.

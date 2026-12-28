@@ -12,7 +12,6 @@ export interface HeroCopy {
   homeLabel: string;
   languageLabel: string;
   navLabel: string;
-  skipToIdentity: string;
   work: string;
   experience: string;
   journey: string;

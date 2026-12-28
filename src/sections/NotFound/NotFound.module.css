@@ -68,6 +68,8 @@
 
 .languages button[aria-pressed="true"] {
   color: var(--accent);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.45em;
 }
 
 /* The message starts on the same left edge as the header and every other page. */

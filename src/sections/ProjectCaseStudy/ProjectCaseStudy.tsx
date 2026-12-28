@@ -1,4 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { NewTabNote } from "../../components/a11y/NewTabNote";
+import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
 import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY } from "../../motion/layoutMode";
@@ -104,6 +106,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
 
   return (
     <div className={styles.pageShell}>
+      <SkipLink locale={locale} targetId="project-title" />
       <CaseStudyNavigation copy={ui} locale={locale} onLocaleChange={onLocaleChange} />
 
       <main ref={articleRef} className={styles.article} itemScope itemType="https://schema.org/CreativeWork">
@@ -123,7 +126,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
                 <span>{project.number}</span>
                 <span>{project.shortTitle}</span>
               </p>
-              <h1 itemProp="name">{project.title}</h1>
+              <h1 id="project-title" tabIndex={-1} itemProp="name">{project.title}</h1>
               <p className={styles.context}>{project.context}</p>
               <p className={styles.summary} itemProp="abstract">{project.summary}</p>
               <div className={styles.heroLinks}>
@@ -135,7 +138,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
                     target="_blank"
                     rel="noreferrer"
                   >
-                    <span>{link.label}</span>
+                    <span>{link.label}<NewTabNote locale={locale} /></span>
                     <Icon name="arrow-up-right" />
                   </a>
                 ))}
@@ -170,8 +173,8 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             <TextSection id="contribution" number="02" title={ui.contribution} paragraphs={project.contribution} />
           </div>
 
-          <section className={styles.dataMethodSection} data-case-reveal aria-labelledby="data-title">
-            <div className={styles.dataColumn}>
+          <div className={styles.dataMethodSection} data-case-reveal>
+            <section className={styles.dataColumn} aria-labelledby="data-title">
               <div className={styles.sectionHeading}>
                 <span>03</span>
                 <h2 id="data-title">{ui.data}</h2>
@@ -184,9 +187,9 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
                   </div>
                 ))}
               </dl>
-            </div>
+            </section>
 
-            <div className={styles.methodColumn} aria-labelledby="method-title">
+            <section className={styles.methodColumn} aria-labelledby="method-title">
               <div className={styles.sectionHeading}>
                 <span>04</span>
                 <h2 id="method-title">{ui.method}</h2>
@@ -202,11 +205,11 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
                   </li>
                 ))}
               </ol>
-            </div>
-          </section>
+            </section>
+          </div>
 
-          <section className={styles.outputSection} data-case-reveal>
-            <div className={styles.outputColumn} aria-labelledby="output-title">
+          <div className={styles.outputSection} data-case-reveal>
+            <section className={styles.outputColumn} aria-labelledby="output-title">
               <div className={styles.sectionHeading}>
                 <span>05</span>
                 <h2 id="output-title">{ui.results}</h2>
@@ -214,8 +217,8 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               <ul className={styles.outputList}>
                 {project.outputs.map((output) => <li key={output}>{output}</li>)}
               </ul>
-            </div>
-            <div className={styles.techColumn} aria-labelledby="technology-title">
+            </section>
+            <section className={styles.techColumn} aria-labelledby="technology-title">
               <div className={styles.sectionHeading}>
                 <span>06</span>
                 <h2 id="technology-title">{ui.technology}</h2>
@@ -223,8 +226,8 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               <ul className={styles.technologyList}>
                 {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
               </ul>
-            </div>
-          </section>
+            </section>
+          </div>
 
           <section id="how-it-works" className={styles.examplesSection} data-case-reveal aria-labelledby="how-it-works-title">
             <div className={styles.examplesHeading}>
@@ -264,7 +267,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               <h2 id="project-links-title">{ui.projectLinks}</h2>
               {project.links.map((link) => (
                 <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                  <span>{link.label}</span>
+                  <span>{link.label}<NewTabNote locale={locale} /></span>
                   <Icon name="arrow-up-right" />
                 </a>
               ))}

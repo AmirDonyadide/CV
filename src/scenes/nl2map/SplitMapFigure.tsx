@@ -8,6 +8,7 @@ import { clampProgress } from "../progress";
 import type { SceneHeading } from "../scene.types";
 import { DragHint } from "../SceneFigure";
 import { sceneUiCopy } from "../scenes.titles";
+import { dividerAfterKey } from "../dividerKeys";
 import { useDividerDrag } from "../useDividerDrag";
 import {
   SPLIT_SIZE, SPLIT_START, blockLots, blockStreets, blockTurn, clampSplit, generalizedPaths, generalizedPercent,
@@ -22,10 +23,6 @@ interface SplitMapFigureProps {
   locale: Locale;
   heading: SceneHeading;
 }
-
-/** How far a key moves the divider, as a share of its range. */
-const KEY_STEP = 0.04;
-const KEY_LEAP = 0.2;
 
 /** The slider's own value: the same number its words give for the original. */
 const sliderValue = (share: number) => String(100 - generalizedPercent(share));
@@ -174,14 +171,8 @@ export default function SplitMapFigure({ locale, heading: Heading }: SplitMapFig
     onTake: take,
   });
 
-  // An arrow key moves the divider by a step that can be seen; with Shift, by one percent.
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    const share = runtime.current.share;
-    const step = event.shiftKey ? 0.01 : KEY_STEP;
-    const next = {
-      ArrowRight: share + step, ArrowUp: share + step, ArrowLeft: share - step, ArrowDown: share - step,
-      PageUp: share + KEY_LEAP, PageDown: share - KEY_LEAP, Home: 0, End: 1,
-    }[event.key];
+    const next = dividerAfterKey(event.key, event.shiftKey, runtime.current.share);
     if (next === undefined) return;
     event.preventDefault();
     take();
@@ -202,6 +193,7 @@ export default function SplitMapFigure({ locale, heading: Heading }: SplitMapFig
         <Heading id={titleId} className={styles.title}>{copy.title}</Heading>
         <span className={styles.tag}>{sceneUiCopy[locale].illustrative}</span>
       </div>
+      <p id={summaryId} className={styles.srOnly}>{counted(copy.summary)}</p>
       <div
         ref={stageRef}
         className={`${styles.stage} ${styles.splitStage}`}
@@ -255,6 +247,11 @@ export default function SplitMapFigure({ locale, heading: Heading }: SplitMapFig
           aria-label={copy.sliderLabel}
           aria-valuetext={valueText(SPLIT_START)}
           onKeyDown={onKeyDown}
+          // The move that shows that the divider can be moved is over once the slider has the focus: its value does not change by itself.
+          onFocus={() => {
+            runtime.current.moved = true;
+            runtime.current.tween?.progress(1);
+          }}
           onInput={(event) => {
             take();
             paint(Number(event.currentTarget.value) / 100);
@@ -278,7 +275,6 @@ export default function SplitMapFigure({ locale, heading: Heading }: SplitMapFig
           <button type="button" className={styles.splitButton} onClick={() => { take(); moveTo(0); }}>{copy.showGeneralized}</button>
         </div>
         <p className={styles.note}>{copy.note}</p>
-        <p id={summaryId} className={styles.srOnly}>{counted(copy.summary)}</p>
       </figcaption>
     </figure>
   );

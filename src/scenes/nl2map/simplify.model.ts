@@ -70,8 +70,8 @@ export const simplifyModel: SceneModel = (progress) => {
     simplified: { opacity: apply },
     "count-before": { opacity: leaving(apply) },
     "count-after": { opacity: arriving(apply) },
-    "key-offset": { opacity: 0.35 + 0.65 * mark * (1 - apply) },
-    "key-simplified": { opacity: 0.35 + 0.65 * apply },
-    "key-previous": { opacity: 0.35 + 0.65 * apply },
+    "key-offset": { "--lit": mark * (1 - apply) },
+    "key-simplified": { "--lit": apply },
+    "key-previous": { "--lit": apply },
   };
 };

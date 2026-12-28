@@ -83,23 +83,22 @@ export function useWhatIBuildTimeline({ sectionRef }: UseWhatIBuildTimelineOptio
 
           if (conditions.mobile || conditions.tablet) {
             section.dataset.motionMode = conditions.tablet ? "tablet" : "mobile";
-            gsap.set(header, { opacity: 0.55, y: 22 });
             gsap.set(responsiveStages, { y: 24 });
             gsap.set(responsiveVisuals, { opacity: 0.22 });
-            gsap.set(responsiveCapabilities, { opacity: 0.52 });
 
+            // A fade of `--lit` names its start: set beforehand, it was lost when the page was measured again.
             const responsiveTimeline = gsap.timeline({ defaults: { ease: "none" } });
             responsiveTimeline
-              .to(header, { opacity: 1, y: 0, duration: 0.16 }, 0)
+              .fromTo(header, { "--lit": 0, y: 22 }, { "--lit": 1, y: 0, duration: 0.16 }, 0)
               .to(responsiveStages[0], { y: 0, duration: 0.18 }, 0.08)
               .to(responsiveVisuals[0], { opacity: 1, duration: 0.2 }, 0.08)
-              .to(responsiveCapabilities[0], { opacity: 1, duration: 0.16 }, 0.1)
+              .fromTo(responsiveCapabilities[0], { "--lit": 0 }, { "--lit": 1, duration: 0.16 }, 0.1)
               .to(responsiveStages[1], { y: 0, duration: 0.2 }, 0.36)
               .to(responsiveVisuals[1], { opacity: 1, duration: 0.22 }, 0.36)
-              .to(responsiveCapabilities[1], { opacity: 1, duration: 0.16 }, 0.39)
+              .fromTo(responsiveCapabilities[1], { "--lit": 0 }, { "--lit": 1, duration: 0.16 }, 0.39)
               .to(responsiveStages[2], { y: 0, duration: 0.2 }, 0.66)
               .to(responsiveVisuals[2], { opacity: 1, duration: 0.22 }, 0.66)
-              .to(responsiveCapabilities[2], { opacity: 1, duration: 0.16 }, 0.69);
+              .fromTo(responsiveCapabilities[2], { "--lit": 0 }, { "--lit": 1, duration: 0.16 }, 0.69);
 
             const trigger = ScrollTrigger.create({
               trigger: section,
@@ -120,7 +119,6 @@ export function useWhatIBuildTimeline({ sectionRef }: UseWhatIBuildTimelineOptio
           }
 
           section.dataset.motionMode = "desktop";
-          gsap.set(header, { opacity: 0.45, y: 30 });
           gsap.set(spatialLayers, { opacity: 0.3 });
           gsap.set(spatialLayers[0], { y: -34 });
           gsap.set(spatialLayers[2], { y: 34 });
@@ -134,18 +132,18 @@ export function useWhatIBuildTimeline({ sectionRef }: UseWhatIBuildTimelineOptio
           gsap.set(systemArrow, { opacity: 0.12 });
           gsap.set(system, { opacity: 0.12 });
           gsap.set(systemControls, { opacity: 0.15 });
-          gsap.set(desktopRailItems, { opacity: 0.52 });
           gsap.set(desktopRailDots, { scale: 0.68, transformOrigin: "center center" });
 
+          // A fade of `--lit` names its start: set beforehand, it was lost when the page was measured again.
           const timeline = gsap.timeline({ defaults: { ease: "none" } });
           timeline
-            .to(header, { opacity: 1, y: 0, duration: 0.15 }, 0)
+            .fromTo(header, { "--lit": 0, y: 30 }, { "--lit": 1, y: 0, duration: 0.15 }, 0)
             .to(spatialLayers, { opacity: 1, y: 0, duration: 0.2, stagger: 0.025 }, 0.04)
-            .to(desktopRailItems[0], { opacity: 1, duration: 0.12 }, 0.06)
+            .fromTo(desktopRailItems[0], { "--lit": 0 }, { "--lit": 1, duration: 0.12 }, 0.06)
             .to(desktopRailDots[0], { scale: 1, duration: 0.12 }, 0.08)
             .to(connector, { opacity: 1, duration: 0.12 }, 0.22)
             .to(data, { opacity: 1, duration: 0.2 }, 0.25)
-            .to(desktopRailItems[1], { opacity: 1, duration: 0.14 }, 0.27)
+            .fromTo(desktopRailItems[1], { "--lit": 0 }, { "--lit": 1, duration: 0.14 }, 0.27)
             .to(desktopRailDots[1], { scale: 1, duration: 0.14 }, 0.29)
             .to(dataRows, { opacity: 1, x: 0, duration: 0.16, stagger: 0.018 }, 0.3)
             .to(streams, { strokeDashoffset: 0, duration: 0.22, stagger: 0.012 }, 0.38)
@@ -155,7 +153,7 @@ export function useWhatIBuildTimeline({ sectionRef }: UseWhatIBuildTimelineOptio
             .to(systemArrow, { opacity: 1, duration: 0.12 }, 0.67)
             .to(system, { opacity: 1, duration: 0.21 }, 0.7)
             .to(systemControls, { opacity: 1, duration: 0.13, stagger: 0.01 }, 0.73)
-            .to(desktopRailItems[2], { opacity: 1, duration: 0.12 }, 0.75)
+            .fromTo(desktopRailItems[2], { "--lit": 0 }, { "--lit": 1, duration: 0.12 }, 0.75)
             .to(desktopRailDots[2], { scale: 1, duration: 0.12 }, 0.77);
 
           // The section's frame is held in the window for a short stretch (see the stylesheet). The last

@@ -80,16 +80,16 @@
   display: flex;
   align-items: baseline;
   gap: 0.72rem;
-  color: var(--quiet);
+  color: var(--faded);
   font-size: clamp(var(--label-size), 0.8vw, 0.82rem);
 }
 
 .projectIndex span {
-  color: var(--accent);
+  color: var(--lit-accent, var(--accent));
 }
 
 .projectIndex strong {
-  color: var(--paper);
+  color: var(--lit-lead, var(--paper));
   font-weight: 500;
 }
 
@@ -178,13 +178,13 @@
 }
 
 .projectNumber {
-  color: var(--accent);
+  color: var(--lit-accent, var(--accent));
   font-size: 0.76rem;
 }
 
 .storyHeading > div > p {
   margin: 0 0 0.72rem;
-  color: #e2e6e7;
+  color: var(--lit-lead, #e2e6e7);
   font-size: 0.82rem;
 }
 
@@ -197,6 +197,7 @@
   --title-size: clamp(2rem, 3.15vw, 3.65rem);
   overflow-wrap: anywhere;
   margin: 0;
+  color: var(--lit-lead, var(--paper));
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: var(--title-size);
   font-weight: 420;
@@ -221,7 +222,7 @@
 .projectContext {
   display: block;
   margin-top: 1.05rem;
-  color: var(--muted);
+  color: var(--lit-label, var(--muted));
   font-size: var(--label-size);
   line-height: 1.5;
 }
@@ -272,6 +273,8 @@
   margin: 0 0.5rem;
   color: var(--accent);
   content: "·";
+  /* A separator for the eye: with an empty alternative it is not read out between the words. */
+  content: "·" / "";
 }
 
 .evidenceLinks {

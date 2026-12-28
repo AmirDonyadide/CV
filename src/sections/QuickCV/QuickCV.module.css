@@ -104,6 +104,8 @@
 
 .languagePicker button.languageActive {
   color: var(--accent);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.45em;
 }
 
 .downloadLink {
@@ -189,7 +191,7 @@
 .contact {
   margin-top: clamp(4rem, 7vw, 7rem);
   display: grid;
-  gap: 0.52rem;
+  gap: 0.18rem;
   font-style: normal;
 }
 
@@ -204,8 +206,10 @@
   text-transform: uppercase;
 }
 
+/* Each link answers over 24 px of height, with the lines as close as before. */
 .contact a {
   width: fit-content;
+  padding-block: 0.17rem;
   color: var(--muted);
   font-size: 0.79rem;
   line-height: 1.45;
@@ -337,7 +341,7 @@
   width: 0.38rem;
   height: 0.38rem;
   background: var(--graphite);
-  border: 1px solid var(--quiet);
+  border: 1px solid var(--faded);
 }
 
 .roleEntry h3 {
@@ -616,5 +620,248 @@
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
+  }
+}
+
+/*
+ * Printed, or saved as a PDF: one compact document on A4 or Letter. The controls of the page are left out,
+ * nothing is said by colour alone, and links say where they lead.
+ */
+@media print {
+  .page {
+    min-height: 0;
+    font-size: 9.5pt;
+  }
+
+  .header,
+  .footer,
+  .projectAction,
+  .currentMarker,
+  .roleMarker {
+    display: none;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 7mm 9mm;
+    padding: 0;
+  }
+
+  .identity,
+  .experienceColumn,
+  .profileColumn,
+  .projects {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .identity,
+  .projects {
+    grid-column: 1 / -1;
+  }
+
+  .identity {
+    display: grid;
+    /* A size container cannot take the columns of the page over. */
+    container-type: normal;
+    grid-template-columns: subgrid;
+    align-items: end;
+    padding-bottom: 5mm;
+    border-bottom: 1pt solid var(--paper);
+  }
+
+  .identity > * {
+    grid-column: 1;
+  }
+
+  .identity h1 {
+    font-size: 25pt;
+    font-weight: 450;
+  }
+
+  .role {
+    margin-top: 3mm;
+    font-size: 11.5pt;
+  }
+
+  .tagline {
+    margin-top: 1.5mm;
+    font-size: 9pt;
+  }
+
+  .identity > .contact {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    gap: 1.2mm;
+    margin: 0;
+  }
+
+  .contact h2,
+  .exchanges h3 {
+    margin-bottom: 1mm;
+  }
+
+  .contact a {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    color: var(--paper);
+    font-size: 9pt;
+    text-decoration: none;
+  }
+
+  .contact a[href^="https:"]::after {
+    display: block;
+    color: var(--muted);
+    content: attr(href);
+    font-size: 8pt;
+  }
+
+  .eyebrow {
+    margin-bottom: 2.5mm;
+    font-size: 8.5pt;
+  }
+
+  .identity > .eyebrow {
+    display: none;
+  }
+
+  .currentRole {
+    padding: 2.5mm 0 4mm;
+  }
+
+  .currentHeading {
+    margin-bottom: 1mm;
+  }
+
+  .currentRole h3 {
+    font-size: 13pt;
+  }
+
+  .date,
+  .location,
+  .grade,
+  .focus,
+  .exchanges p,
+  .technologyGroup dt,
+  .projectNumber {
+    font-size: 8.5pt;
+  }
+
+  .date {
+    margin-bottom: 0.8mm;
+  }
+
+  .organization,
+  .currentSummary,
+  .technologyGroup dd,
+  .projectTitle {
+    font-size: 8.75pt;
+  }
+
+  .organization,
+  .currentSummary,
+  .focus {
+    margin-top: 1.2mm;
+  }
+
+  .currentSummary,
+  .focus,
+  .technologyGroup dd {
+    text-wrap: pretty;
+  }
+
+  .roleEntry {
+    padding-bottom: 4mm;
+  }
+
+  .roleEntry h3,
+  .degree h3 {
+    font-size: 10pt;
+    font-weight: 500;
+  }
+
+  .experienceColumn {
+    grid-column: 1;
+  }
+
+  .profileColumn {
+    display: grid;
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5mm;
+  }
+
+  .degree,
+  .exchanges {
+    padding: 2.5mm 0;
+  }
+
+  .technologies {
+    margin: 0;
+  }
+
+  .technologyGroup {
+    grid-template-columns: 24mm minmax(0, 1fr);
+    gap: 2mm;
+    padding: 1mm 0;
+  }
+
+  .projects {
+    display: block;
+    padding-top: 4mm;
+    border-top: 1pt solid var(--paper);
+  }
+
+  .projectList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6mm;
+  }
+
+  .projectLink {
+    padding: 0;
+    border: 0;
+  }
+
+  .projectNumber {
+    margin-bottom: 1mm;
+  }
+
+  .projectLink h3 {
+    font-size: 11pt;
+    font-weight: 500;
+  }
+
+  .projectTitle {
+    margin-top: 0.8mm;
+  }
+
+  .projectLink::after {
+    margin-top: 1mm;
+    color: var(--muted);
+    content: "amirdonyadide.com" attr(href);
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+
+  .eyebrow,
+  .currentHeading,
+  .date,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .currentRole,
+  .roleEntry,
+  .degree,
+  .exchanges,
+  .technologyGroup,
+  .projectLink {
+    break-inside: avoid;
   }
 }

@@ -31,8 +31,8 @@ export const locateModel: SceneModel = (progress) => {
     "view-region": { opacity: leaving(approach) },
     "view-town": { opacity: arriving(approach) },
     count: { opacity: mark },
-    "key-extent": { opacity: 0.35 + 0.65 * reveal },
-    "key-marked": { opacity: 0.35 + 0.65 * mark },
+    "key-extent": { "--lit": reveal },
+    "key-marked": { "--lit": mark },
   };
 };
 

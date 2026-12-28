@@ -68,9 +68,9 @@ export const maskModel: SceneModel = (progress) => {
     centres: { opacity: select * (1 - 0.6 * apply) },
     selection: { opacity: select * (1 - apply) },
     changed: { opacity: apply },
-    "key-polygon": { opacity: 0.35 + 0.65 * trace },
-    "key-selected": { opacity: 0.35 + 0.65 * select },
-    "key-changed": { opacity: 0.35 + 0.65 * apply },
+    "key-polygon": { "--lit": trace },
+    "key-selected": { "--lit": select },
+    "key-changed": { "--lit": apply },
     count: { opacity: apply },
   };
 };

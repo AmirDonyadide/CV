@@ -175,6 +175,8 @@
   margin-left: 0.55rem;
   color: #3f4a50;
   content: "·";
+  /* A separator for the eye: with an empty alternative it is not read out between the words. */
+  content: "·" / "";
 }
 
 /* Two actions per project: open its illustrated example, and open its
@@ -337,6 +339,12 @@ a.rowAction:hover svg {
   margin-inline: auto;
 }
 
+/* A control of a card that takes the focus is brought to where its card is held, near the top of the
+   window: the rail then shows this card's example, and not the one before it. */
+.section[data-examples="scroll"] .rowAction {
+  scroll-margin-block: 6rem 60svh;
+}
+
 .section[data-examples="scroll"] .rowTravel {
   height: 50svh;
 }
@@ -391,6 +399,14 @@ a.rowAction:hover svg {
     grid-column: 1 / -1;
     grid-row: 1;
     font-size: 1.5rem;
+  }
+}
+
+/* In the lowest windows the rail is used in, the longest note still did not fit. There the line under the
+   project's name goes: the card beside it says the kind of project, and links the repository or says that there is none. */
+@media (max-height: 48.06125em) {
+  .section[data-examples="scroll"] .previewHeader :is(span, small) {
+    display: none;
   }
 }
 
@@ -538,5 +554,12 @@ a.rowAction:hover svg {
   .previewPanel,
   .previewPanel[data-leaving] {
     transition: none;
+  }
+}
+
+/* A very narrow window, or larger text on a phone: the note wraps. */
+@media (max-width: 23.43625em) {
+  .rowNote {
+    white-space: normal;
   }
 }

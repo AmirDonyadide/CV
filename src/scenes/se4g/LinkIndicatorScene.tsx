@@ -81,7 +81,7 @@ export default function LinkIndicatorScene(props: SceneProps) {
       <span className={`${styles.label} ${styles.labelPlain} ${styles.labelBlock}`} style={heading}><span {...bindHtml("panel-idle")}>{labels.panelIdle}</span></span>
       <span className={`${styles.label} ${styles.labelPlain} ${styles.labelBlock} ${styles.labelAccent}`} style={heading}><span {...bindHtml("panel-title")}>{labels.panelTitle}</span></span>
       {panelRows.map((row, index) => (
-        <span key={row.id} className={`${styles.label} ${styles.labelPlain} ${styles.labelInk}`} style={at(row.x + 16, row.y + 24)}>{rowLabels[index]}</span>
+        <span key={row.id} className={`${styles.label} ${styles.labelPlain} ${styles.labelInk} ${styles.labelRow}`} style={at(row.x + 16, row.y + 24)}>{rowLabels[index]}</span>
       ))}
     </SceneFigure>
   );

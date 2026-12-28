@@ -48,6 +48,7 @@ const copies: Record<SceneId, LocalizedSceneCopy> = {
 
 /** Values the scenes fill in from their geometry. A placeholder outside this list would be shown as typed. */
 const placeholders: Partial<Record<SceneId, readonly string[]>> = {
+  "se4g-compare": ["scenario", "base"],
   "se4g-locate": ["n", "total"],
   "se4g-indicator": ["n"],
   "landslide-exposure": ["n", "total"],

@@ -12,6 +12,8 @@ interface UseSceneOptions {
   model: SceneModel;
   /** Progress of the first render, unless the place the scene is mounted in names another (see SceneStartContext). */
   initialProgress: number;
+  /** Told the progress of every frame that is painted, for a control outside the drawing that shows the same state. */
+  onPaint?: (progress: number) => void;
 }
 
 export interface SceneHandle {
@@ -43,7 +45,7 @@ const stepDuration = (distance: number) => 0.4 + distance * 1.5;
  * that the painter writes attribute values straight to the DOM, so a progress
  * change never re-renders the drawing. Only the nearest stop is React state.
  */
-export function useScene({ id, model, initialProgress }: UseSceneOptions): SceneHandle {
+export function useScene({ id, model, initialProgress, onPaint }: UseSceneOptions): SceneHandle {
   const rootRef = useRef<HTMLElement>(null);
   // A scene that mounts where scroll already drives it starts at the progress the page is at.
   const startOf = useContext(SceneStartContext);
@@ -62,6 +64,7 @@ export function useScene({ id, model, initialProgress }: UseSceneOptions): Scene
     meter: null as HTMLElement | null,
     // True once the visitor has chosen a step.
     chosen: false,
+    onPaint,
   });
 
   const paint = useCallback((progress: number) => {
@@ -75,7 +78,13 @@ export function useScene({ id, model, initialProgress }: UseSceneOptions): Scene
       state.shown = shown;
       state.meter?.style.setProperty("--scene-progress", shown);
     }
+    state.onPaint?.(progress);
   }, []);
+
+  useEffect(() => {
+    runtime.current.onPaint = onPaint;
+    onPaint?.(runtime.current.progress);
+  }, [onPaint]);
 
   const stopTween = useCallback(() => {
     runtime.current.tween?.kill();

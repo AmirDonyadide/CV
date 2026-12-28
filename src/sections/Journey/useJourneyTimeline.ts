@@ -32,7 +32,7 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
         section.dataset.motionMode = "static";
         gsap.set(segments, { clearProps: "strokeDasharray,strokeDashoffset" });
         gsap.set(nodes, { clearProps: "opacity" });
-        gsap.set(entries, { clearProps: "opacity,transform" });
+        gsap.set(entries, { clearProps: "--lit,transform" });
       };
 
       media.add(
@@ -53,9 +53,9 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
             entries.forEach((entry) => {
               gsap.fromTo(
                 entry,
-                { opacity: 0.5 },
+                { "--lit": 0 },
                 {
-                  opacity: 1,
+                  "--lit": 1,
                   ease: "none",
                   scrollTrigger: {
                     trigger: entry,
@@ -78,7 +78,10 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
             });
           });
           gsap.set(nodes, { opacity: 0.48 });
-          gsap.set(entries, { opacity: 0.56, y: 12 });
+          // A station the route has not reached yet stands back in colour (see global.css) and a little lower.
+          // Each fade names its start as well: GSAP takes a custom property off the element when the page is
+          // measured again, and a fade without a start then left the later stations at full strength.
+          const waiting = { "--lit": 0, y: 12 };
 
           const timeline = gsap.timeline({
             defaults: { ease: "none" },
@@ -93,15 +96,15 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
 
           timeline
             .to(nodes[0], { opacity: 1, duration: 0.08 }, 0)
-            .to(entries[0], { opacity: 1, y: 0, duration: 0.12 }, 0)
+            .fromTo(entries[0], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0)
             .to(segments[0], { strokeDashoffset: 0, duration: 0.62 }, 0.02)
             .to(nodes[1], { opacity: 1, duration: 0.08 }, 0.32)
-            .to(entries[1], { opacity: 1, y: 0, duration: 0.12 }, 0.32)
+            .fromTo(entries[1], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0.32)
             .to(nodes[2], { opacity: 1, duration: 0.08 }, 0.61)
-            .to(entries[2], { opacity: 1, y: 0, duration: 0.12 }, 0.61)
+            .fromTo(entries[2], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0.61)
             .to(segments[1], { strokeDashoffset: 0, duration: 0.28 }, 0.65)
             .to(nodes[3], { opacity: 1, duration: 0.08 }, 0.86)
-            .to(entries[3], { opacity: 1, y: 0, duration: 0.12 }, 0.86);
+            .fromTo(entries[3], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0.86);
         },
       );
       }, section);

@@ -21,10 +21,8 @@ function JourneyDate({ value }: JourneyDateProps) {
   if (!end) return <time>{value}</time>;
 
   return (
-    <time className={styles.dateRange} aria-label={value}>
-      <span className={styles.datePart}>
-        {start}<span aria-hidden="true"> –</span>
-      </span>
+    <time className={styles.dateRange}>
+      <span className={styles.datePart}>{start} –</span>{" "}
       <span className={styles.datePart}>{end}</span>
     </time>
   );
@@ -62,6 +60,7 @@ export function Journey({ locale }: JourneyProps) {
             style={locationStyle(degree.id)}
             className={`${styles.entry} ${styles.degreeEntry}`}
             data-journey-entry={degree.id}
+            data-lit
             data-location={degree.id}
             aria-labelledby={`${degree.id}-journey-title`}
           >
@@ -85,6 +84,7 @@ export function Journey({ locale }: JourneyProps) {
             style={locationStyle(exchange.id)}
             className={`${styles.entry} ${styles.exchangeEntry}`}
             data-journey-entry={exchange.id}
+            data-lit
             data-location={exchange.id}
             aria-labelledby={`${exchange.id}-journey-title`}
           >

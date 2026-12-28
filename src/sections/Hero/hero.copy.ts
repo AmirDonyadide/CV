@@ -2,10 +2,9 @@ import type { HeroCopy, Locale } from "./hero.types";
 
 export const heroCopy: Record<Locale, HeroCopy> = {
   en: {
-    homeLabel: "Amirhossein Donyadidegan — home",
+    homeLabel: "Amir Donyadide — home",
     languageLabel: "Language",
     navLabel: "Primary navigation",
-    skipToIdentity: "Skip to main content",
     work: "Work",
     experience: "Experience",
     journey: "Education",
@@ -32,10 +31,9 @@ export const heroCopy: Record<Locale, HeroCopy> = {
     ],
   },
   de: {
-    homeLabel: "Amirhossein Donyadidegan – Startseite",
+    homeLabel: "Amir Donyadide – Startseite",
     languageLabel: "Sprache",
     navLabel: "Hauptnavigation",
-    skipToIdentity: "Zum Hauptinhalt springen",
     work: "Projekte",
     experience: "Erfahrung",
     journey: "Ausbildung",
@@ -62,10 +60,9 @@ export const heroCopy: Record<Locale, HeroCopy> = {
     ],
   },
   it: {
-    homeLabel: "Amirhossein Donyadidegan — home",
+    homeLabel: "Amir Donyadide — home",
     languageLabel: "Lingua",
     navLabel: "Navigazione principale",
-    skipToIdentity: "Vai al contenuto principale",
     work: "Progetti",
     experience: "Esperienza",
     journey: "Formazione",

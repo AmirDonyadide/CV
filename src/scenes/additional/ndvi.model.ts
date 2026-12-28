@@ -80,13 +80,13 @@ export const ndviModel: SceneModel = (progress) => {
   const follow = leg(progress, 1);
   const compute = leg(progress, 2);
   return {
-    formula: { opacity: 0.25 + 0.75 * formula },
+    formula: { "--lit": formula },
     worked: { opacity: follow },
     followed: { opacity: follow },
     "index-one": { opacity: follow },
     "index-reveal": { width: round(GRID_SPAN * compute) },
-    "key-scale": { opacity: 0.35 + 0.65 * Math.max(follow * 0.6, compute) },
-    "key-gaps": { opacity: 0.35 + 0.65 * compute },
-    "key-followed": { opacity: 0.35 + 0.65 * follow },
+    "key-scale": { "--lit": Math.max(follow * 0.6, compute) },
+    "key-gaps": { "--lit": compute },
+    "key-followed": { "--lit": follow },
   };
 };

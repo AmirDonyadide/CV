@@ -172,7 +172,7 @@
 
 .city {
   margin: 0 0 1.2rem;
-  color: var(--accent);
+  color: var(--lit-accent, var(--accent));
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: clamp(1.5rem, 2vw, 2.25rem);
   font-weight: 450;
@@ -186,7 +186,7 @@
   flex-wrap: wrap;
   gap: 0.2rem 0.4rem;
   margin: 0 0 1.2rem;
-  color: var(--muted);
+  color: var(--lit-label, var(--muted));
   font-size: clamp(var(--label-size), 0.78vw, 0.8rem);
 }
 
@@ -197,6 +197,7 @@
 .degreeEntry h3,
 .exchangeEntry h3 {
   margin: 0;
+  color: var(--lit-lead, var(--paper));
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-weight: 410;
 }
@@ -210,7 +211,7 @@
 
 .institution {
   margin: 0.8rem 0 0;
-  color: #aeb5b9;
+  color: var(--lit-text, #aeb5b9);
   font-size: clamp(0.92rem, 1.05vw, 1.08rem);
 }
 
@@ -219,7 +220,7 @@
   flex-wrap: wrap;
   gap: 0.55rem 1.1rem;
   margin: 1.15rem 0 0;
-  color: var(--accent);
+  color: var(--lit-accent, var(--accent));
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: 0.76rem;
   letter-spacing: 0.045em;
@@ -245,7 +246,7 @@
 .description {
   max-width: 34rem;
   margin: 1.2rem 0 0;
-  color: #8f999e;
+  color: var(--lit-label, #8f999e);
   font-size: clamp(0.82rem, 0.94vw, 0.96rem);
   line-height: 1.55;
 }
@@ -258,12 +259,12 @@
 }
 
 .thesis > span {
-  color: var(--muted);
+  color: var(--lit-label, var(--muted));
   font-size: var(--label-size);
 }
 
 .thesis strong {
-  color: #d6dbdd;
+  color: var(--lit-strong, #d6dbdd);
   font-size: clamp(0.9rem, 1.05vw, 1.08rem);
   font-weight: 450;
   line-height: 1.4;
@@ -279,7 +280,7 @@
 }
 
 .exchangeEntry h3 {
-  color: #d5dadd;
+  color: var(--lit-strong, #d5dadd);
   font-size: clamp(0.94rem, 1.08vw, 1.1rem);
   line-height: 1.35;
 }
@@ -368,7 +369,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entry,
   .routeProgress,
   .routeNode {
     opacity: 1 !important;

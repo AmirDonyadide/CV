@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
+import { newTabLabels } from "../../components/a11y/a11y.copy";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
 import { createFollower, type Follower } from "../../motion/follower";
@@ -115,7 +116,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
             <div className={styles.stickyStage}>
               <ol ref={indexRef} className={styles.projectIndex} aria-label={copy.heading}>
                 {copy.projects.map((project) => (
-                  <li key={project.slug} data-project-index>
+                  <li key={project.slug} data-project-index data-lit>
                     <span>{project.number}</span>
                     <strong>{project.shortTitle}</strong>
                   </li>
@@ -148,6 +149,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
               key={project.slug}
               className={styles.projectStory}
               data-project-story={project.slug}
+              data-lit
               aria-labelledby={`${project.slug}-title`}
             >
               {layout === "stacked" ? (
@@ -191,7 +193,8 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                 </dl>
 
                 <div className={styles.evidenceLinks}>
-                  <a className={styles.primaryLink} href={localizedHref(`/projects/${project.slug}`, locale)}>
+                  {/* The three stories carry the same link texts: the project's name tells them apart in a list of links. */}
+                  <a className={styles.primaryLink} href={localizedHref(`/projects/${project.slug}`, locale)} aria-label={`${copy.caseStudyCta}: ${project.shortTitle}`}>
                     <span>{copy.caseStudyCta}</span>
                     <Icon name="arrow-right" />
                   </a>
@@ -202,6 +205,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                       href={link.href}
                       target="_blank"
                       rel="noreferrer"
+                      aria-label={`${link.label}: ${project.shortTitle} (${newTabLabels[locale]})`}
                     >
                       <span>{link.label}</span>
                       <Icon name="arrow-up-right" />

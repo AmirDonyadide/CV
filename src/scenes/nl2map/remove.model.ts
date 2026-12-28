@@ -65,7 +65,7 @@ export const removeModel: SceneModel = (progress) => {
     ghost: { opacity: apply },
     "count-before": { opacity: leaving(apply) },
     "count-after": { opacity: arriving(apply) },
-    "key-target": { opacity: 0.35 + 0.65 * mark * (1 - apply) },
-    "key-removed": { opacity: 0.35 + 0.65 * apply },
+    "key-target": { "--lit": mark * (1 - apply) },
+    "key-removed": { "--lit": apply },
   };
 };

@@ -1,3 +1,4 @@
+import { NewTabNote } from "../../components/a11y/NewTabNote";
 import { Icon } from "../../components/icons/Icon";
 import { contactDetails } from "../../data/contact";
 import type { Locale } from "../Hero/hero.types";
@@ -14,6 +15,7 @@ interface ContactLinkProps {
   external?: boolean;
   href: string;
   label: string;
+  locale: Locale;
   variant?: "default" | "download" | "email";
 }
 
@@ -23,6 +25,7 @@ function ContactLink({
   external,
   href,
   label,
+  locale,
   variant = "default",
 }: ContactLinkProps) {
   const className = [
@@ -40,7 +43,7 @@ function ContactLink({
       rel={external ? "noreferrer" : undefined}
     >
       <span className={styles.linkLabel}>{label}</span>
-      <span className={styles.linkDetail}>{detail}</span>
+      <span className={styles.linkDetail}>{detail}{external ? <NewTabNote locale={locale} /> : null}</span>
       {/* Every row here leaves the page: a mail application, another site, or a file. */}
       <Icon className={styles.arrow} name={download ? "download" : "arrow-up-right"} />
     </a>
@@ -59,24 +62,28 @@ export function Contact({ locale }: ContactProps) {
 
       <nav className={styles.links} aria-label={copy.navigationLabel}>
         <ContactLink
+          locale={locale}
           label={copy.email}
           detail={contactDetails.email.display}
           href={contactDetails.email.href}
           variant="email"
         />
         <ContactLink
+          locale={locale}
           label={copy.linkedIn}
           detail={contactDetails.linkedIn.display}
           href={contactDetails.linkedIn.href}
           external
         />
         <ContactLink
+          locale={locale}
           label={copy.github}
           detail={contactDetails.github.display}
           href={contactDetails.github.href}
           external
         />
         <ContactLink
+          locale={locale}
           label={copy.downloadCv}
           detail={copy.downloadDetail}
           href={contactDetails.cv.href}

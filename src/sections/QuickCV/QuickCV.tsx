@@ -1,3 +1,5 @@
+import { NewTabNote } from "../../components/a11y/NewTabNote";
+import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
 import { contactDetails } from "../../data/contact";
 import { localizedHref } from "../../i18n/routing";
@@ -30,6 +32,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
 
   return (
     <div className={styles.page}>
+      <SkipLink locale={locale} targetId="quick-cv-name" />
       <header className={styles.header}>
         <nav className={styles.navigation} aria-label={ui.navigationLabel}>
           <a className={styles.brand} href={localizedHref("/", locale)} aria-label={ui.homeLabel}>AMIR</a>
@@ -62,7 +65,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
       <main className={styles.main}>
         <section className={styles.identity} aria-labelledby="quick-cv-name">
           <p className={styles.eyebrow}>{ui.profileLabel}</p>
-          <h1 id="quick-cv-name">Amirhossein<br />Donyadidegan</h1>
+          <h1 id="quick-cv-name" tabIndex={-1}>Amirhossein<br />Donyadidegan</h1>
           <p className={styles.role}>{hero.role}</p>
           <p className={styles.tagline}>{hero.tagline}</p>
 
@@ -71,11 +74,11 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
             <a href={contactDetails.email.href}>{contactDetails.email.display}</a>
             <a href={contactDetails.linkedIn.href} target="_blank" rel="noreferrer">
               <span className={styles.contactLabel}>{contact.linkedIn}</span>{" "}
-              {contactDetails.linkedIn.display}
+              {contactDetails.linkedIn.display}<NewTabNote locale={locale} />
             </a>
             <a href={contactDetails.github.href} target="_blank" rel="noreferrer">
               <span className={styles.contactLabel}>{contact.github}</span>{" "}
-              {contactDetails.github.display}
+              {contactDetails.github.display}<NewTabNote locale={locale} />
             </a>
             <a href={contactDetails.phone.href}>{contactDetails.phone.display}</a>
           </address>
