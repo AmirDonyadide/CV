@@ -1,4 +1,6 @@
 .section {
+  /* Where the rail is held in the window; the cards beside it are held a little lower. */
+  --rail-top: clamp(4.5rem, 9vh, 6.5rem);
   position: relative;
   overflow: clip;
   min-height: 100svh;
@@ -270,7 +272,7 @@ a.rowAction:hover svg {
 
 .previewSticky {
   position: sticky;
-  top: clamp(4.5rem, 9vh, 6.5rem);
+  top: var(--rail-top);
   display: grid;
   padding: clamp(2.2rem, 3.4vw, 3.6rem) 0 2.5rem;
 }
@@ -314,7 +316,7 @@ a.rowAction:hover svg {
 
 .section[data-examples="scroll"] .projectRow {
   position: sticky;
-  top: calc(clamp(4.5rem, 9vh, 6.5rem) + 1.25rem);
+  top: calc(var(--rail-top) + 1.25rem);
 }
 
 /* The cards that are not in play recede: their names lose their brightness. Every
@@ -367,6 +369,31 @@ a.rowAction:hover svg {
   font-size: var(--label-size);
 }
 
+/* A window this low cannot show a whole example under the rail's full heading, and what hangs below
+   the window cannot be scrolled to while the rail is held: that was the note which says what is
+   invented. The heading says again what the card beside it says, so it is the part that gives way. */
+@media (max-height: 54.06125em) {
+  .section[data-examples="scroll"] {
+    --rail-top: 3.5rem;
+  }
+
+  .section[data-examples="scroll"] .previewSticky {
+    padding-block: 0.6rem 1rem;
+  }
+
+  .section[data-examples="scroll"] .previewHeader {
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .section[data-examples="scroll"] .previewHeader strong {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-size: 1.5rem;
+  }
+}
+
 /* The example opened in place, under its project. Its row of the grid grows
    from nothing to the example's own height, so it opens and closes smoothly
    without a height having to be measured. */
@@ -401,14 +428,14 @@ a.rowAction:hover svg {
   padding: 0.25rem 0 2.25rem calc(2.4rem + clamp(1rem, 2vw, 2.2rem));
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 77.56125em) {
   .projectRow {
     grid-template-columns: 2.5rem minmax(0, 1fr) auto;
   }
 }
 
 /* The exact complement of the width from which the example rail is mounted (layoutMode.ts). */
-@media (width < 1100px) {
+@media (max-width: 68.74875em) {
   .content {
     grid-template-columns: 1fr;
   }
@@ -431,7 +458,7 @@ a.rowAction:hover svg {
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 38.81125em) {
   .section {
     min-height: 0;
     padding-bottom: 5rem;

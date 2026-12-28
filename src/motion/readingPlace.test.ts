@@ -56,12 +56,31 @@ test("a visit with no place goes to the part its address names, or stays at the 
 
 test("in the same window the text block leads; in another the example that was playing does", () => {
   assert.deepEqual(placeRoutes(place, { width: 1440, height: 900 }), ["anchor", "offset"]);
-  assert.deepEqual(placeRoutes(place, { width: 1200, height: 900 }), ["scene", "anchor", "figure", "section", "offset"]);
-  assert.deepEqual(placeRoutes(place, { width: 1440, height: 700 }), ["scene", "anchor", "figure", "section", "offset"]);
+  assert.deepEqual(placeRoutes(place, { width: 1200, height: 900 }), ["scene", "figure", "held", "anchor", "section", "offset"]);
+  assert.deepEqual(placeRoutes(place, { width: 1440, height: 700 }), ["scene", "figure", "held", "anchor", "section", "offset"]);
+});
+
+test("the example a reader was at is kept with its state, and the text held beside it", () => {
+  const at: SavedPlace = {
+    y: 9900, width: 1440, height: 900, anchor: { index: 61, top: 610 }, held: { index: 58, top: 122 },
+    figure: { id: "layeralterator-mask", variant: "full", top: 240, progress: 1 },
+  };
+  assert.deepEqual(placeInState(stateWithPlace(null, at)), at);
+  // Something that is held for a while keeps the side of its hold it stood on, and nothing else is taken for one.
+  const aside = { ...at, anchor: { index: 2, top: 346, side: "after" as const }, figure: { ...at.figure!, byHand: true, side: "before" as const, through: 420 } };
+  assert.deepEqual(placeInState(stateWithPlace(null, aside)), aside);
+  assert.deepEqual(placeInState({ [PLACE_KEY]: { y: 1, width: 1, height: 1, anchor: { index: 2, top: 3, side: "left" } } })?.anchor, { index: 2, top: 3 });
+  // The example and the held text come before the next text on the page, which belongs to what follows.
+  const routes = placeRoutes(at, { width: 1000, height: 900 });
+  assert.ok(routes.indexOf("figure") < routes.indexOf("anchor") && routes.indexOf("held") < routes.indexOf("anchor"));
+  // Progress is a share, and a damaged one is left out without losing the example.
+  const odd = placeInState({ [PLACE_KEY]: { y: 1, width: 1, height: 1, figure: { id: "a", variant: "", top: 0, progress: "1" }, held: { index: -2, top: 0 } } });
+  assert.deepEqual(odd, { y: 1, width: 1, height: 1, figure: { id: "a", variant: "", top: 0 } });
+  assert.equal(placeInState({ [PLACE_KEY]: { y: 1, width: 1, height: 1, figure: { id: "a", variant: "", top: 0, progress: 4 } } })?.figure?.progress, 1);
 });
 
 test("after a switch of layout the page never falls back on the offset", () => {
-  assert.deepEqual([...LAYOUT_SWITCH_ROUTES], ["scene", "anchor", "figure", "section"]);
+  assert.deepEqual([...LAYOUT_SWITCH_ROUTES], ["scene", "figure", "held", "anchor", "section"]);
   assert.ok(!LAYOUT_SWITCH_ROUTES.includes("offset"));
 });
 

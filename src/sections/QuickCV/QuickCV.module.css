@@ -43,6 +43,24 @@
   color: var(--paper);
 }
 
+/* What answers a press reaches 44px around the small type, as in the other headers. In a narrower
+   window the links are that high themselves and stand closer together. */
+@media (min-width: 47.5625em) {
+  .brand,
+  .storyLink,
+  .downloadLink {
+    position: relative;
+  }
+
+  .brand::before,
+  .storyLink::before,
+  .downloadLink::before {
+    position: absolute;
+    inset: -0.95rem -0.5rem;
+    content: "";
+  }
+}
+
 .storyLink:hover,
 .storyLink:focus-visible,
 .downloadLink:hover,
@@ -467,7 +485,7 @@
 
 /* Three columns need 60rem plus two gaps; below 1200px that is wider than the
    space between the page gutters, so the layout steps down to two columns. */
-@media (max-width: 1199px) {
+@media (max-width: 74.99875em) {
   .main {
     grid-template-columns: minmax(16rem, 0.85fr) minmax(22rem, 1.15fr);
   }
@@ -483,7 +501,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 47.56125em) {
   .header {
     height: auto;
     min-height: 4.5rem;
@@ -583,5 +601,20 @@
   .footer {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+/* On a phone or a tablet these are the links a recruiter taps: each is as high as a finger needs. */
+@media (max-width: 47.56125em), (pointer: coarse) {
+  .contact {
+    gap: 0;
+  }
+
+  .contact a,
+  .downloadLink,
+  .footer a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
   }
 }

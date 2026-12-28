@@ -128,7 +128,7 @@
   font-weight: 500;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 45.06125em) {
   .section {
     min-height: auto;
     padding-top: 7rem;
@@ -179,7 +179,7 @@
   }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 23.43625em) {
   .emailLink {
     grid-template-areas:
       "label arrow"

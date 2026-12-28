@@ -288,14 +288,14 @@
   margin-top: 0.7rem;
 }
 
-@media (min-width: 1120px) and (max-width: 1300px) {
+@media (min-width: 70em) and (max-width: 81.31125em) {
   .exchangeEntry time {
     display: grid;
     gap: 0.12rem;
   }
 }
 
-@media (max-width: 1119px) {
+@media (max-width: 69.99875em) {
   .section {
     min-height: auto;
   }
@@ -380,6 +380,6 @@
 }
 
 .mobileRail { display: none; }
-@media (max-width: 1119px) {
+@media (max-width: 69.99875em) {
   .mobileRail { display: block; position: absolute; top: 0; left: 0; width: 1.85rem; height: 100%; overflow: visible; }
 }

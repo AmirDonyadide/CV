@@ -9,7 +9,9 @@ import {
   approachedProgress, approachedScrollOffset, playedProgress, stretchProgress, windowedProgress, windowedStretch,
 } from "../../motion/scrollTrack";
 import { activeStoryIndex, storyProgress } from "../../motion/storyProgress";
-import { SCENE_READY_EVENT, registerSceneScrollDriver } from "../../scenes/sceneControllers";
+import { SCENE_BOUND_EVENT, SCENE_READY_EVENT, registerReachableScene, registerSceneScrollDriver } from "../../scenes/sceneControllers";
+import { homePreviews } from "../../scenes/scenes.registry";
+import type { ProjectSlug } from "./selectedWork.types";
 
 interface UseSelectedWorkTimelineOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
@@ -85,7 +87,7 @@ export function useSelectedWorkTimeline({
         }
 
         if (layout === "stacked") {
-          section.dataset.motionMode = window.innerWidth < 700 ? "mobile" : "tablet";
+          section.dataset.motionMode = window.matchMedia("(max-width: 43.74875em)").matches ? "mobile" : "tablet";
           section.dataset.activeProject = "all";
           const triggers: ScrollTriggerInstance[] = [];
 
@@ -252,6 +254,10 @@ export function useSelectedWorkTimeline({
         };
         bindStaged();
         section.addEventListener(SCENE_READY_EVENT, bindStaged);
+        // The stage mounts one illustration at a time; the page can be taken to any of the three.
+        const forgetReachable = scenes.map((slot, index) => registerReachableScene(homePreviews[slot.dataset.projectScene as ProjectSlug], "preview", {
+          scrollToProgress: (progress, behavior = "smooth") => scrollPageTo(storyOffset(index, progress), behavior),
+        }));
 
         const update = (immediate = false, index = resolveActiveIndex()) => {
           setProjectState(index, immediate);
@@ -279,9 +285,12 @@ export function useSelectedWorkTimeline({
           },
         });
 
+        section.dispatchEvent(new CustomEvent(SCENE_BOUND_EVENT, { bubbles: true }));
+
         return () => {
           section.removeEventListener(SCENE_READY_EVENT, bindStaged);
           drivers.forEach((unregister) => unregister());
+          forgetReachable.forEach((forget) => forget());
           previewTimeline?.kill();
           trigger.kill();
         };

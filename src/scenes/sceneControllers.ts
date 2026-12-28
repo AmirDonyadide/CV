@@ -24,6 +24,8 @@ export interface SceneController {
  * loaded, which can be later than the scroll update that made it the active one.
  */
 export const SCENE_READY_EVENT = "scene-ready";
+/** Dispatched, and bubbling, once scroll has taken over scenes: from then on they can be reached by their progress. */
+export const SCENE_BOUND_EVENT = "scene-bound";
 
 const controllers = new WeakMap<Element, SceneController>();
 
@@ -65,6 +67,24 @@ export function sceneScrollDriverFor(element: Element | null): SceneScrollDriver
   return root ? drivers.get(root) : undefined;
 }
 
+const reachable = new Map<string, SceneScrollDriver>();
+const reachableKey = (id: SceneId, variant: string) => `${id} ${variant}`;
+
+/**
+ * Makes a scene reachable while its drawing is not on the page: a stage or a
+ * rail shows one example at a time, but the page can be taken to any of them.
+ */
+export function registerReachableScene(id: SceneId, variant: string, driver: SceneScrollDriver) {
+  const key = reachableKey(id, variant);
+  reachable.set(key, driver);
+  return () => {
+    if (reachable.get(key) === driver) reachable.delete(key);
+  };
+}
+
+/** Whether a scene is one of several that share a place on the page. */
+export const isReachableScene = (id: SceneId, variant: string) => reachable.has(reachableKey(id, variant));
+
 /** A scene that scroll is in the middle of playing: which one, and how far it is. */
 export interface PlayingScene {
   id: SceneId;
@@ -75,9 +95,9 @@ export interface PlayingScene {
 /**
  * The scene that scroll is playing in the window now, if there is one: it is
  * on screen, scroll drives it, and it is neither at its first state nor at its
- * last. The page's layout is about to change (another language); afterwards
- * `resumePlayingScene` takes the page back to the place where that scene shows
- * the same progress, which a scroll offset alone would not do.
+ * last. The page's layout is about to change; afterwards `showPlayingScene`
+ * takes the page back to the place where that scene shows the same progress,
+ * which a scroll offset alone would not do.
  */
 export function playingScene(): PlayingScene | null {
   for (const figure of document.querySelectorAll<HTMLElement>("figure[data-scene-id]")) {
@@ -92,17 +112,13 @@ export function playingScene(): PlayingScene | null {
   return null;
 }
 
-/** Frames for which a resumed scene is kept at its progress while the new layout settles under it. */
-const RESUME_FRAMES = 20;
-const TAKEOVER_INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
-
 function scrollDriverOf(scene: PlayingScene): SceneScrollDriver | undefined {
   for (const figure of document.querySelectorAll<HTMLElement>(`figure[data-scene-id="${scene.id}"]`)) {
     if ((figure.dataset.sceneVariant ?? "") !== scene.variant) continue;
     const driver = drivers.get(figure);
     if (driver) return driver;
   }
-  return undefined;
+  return reachable.get(reachableKey(scene.id, scene.variant));
 }
 
 /**
@@ -113,35 +129,5 @@ export function showPlayingScene(scene: PlayingScene): boolean {
   const driver = scrollDriverOf(scene);
   if (!driver) return false;
   driver.scrollToProgress(scene.progress, "auto");
-  return true;
-}
-
-/**
- * Scrolls to where a scene that was playing shows the progress it had. Returns
- * false when it is no longer driven by scroll. A new layout settles over a few
- * frames (a held figure is measured again and its neighbours follow), so the
- * page is kept at that place for as long, unless the visitor moves it.
- */
-export function resumePlayingScene(scene: PlayingScene): boolean {
-  if (!showPlayingScene(scene)) return false;
-
-  let left = RESUME_FRAMES;
-  let frame = 0;
-  const stop = () => {
-    window.cancelAnimationFrame(frame);
-    TAKEOVER_INPUTS.forEach((input) => window.removeEventListener(input, stop));
-  };
-  const keep = () => {
-    const current = scrollDriverOf(scene);
-    left -= 1;
-    if (!current || left < 0) {
-      stop();
-      return;
-    }
-    current.scrollToProgress(scene.progress, "auto");
-    frame = window.requestAnimationFrame(keep);
-  };
-  TAKEOVER_INPUTS.forEach((input) => window.addEventListener(input, stop, { passive: true }));
-  frame = window.requestAnimationFrame(keep);
   return true;
 }

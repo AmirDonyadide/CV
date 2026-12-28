@@ -4,10 +4,15 @@ export interface BlockEdges {
   bottom: number;
 }
 
+/** On which side of the stretch in which a block is held in place something stands that moves with the page. */
+export type HoldSide = "before" | "after";
+
 /** The block a reader was looking at, and where it sat in the viewport. */
 export interface ReadingAnchor {
   index: number;
   top: number;
+  /** Set for a block that is held for a while as the page scrolls: it stood on this side of its hold. */
+  side?: HoldSide;
 }
 
 const isRendered = ({ top, bottom }: BlockEdges) => bottom > top;
@@ -28,21 +33,4 @@ export function pickReadingAnchor(blocks: ReadonlyArray<BlockEdges>): ReadingAnc
   });
 
   return anchor;
-}
-
-/** Scroll distance that returns the anchored block to its earlier position. */
-export function readingAnchorOffset(anchor: ReadingAnchor, blocks: ReadonlyArray<BlockEdges>): number {
-  const block = blocks[anchor.index];
-  return block && isRendered(block) ? block.top - anchor.top : 0;
-}
-
-/**
- * The same anchor after the page's blocks were listed again. `index` is where
- * the anchored block is now, or -1 when it is no longer on the page; then the
- * earlier position in the list is the best guess left.
- * An illustration that loads between the two listings brings blocks of its
- * own, so a position in the list alone would point at another block.
- */
-export function movedReadingAnchor(anchor: ReadingAnchor, index: number): ReadingAnchor {
-  return index >= 0 ? { ...anchor, index } : anchor;
 }

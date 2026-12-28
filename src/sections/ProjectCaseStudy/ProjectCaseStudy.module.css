@@ -147,6 +147,10 @@
   padding: var(--hero-pad-top) var(--page-gutter) clamp(5rem, 10vh, 8rem);
 }
 
+.heroColumn {
+  min-width: 0;
+}
+
 /* The title column measures itself so the German title can be sized to it. */
 .heroCopy {
   max-width: 49rem;
@@ -282,15 +286,18 @@
 /* While the first example is held in view (SceneScrollTrack), the title column
    is held beside it: as tall as the figure and at the same place, so the two
    stay centred on each other and are let go together. */
-@media (min-width: 800px) {
-  .caseHero[data-hero-mode="hold"] > .heroCopy {
+@media (min-width: 50em) {
+  .caseHero[data-hero-mode="hold"] > .heroColumn {
+    align-self: stretch;
+  }
+
+  .caseHero[data-hero-mode="hold"] .heroCopy {
     position: sticky;
     top: min(var(--hero-hold-limit), max(1rem, calc((100svh - var(--hero-held-height)) / 2)));
     display: flex;
     min-height: var(--hero-held-height);
     flex-direction: column;
     justify-content: center;
-    align-self: start;
   }
 
   .caseHero[data-hero-mode="hold"] > .heroMediaWrap {
@@ -299,7 +306,7 @@
 
   /* In a tall window the row starts where its content is held: in the middle of
      the window, as the hero was laid out before it was held. */
-  .caseHero[data-hero-mode="hold"] > .heroCopy,
+  .caseHero[data-hero-mode="hold"] > .heroColumn,
   .caseHero[data-hero-mode="hold"] > .heroMediaWrap {
     margin-top: max(0px, calc((100svh - var(--hero-held-height)) / 2 - var(--hero-pad-top)));
   }
@@ -701,28 +708,28 @@
 /* Below about 1116px the wide column minimums (25rem + 34rem) plus the gap are
    wider than the space between the page gutters, so the figure ran up to 14px
    past the header's right edge. The narrower minimums take over before that. */
-@media (max-width: 1119px) {
+@media (max-width: 69.99875em) {
   .caseHero {
     grid-template-columns: minmax(21rem, 0.9fr) minmax(28rem, 1.1fr);
     gap: 3rem;
   }
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 68.74875em) {
   .examplesGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Below ~920px the fixed column minimums no longer fit beside the page padding. */
-@media (max-width: 919px) {
+@media (max-width: 57.49875em) {
   .caseHero {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     gap: 2.25rem;
   }
 }
 
-@media (max-width: 799px) {
+@media (max-width: 49.99875em) {
   .navigation {
     min-height: 4.5rem;
     grid-template-columns: 1fr auto;
@@ -863,7 +870,7 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 26.31125em) {
   /* The footer keeps the contact link; the header keeps the way back to the work list. */
   .primaryLinks .contactLink {
     display: none;

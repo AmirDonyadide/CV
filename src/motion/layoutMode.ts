@@ -1,5 +1,15 @@
-/** Width from which the two-column layouts with a sticky side panel are used. */
-export const WIDE_LAYOUT_QUERY = "(min-width: 1100px)";
+/*
+ * Every breakpoint of the site, here, in the timelines and in the stylesheets, is given in em: 1 em is
+ * 16 px unless the visitor has set a larger text size in the browser. The columns are measured in rem and
+ * grow with that text, so the layout has to change with it too. In px a wide window kept its wide layout
+ * under larger text, and the last column ran off its edge.
+ * Where one layout ends the next begins: (max-width: 74.99875em) beside (min-width: 75em), 0.02 px apart.
+ * A pair one pixel apart leaves windows between the two that belong to neither (zoom and larger text make
+ * such widths common), and there nothing would be set up. Older Safari does not know the form "width < 75em".
+ */
+
+/** Width from which the two-column layouts with a sticky side panel are used: 1100 px at the default text size. */
+export const WIDE_LAYOUT_QUERY = "(min-width: 68.75em)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export type SelectedWorkLayout = "stage" | "stacked";
@@ -23,7 +33,7 @@ export const additionalWorkPanel = (wide: boolean): AdditionalWorkPanel => (wide
  * scrolls: its text, its step buttons and its drawing at the least size. A
  * narrower rail wraps the text into more lines and needs a taller window.
  */
-export const RAIL_HOLD_QUERY = "(min-width: 1280px) and (min-height: 40rem), (min-height: 46rem)";
+export const RAIL_HOLD_QUERY = "(min-width: 80em) and (min-height: 40rem), (min-height: 46rem)";
 
 /**
  * Beside the list, scroll picks the example and plays it: every project is

@@ -21,7 +21,6 @@ import { compareModel } from "../scenes/se4g/compare.model.ts";
 import { INDICATOR_PREVIEW_PROGRESS, indicatorModel } from "../scenes/se4g/indicator.model.ts";
 import { locateModel } from "../scenes/se4g/locate.model.ts";
 import { additionalWorkPanel, nextOpenExample, railScrollsExamples, selectedWorkLayout, shownExample } from "./layoutMode.ts";
-import { movedReadingAnchor, pickReadingAnchor, readingAnchorOffset, type BlockEdges } from "./readingAnchor.ts";
 import { activeStoryIndex, storyProgress } from "./storyProgress.ts";
 
 /** One progress function per scene. The record is exhaustive: a scene without a model does not compile. */
@@ -44,7 +43,6 @@ const models: Record<SceneId, SceneModel> = {
 const forwards = Array.from({ length: 121 }, (_, index) => index / 120);
 /** The nodes of a frame and the attributes each one carries. */
 const shape = (frame: SceneFrame) => new Map(Object.entries(frame).map(([key, node]) => [key, new Set(Object.keys(node))]));
-const block = (top: number, height = 120): BlockEdges => ({ top, bottom: top + height });
 
 test("progress is clamped to [0, 1] and has four stops", () => {
   assert.deepEqual([...SCENE_STOPS], [0, 1 / 3, 2 / 3, 1]);
@@ -385,20 +383,4 @@ test("the arrowhead of a line that is drawn on comes after the line, not with it
   assert.equal(indicatorModel(2 / 3)["connector-head"].opacity, 1);
   assert.equal(indicatorModel(1)["connector-head"].opacity, 1);
   assert.equal(indicatorModel(1 / 3)["connector-head"].opacity, 0);
-});
-
-test("the reading anchor follows its block when the blocks above it are recounted", () => {
-  // An illustration is still loading: its placeholder is one block above the paragraph being read.
-  const before = [block(-900), block(-700, 400), block(-40), block(96)];
-  const anchor = pickReadingAnchor(before);
-  assert.deepEqual(anchor, { index: 2, top: -40 });
-  assert.ok(anchor);
-
-  // In the new language the illustration has loaded: a figure, a title, four steps and two paragraphs
-  // stand where one block stood, and the paragraph being read is now tenth in the list, 310 px lower.
-  const after = [block(-900), block(-700, 700), ...Array.from({ length: 7 }, (_, index) => block(-650 + index * 80, 60)), block(270), block(406)];
-  assert.equal(readingAnchorOffset(anchor, after), -610, "by position alone the page would jump to another block");
-  assert.equal(readingAnchorOffset(movedReadingAnchor(anchor, 9), after), 310);
-  // When the block is gone the earlier position is all that is left.
-  assert.deepEqual(movedReadingAnchor(anchor, -1), anchor);
 });

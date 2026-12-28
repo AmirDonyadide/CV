@@ -190,6 +190,7 @@ export default function SplitMapFigure({ locale, heading: Heading }: SplitMapFig
 
   return (
     <figure
+      data-place-mark
       ref={rootRef}
       id={SPLIT_FIGURE_ID}
       className={styles.scene}

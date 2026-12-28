@@ -38,8 +38,8 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
       media.add(
         {
           reduced: "(prefers-reduced-motion: reduce)",
-          desktop: "(min-width: 1120px) and (prefers-reduced-motion: no-preference)",
-          mobile: "(max-width: 1119px) and (prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 70em) and (prefers-reduced-motion: no-preference)",
+          mobile: "(max-width: 69.99875em) and (prefers-reduced-motion: no-preference)",
         },
         (mediaContext) => {
           const conditions = mediaContext.conditions;

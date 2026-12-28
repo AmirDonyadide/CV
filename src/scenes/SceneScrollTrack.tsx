@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createFollower } from "../motion/follower";
 import { REDUCED_MOTION_QUERY } from "../motion/layoutMode";
 import { scrollPageTo } from "../motion/scrollPageTo";
@@ -9,7 +9,7 @@ import {
 import { useMediaQuery } from "../motion/useMediaQuery";
 import { smallViewportHeight } from "../motion/viewportHeight";
 import { watchScroll } from "../motion/watchScroll";
-import { SCENE_READY_EVENT, registerSceneScrollDriver, sceneControllerFor } from "./sceneControllers";
+import { SCENE_BOUND_EVENT, SCENE_READY_EVENT, registerSceneScrollDriver, sceneControllerFor } from "./sceneControllers";
 import { SceneStartContext } from "./sceneStart";
 import { sceneSizes, type SceneId } from "./scenes.registry";
 import styles from "./SceneScrollTrack.module.css";
@@ -41,6 +41,12 @@ interface SceneScrollTrackProps {
    * the window. It suits a preview, which has no controls to keep in view.
    */
   kind?: TrackKind;
+  /**
+   * False where another track holds these scenes in the current layout. The
+   * block is then plain content, in the same elements: a figure inside it stays
+   * mounted when the layout changes, with its state and the focus on its controls.
+   */
+  enabled?: boolean;
   /** Window heights of scroll each scene plays over while the content is held. */
   travel?: number;
   /** Height a figure needs besides its drawing, in rem. It keeps a held figure inside a short window. */
@@ -62,7 +68,7 @@ interface SceneScrollTrackProps {
  * example opened) cannot leave it out of step. With reduced motion nothing is
  * bound and the block is laid out as plain content.
  */
-export function SceneScrollTrack({ scenes, kind = "hold", travel = 0.85, chrome = 19, onMeasure, className, children }: SceneScrollTrackProps) {
+export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel = 0.85, chrome = 19, onMeasure, className, children }: SceneScrollTrackProps) {
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const trackRef = useRef<HTMLDivElement>(null);
   const heldRef = useRef<HTMLDivElement>(null);
@@ -81,7 +87,7 @@ export function SceneScrollTrack({ scenes, kind = "hold", travel = 0.85, chrome 
     const track = trackRef.current;
     const held = heldRef.current;
     if (!track || !held) return;
-    if (reducedMotion) {
+    if (reducedMotion || !enabled) {
       setMode("static");
       report.current?.("static", held.offsetHeight, 0);
       return;
@@ -134,7 +140,7 @@ export function SceneScrollTrack({ scenes, kind = "hold", travel = 0.85, chrome 
       track.style.removeProperty("--hold-limit");
       requestScrollRefresh();
     };
-  }, [kind, reducedMotion]);
+  }, [kind, enabled, reducedMotion]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -195,6 +201,8 @@ export function SceneScrollTrack({ scenes, kind = "hold", travel = 0.85, chrome 
         ? heldScrollOffset(pageTop, { height: box.height, held: held.offsetHeight, holdAt: Number.parseFloat(getComputedStyle(held).top) || 0 }, target)
         : passingScrollOffset(pageTop, lines.enter, lines.leave, target);
       scrollPageTo(top, behavior);
+      // A page that is put somewhere at once shows the scene as it is there, not on its way there.
+      if (behavior !== "smooth") follower.jump(read());
     };
 
     const drivers = new Map<Element, () => void>();
@@ -218,6 +226,8 @@ export function SceneScrollTrack({ scenes, kind = "hold", travel = 0.85, chrome 
     };
     bindFigures();
     track.addEventListener(SCENE_READY_EVENT, bindFigures);
+    // Tells whoever keeps the reader's place that these scenes can now be reached by their progress.
+    track.dispatchEvent(new CustomEvent(SCENE_BOUND_EVENT, { bubbles: true }));
 
     return () => {
       track.removeEventListener(SCENE_READY_EVENT, bindFigures);
@@ -234,20 +244,29 @@ export function SceneScrollTrack({ scenes, kind = "hold", travel = 0.85, chrome 
 
   // A drawing that mounts inside a bound track starts at the progress the page is at. Where scroll
   // does not drive it, it keeps its own default.
+  const around = useContext(SceneStartContext);
   const startOf = useCallback((id: SceneId) => {
+    if (!enabled) return around?.(id);
     const index = order.current.indexOf(id);
     return mode === "static" || index === -1 ? undefined : sharedProgress(runtime.current.value, order.current.length)[index];
-  }, [mode]);
+  }, [enabled, around, mode]);
 
   const ratio = Math.max(...scenes.map((id) => sceneSizes[id][1] / sceneSizes[id][0]));
-  const style = {
+  const style = enabled ? {
     "--track-travel": travel * scenes.length,
     "--scene-ratio": Math.round(ratio * 10000) / 10000,
     "--scene-chrome": `${chrome}rem`,
-  } as CSSProperties;
+  } as CSSProperties : undefined;
 
   return (
-    <div ref={trackRef} className={styles.track} data-scroll-track={sceneKey} data-track-kind={kind} data-scroll-mode={mode} style={style}>
+    <div
+      ref={trackRef}
+      className={styles.track}
+      data-scroll-track={enabled ? sceneKey : undefined}
+      data-track-kind={enabled ? kind : undefined}
+      data-scroll-mode={enabled ? mode : undefined}
+      style={style}
+    >
       <div ref={heldRef} className={className ? `${styles.held} ${className}` : styles.held}>
         <SceneStartContext value={startOf}>{children}</SceneStartContext>
       </div>

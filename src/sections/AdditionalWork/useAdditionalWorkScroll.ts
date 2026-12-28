@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useRef } from "react";
 import { createFollower } from "../../motion/follower";
+import { RAIL_HOLD_QUERY, WIDE_LAYOUT_QUERY } from "../../motion/layoutMode";
 import { scrollPageTo } from "../../motion/scrollPageTo";
 import {
   approachedProgress, approachedScrollOffset, currentTrack, windowedProgress, windowedStretch, type TrackMetrics,
 } from "../../motion/scrollTrack";
 import { smallViewportHeight } from "../../motion/viewportHeight";
 import { watchScroll } from "../../motion/watchScroll";
-import { SCENE_READY_EVENT, registerSceneScrollDriver, sceneControllerFor } from "../../scenes/sceneControllers";
+import {
+  SCENE_BOUND_EVENT, SCENE_READY_EVENT, registerReachableScene, registerSceneScrollDriver, sceneControllerFor,
+} from "../../scenes/sceneControllers";
 import { additionalScenes, sceneSizes, type SceneId } from "../../scenes/scenes.registry";
+import type { AdditionalProjectId } from "./additionalWork.types";
+
+/** "away": the list is not in the window. "there": it is. "read": and the visitor has moved the page since the rail began to follow it. */
+export type ListPresence = "away" | "there" | "read";
 
 interface UseAdditionalWorkScrollOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
@@ -15,6 +22,8 @@ interface UseAdditionalWorkScrollOptions {
   enabled: boolean;
   /** Called with the index of the project whose example scroll has reached. */
   onActive: (index: number) => void;
+  /** Called when the visitor comes to the list or leaves it, and when they first do something there. */
+  onPresence: (presence: ListPresence) => void;
   /** Runs the binding again when it changes: the rows were laid out anew (another language). */
   layoutKey: string;
 }
@@ -25,10 +34,8 @@ const ratioOf = (id: SceneId) => sceneSizes[id][1] / sceneSizes[id][0];
 const TALLEST_RATIO = Math.max(...Object.values(additionalScenes).map(ratioOf));
 /** What a rail panel holds besides its drawing, in rem: the project's name above the figure, and the figure's own text. */
 const RAIL_TEXT = 26;
-/** The least width a drawing is given, in rem, however low the window (the same as for a held figure). */
-const LEAST_DRAWING = 18;
-/** The width in rem a drawing keeps at least while the whole example, closing note included, is fitted to the window. */
-const COMFORTABLE_DRAWING = 24;
+/** The least width a drawing is given, in rem, however low the window. */
+const LEAST_DRAWING = 17;
 /** Width in rem below which a drawing shows its short labels and its key: the width at which a figure does so by itself. */
 const COMPACT_DRAWING = 30;
 /** Pixels kept free under an example that is fitted to the window. */
@@ -47,6 +54,8 @@ const PLAY_TO = 0.7;
 
 /** Milliseconds after a card was chosen in which the examples between here and there are passed over. */
 const JUMP_TIMEOUT = 1800;
+/** The inputs by which a visitor moves the page or chooses a card. */
+const USE_INPUTS = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
 
 /**
  * Beside the list, scroll picks the example and plays it. Every project row
@@ -56,12 +65,24 @@ const JUMP_TIMEOUT = 1800;
  * next row takes over. Choosing a card scrolls to where its example shows its
  * first step, so the scroll position stays the only owner of what is shown.
  */
-export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutKey }: UseAdditionalWorkScrollOptions) {
-  const report = useRef(onActive);
+export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, onPresence, layoutKey }: UseAdditionalWorkScrollOptions) {
+  const report = useRef({ onActive, onPresence });
   useEffect(() => {
-    report.current = onActive;
+    report.current = { onActive, onPresence };
   });
-  const runtime = useRef({ value: 0, goTo: null as ((index: number) => void) | null, fit: null as (() => void) | null });
+  const runtime = useRef({ value: 0, touched: false, goTo: null as ((index: number) => void) | null, fit: null as (() => void) | null });
+
+  // The example in the rail counts as the visitor's own only once they have moved the page while it follows.
+  useEffect(() => {
+    if (!enabled) return;
+    const state = runtime.current;
+    state.touched = false;
+    const touch = () => {
+      state.touched = true;
+    };
+    USE_INPUTS.forEach((input) => window.addEventListener(input, touch, { passive: true, capture: true }));
+    return () => USE_INPUTS.forEach((input) => window.removeEventListener(input, touch, { capture: true }));
+  }, [enabled]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -76,6 +97,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
 
     let holdAt = 0;
     let active = -1;
+    let presence: ListPresence | null = null;
     // The card the visitor chose, while the page is still scrolling to it.
     let pending: number | null = null;
     let pendingTimer = 0;
@@ -100,8 +122,31 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
     // the card stands still. The first card comes up together with the rail: its example waits for both.
     const approachOf = (index: number, track: TrackMetrics) => (index === 0 ? 0 : track.held);
 
+    // The window may already have changed to a layout without a rail: until this is taken down, the rows
+    // stand elsewhere, and what they say is not what the visitor was looking at. The question is put
+    // anew for every size of the window: a query that was made before can still give the old answer here.
+    let measuredFor = "";
+    let inRail = true;
+    const railIsShown = () => {
+      const size = `${window.innerWidth} ${window.innerHeight}`;
+      if (size !== measuredFor) {
+        measuredFor = size;
+        inRail = window.matchMedia(WIDE_LAYOUT_QUERY).matches && window.matchMedia(RAIL_HOLD_QUERY).matches;
+      }
+      return inRail;
+    };
+
     const update = (immediate = false) => {
+      if (!railIsShown()) return;
       const tracks = metrics();
+      // At the list: its first card has come well into the window and its last has not left it.
+      const last = tracks[tracks.length - 1];
+      const here = tracks[0].top < window.innerHeight * 0.6 && last.top + last.height > 0;
+      const now = !here ? "away" : state.touched ? "read" : "there";
+      if (now !== presence) {
+        presence = now;
+        report.current.onPresence(now);
+      }
       const index = currentTrack(tracks);
       // On the way to a chosen card nothing in between is shown.
       if (pending !== null && index !== pending) return;
@@ -110,7 +155,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
       if (index !== active) {
         active = index;
         follower.jump(target);
-        report.current(index);
+        report.current.onActive(index);
       } else if (immediate) {
         follower.jump(target);
       } else {
@@ -135,7 +180,14 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
       const track = metrics()[index];
       if (!track) return;
       scrollPageTo(approachedScrollOffset(track.top + window.scrollY, track, approachOf(index, track), windowedStretch(progress, PLAY_FROM, PLAY_TO)), behavior);
+      // A page that is put somewhere at once shows the example as it is there.
+      if (behavior !== "smooth") update(true);
     };
+    // Each project's example can be reached, also while the rail shows another.
+    const forgetReachable = items.map((item, index) => {
+      const id = additionalScenes[item.dataset.exampleTrack as AdditionalProjectId];
+      return registerReachableScene(id, "full", { scrollToProgress: (progress, behavior = "smooth") => scrollToTrack(index, progress, behavior) });
+    });
     state.goTo = (index) => {
       clearPending();
       if (index !== active) {
@@ -150,9 +202,9 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
 
     // The rail stays in place for the whole list, so its example has to fit the window: what does not
     // fit could not be scrolled to. An example's text needs the rail's width, so only the drawing gives
-    // way: it takes the height the window leaves after the whole example. Where that would make it
-    // uncomfortably small, the example's closing note is left to hang below the window (as under a
-    // held figure) and the drawing takes what the window leaves down to the step controls.
+    // way: it takes the height the window leaves after the whole example, closing note included. Only where
+    // that would make it smaller than a drawing is ever shown, the note is left to hang below the window
+    // and the drawing takes what the window leaves down to the step controls.
     // The limit is noted on the panel, where the stylesheet reads it, and so outlives a drawing that
     // replaces its placeholder.
     const fitDrawing = () => {
@@ -172,7 +224,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
       const least = LEAST_DRAWING * rem;
       const whole = fitTo(figure.getBoundingClientRect().bottom);
       const controls = figure.querySelector("[data-scene-essential]");
-      const keepsNote = whole >= Math.min(full, COMFORTABLE_DRAWING * rem) || !controls;
+      const keepsNote = whole >= Math.min(full, least) || !controls;
       const width = Math.min(full, Math.max(least, keepsNote ? whole : fitTo(controls.getBoundingClientRect().bottom)));
       const limit = width < full ? `${width}px` : "";
       const noted = panel.style.getPropertyValue("--drawing-width");
@@ -221,7 +273,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
     const railObserver = "ResizeObserver" in window && sticky ? new ResizeObserver(fitDrawing) : null;
     if (sticky) railObserver?.observe(sticky);
 
-    // The example in the rail is driven from here: its step buttons scroll within the track of the row in play.
+    // The example in the rail is driven from here: its step buttons scroll within the track of its own row.
     const drivers = new Map<Element, () => void>();
     const bindFigure = () => {
       // An example that has left the rail is let go.
@@ -231,9 +283,10 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
         drivers.delete(bound);
       });
       const figure = shownFigure();
-      if (figure && !drivers.has(figure)) {
+      const track = items.findIndex((item) => item.dataset.exampleTrack === figure?.closest<HTMLElement>("[data-rail-panel]")?.dataset.railPanel);
+      if (figure && track !== -1 && !drivers.has(figure)) {
         drivers.set(figure, registerSceneScrollDriver(figure, {
-          scrollToProgress: (progress, behavior = "smooth") => scrollToTrack(Math.max(0, active), progress, behavior),
+          scrollToProgress: (progress, behavior = "smooth") => scrollToTrack(track, progress, behavior),
         }));
       }
       fitDrawing();
@@ -241,6 +294,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
     };
     bindFigure();
     rail.addEventListener(SCENE_READY_EVENT, bindFigure);
+    rail.dispatchEvent(new CustomEvent(SCENE_BOUND_EVENT, { bubbles: true }));
     // The rail can show an example again that never left the page (the scroll turned back while it
     // faded out): no drawing is mounted then, so the example is fitted and painted when the rail shows it.
     state.fit = bindFigure;
@@ -249,6 +303,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
       rail.removeEventListener(SCENE_READY_EVENT, bindFigure);
       inputs.forEach((input) => window.removeEventListener(input, release));
       drivers.forEach((unregister) => unregister());
+      forgetReachable.forEach((forget) => forget());
       clearPending();
       follower.kill();
       unwatch();

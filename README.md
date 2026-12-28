@@ -55,12 +55,18 @@ and flagship project case studies.
 - A reader keeps their place. A case study reopens where it was left after a
   reload, Back or Forward (the place is kept with the page's own history entry,
   so two visits to one address each have theirs), and every page stays at the
-  text or the example being read when the window crosses a breakpoint, a tablet
-  is turned or the motion preference changes.
+  text or the example being read, at the step it had, when the window crosses a
+  breakpoint, a tablet is turned, the motion preference changes or another
+  language is chosen. An example keeps the keyboard focus on its controls there.
 - Additional Work cards can be used anywhere to show their example. Beside the
   list (from 1100 px, in a window tall enough to show an example whole) scroll
   picks the example and plays it, and a card used with the keyboard moves the
-  focus to its example; below that width the example opens under its card.
+  focus to its example; below that width the example opens under its card. The
+  example in play stays the chosen one when the layout changes, and one that was
+  closed by hand stays closed.
+- The layout follows the text size set in the browser: every breakpoint is given
+  in em (1 em is 16 px by default; the px values in this file are those), so
+  larger text gets the layout of a narrower window instead of running off its edge.
 - Two drawings are moved by hand: a before-and-after figure on the thesis page
   (one invented group of buildings, original and generalized) and the layer
   comparison on the SE4G page. Their divider can be dragged, moved with the
@@ -119,13 +125,14 @@ and flagship project case studies.
   `scrollPageTo.ts` scrolls to a step or a card, and `revealHeldFocus.ts` brings
   a focused control of a held block into view.
   `siteHeaderState.ts` and `scrollMemory.ts` hold the tested header visibility,
-  current-section, scroll-restoration, and history rules; `readingAnchor.ts` keeps
-  the block being read in view when the language changes on a text page.
+  current-section, scroll-restoration, and history rules; `readingAnchor.ts` picks
+  the text block that is being read.
   `readingPlace.ts` is the tested description of a reader's place (text block,
   example and its progress, offset) and of the ways back to it; `placeKeeper.ts`
-  notes that place once the page has stopped moving and returns to it after a
-  change of layout, and `ProjectCaseStudy/useCaseStudyPlace.ts` keeps it in the
-  history entry of a case study.
+  notes that place once the page has stopped moving, or when the visitor presses
+  something, and returns to it after a change of layout or language, and
+  `ProjectCaseStudy/useCaseStudyPlace.ts` keeps it in the history entry of a case
+  study.
 - `src/geometry/polygon.ts` and `contours.ts` hold the polygon and contour helpers
   the drawings are computed with.
 - `docs/visual-assets-audit.md` records the asset inventory, the earlier

@@ -163,8 +163,8 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
         const internalArtwork = [points, gridLines, vectorPaths, rasterCells, dataRows, modelEdges, modelNodes].flat();
 
         const showStaticFinal = () => {
-          const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
-          const isTabletViewport = window.matchMedia("(min-width: 768px) and (max-width: 1199px)").matches;
+          const isMobileViewport = window.matchMedia("(max-width: 47.99875em)").matches;
+          const isTabletViewport = window.matchMedia("(min-width: 48em) and (max-width: 74.99875em)").matches;
           section.dataset.motionMode = "static";
           completeCoordinateIntro();
           gsap.set(
@@ -198,11 +198,11 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
         matchMedia.add(
           {
             reduced: "(prefers-reduced-motion: reduce)",
-            short: "(max-height: 559px)",
-            desktop: "(min-width: 1200px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)",
-            compactDesktop: "(min-width: 1200px) and (min-height: 560px) and (max-height: 649px) and (prefers-reduced-motion: no-preference)",
-            tablet: "(min-width: 768px) and (max-width: 1199px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)",
-            mobile: "(max-width: 767px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)",
+            short: "(max-height: 34.99875em)",
+            desktop: "(min-width: 75em) and (min-height: 40.625em) and (prefers-reduced-motion: no-preference)",
+            compactDesktop: "(min-width: 75em) and (min-height: 35em) and (max-height: 40.62375em) and (prefers-reduced-motion: no-preference)",
+            tablet: "(min-width: 48em) and (max-width: 74.99875em) and (min-height: 35em) and (prefers-reduced-motion: no-preference)",
+            mobile: "(max-width: 47.99875em) and (min-height: 35em) and (prefers-reduced-motion: no-preference)",
           },
           (mediaContext) => {
             const conditions = mediaContext.conditions;
@@ -452,7 +452,7 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
       };
     };
 
-    const staticExperienceRequested = window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 559px)").matches || saveData;
+    const staticExperienceRequested = window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 34.99875em)").matches || saveData;
 
     if (staticExperienceRequested) {
       section.dataset.motionMode = "static";

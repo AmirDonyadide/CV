@@ -70,9 +70,9 @@ export function useWhatIBuildTimeline({ sectionRef }: UseWhatIBuildTimelineOptio
       media.add(
         {
           reduced: "(prefers-reduced-motion: reduce)",
-          desktop: "(min-width: 1100px) and (prefers-reduced-motion: no-preference)",
-          tablet: "(min-width: 700px) and (max-width: 1099px) and (prefers-reduced-motion: no-preference)",
-          mobile: "(max-width: 699px) and (prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 68.75em) and (prefers-reduced-motion: no-preference)",
+          tablet: "(min-width: 43.75em) and (max-width: 68.74875em) and (prefers-reduced-motion: no-preference)",
+          mobile: "(max-width: 43.74875em) and (prefers-reduced-motion: no-preference)",
         },
         (mediaContext) => {
           const conditions = mediaContext.conditions;

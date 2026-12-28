@@ -316,7 +316,7 @@
   color: var(--accent);
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 74.99875em) {
   .projectSequence {
     grid-template-columns: minmax(27rem, 1.1fr) minmax(23rem, 0.9fr);
     gap: 3rem;
@@ -324,7 +324,7 @@
 }
 
 /* The exact complement of the width from which the stage is mounted (layoutMode.ts). */
-@media (width < 1100px) {
+@media (max-width: 68.74875em) {
   .sectionHeader {
     min-height: auto;
     padding: 5.5rem var(--page-gutter) 4.5rem;
@@ -393,7 +393,7 @@
   }
 }
 
-@media (max-width: 699px) {
+@media (max-width: 43.74875em) {
   .projectStory {
     padding-bottom: 4.5rem;
   }

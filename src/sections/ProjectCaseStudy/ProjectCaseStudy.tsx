@@ -115,27 +115,31 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
           data-hero-mode={heroHold.mode}
           style={{ "--hero-held-height": heroHold.height > 0 ? `${heroHold.height}px` : "100svh", "--hero-hold-limit": `${heroHold.limit}px` } as CSSProperties}
         >
-          <div className={styles.heroCopy} data-case-reveal>
-            <p className={styles.caseMeta}>
-              <span>{project.number}</span>
-              <span>{project.shortTitle}</span>
-            </p>
-            <h1 itemProp="name">{project.title}</h1>
-            <p className={styles.context}>{project.context}</p>
-            <p className={styles.summary} itemProp="abstract">{project.summary}</p>
-            <div className={styles.heroLinks}>
-              {project.links.map((link, index) => (
-                <a
-                  key={link.href}
-                  className={index === 0 ? styles.primaryAction : styles.textAction}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span>{link.label}</span>
-                  <Icon name="arrow-up-right" />
-                </a>
-              ))}
+          {/* A held block may be held as far as the box around it. The column gives it the row it shares with the
+              example, so the title is let go with the example and does not run over the links below. */}
+          <div className={styles.heroColumn}>
+            <div className={styles.heroCopy} data-case-reveal>
+              <p className={styles.caseMeta}>
+                <span>{project.number}</span>
+                <span>{project.shortTitle}</span>
+              </p>
+              <h1 itemProp="name">{project.title}</h1>
+              <p className={styles.context}>{project.context}</p>
+              <p className={styles.summary} itemProp="abstract">{project.summary}</p>
+              <div className={styles.heroLinks}>
+                {project.links.map((link, index) => (
+                  <a
+                    key={link.href}
+                    className={index === 0 ? styles.primaryAction : styles.textAction}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span>{link.label}</span>
+                    <Icon name="arrow-up-right" />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -240,23 +244,19 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               </div>
             ) : null}
 
-            {wide ? (
-              // Side by side, the two examples are held together. Those that scroll drives play one
-              // after the other; one that is moved by hand can be moved for as long as they are held.
-              <SceneScrollTrack scenes={scrollDriven} className={styles.examplesGrid}>
-                {laterScenes.map((id) => <SceneExample key={id} id={id} locale={locale} heading="h3" />)}
-              </SceneScrollTrack>
-            ) : (
-              <div className={styles.examplesGrid}>
-                {laterScenes.map((id) => (handDriven.has(id) ? (
-                  <SceneExample key={id} id={id} locale={locale} heading="h3" />
-                ) : (
-                  <SceneScrollTrack key={id} scenes={[id]}>
-                    <SceneExample id={id} locale={locale} heading="h3" />
-                  </SceneScrollTrack>
-                )))}
-              </div>
-            )}
+            {/* Side by side the two examples are held together and play one after the other; below each
+                other each is held by itself. The markup is the same in both, so crossing from one to the
+                other keeps the figures, their steps and the focus. One that is moved by hand belongs to no
+                track of its own: it can be moved for as long as it is in view. */}
+            <SceneScrollTrack scenes={scrollDriven} enabled={wide} className={styles.examplesGrid}>
+              {laterScenes.map((id) => (handDriven.has(id) ? (
+                <SceneExample key={id} id={id} locale={locale} heading="h3" />
+              ) : (
+                <SceneScrollTrack key={id} scenes={[id]} enabled={!wide}>
+                  <SceneExample id={id} locale={locale} heading="h3" />
+                </SceneScrollTrack>
+              )))}
+            </SceneScrollTrack>
           </section>
 
           <section className={styles.linksSection} data-case-reveal aria-labelledby="project-links-title">

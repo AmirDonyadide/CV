@@ -15,7 +15,7 @@ import { additionalScenes } from "../../scenes/scenes.registry";
 import type { Locale } from "../Hero/hero.types";
 import { additionalWorkCopy } from "./additionalWork.copy";
 import type { AdditionalProject, AdditionalProjectId } from "./additionalWork.types";
-import { useAdditionalWorkScroll } from "./useAdditionalWorkScroll";
+import { useAdditionalWorkScroll, type ListPresence } from "./useAdditionalWorkScroll";
 import styles from "./AdditionalWork.module.css";
 
 interface AdditionalWorkProps {
@@ -166,9 +166,24 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
   const [openId, setOpenId] = useState<AdditionalProjectId | null>(null);
   // The example that is closing in place, kept mounted until its panel has closed.
   const [closingId, setClosingId] = useState<AdditionalProjectId | null>(null);
-  // The project scroll has reached, where scroll picks the example.
+  // The project scroll has reached, where scroll picks the example, and whether the visitor is at the list.
   const [scrollIndex, setScrollIndex] = useState(0);
+  const [presence, setPresence] = useState<ListPresence>("away");
+  // True once the visitor has closed an example in place, until they choose one again: a change of layout opens none for them.
+  const [closedByHand, setClosedByHand] = useState(false);
   const firstId = copy.projects[0].id;
+  // Where scroll no longer picks the example (a narrower or lower window, reduced motion), the one in
+  // play becomes the visitor's choice if they came to it there themselves: it stays in the rail, or opens
+  // under its card. Otherwise the one they had chosen before stays. And where scroll starts to pick it,
+  // the open one is the one it starts from.
+  const [scrolledBefore, setScrolledBefore] = useState(scrolled);
+  if (scrolledBefore !== scrolled) {
+    setScrolledBefore(scrolled);
+    const inPlay = copy.projects[scrollIndex]?.id;
+    const theirs = presence === "read" && (panel === "rail" || !closedByHand);
+    if (!scrolled && inPlay && (theirs || (panel === "rail" && presence === "there" && openId === null))) setOpenId(inPlay);
+    if (scrolled && openId) setScrollIndex(copy.projects.findIndex((project) => project.id === openId));
+  }
   const shownId = scrolled ? copy.projects[scrollIndex]?.id ?? firstId : shownExample(panel, openId, firstId);
   const shownProject = copy.projects.find((project) => project.id === shownId);
 
@@ -196,7 +211,9 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
     }
     setScrollIndex(index);
   }, []);
-  const { goTo, startProgress, fitRail } = useAdditionalWorkScroll({ sectionRef, enabled: scrolled, onActive: reach, layoutKey: locale });
+  const { goTo, startProgress, fitRail } = useAdditionalWorkScroll({
+    sectionRef, enabled: scrolled, onActive: reach, onPresence: setPresence, layoutKey: locale,
+  });
 
   useLayoutEffect(() => {
     // The example that has just entered the rail is fitted to the window before it is first painted.
@@ -252,6 +269,7 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
 
   const choose = useCallback((project: AdditionalProject, index: number, row: HTMLElement, byKeyboard: boolean) => {
     if (scrolled) {
+      setClosedByHand(false);
       dropWanted();
       if (byKeyboard && shownId === project.id) {
         regionRef.current?.focus({ preventScroll: true });
@@ -281,6 +299,7 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
     const before = row.getBoundingClientRect().top;
     const closes = openId === project.id;
     flushSync(() => {
+      setClosedByHand(closes);
       setClosingId(closes && !reducedMotion ? project.id : null);
       setOpenId((open) => nextOpenExample(panel, shownExample(panel, open, firstId), project.id));
     });
