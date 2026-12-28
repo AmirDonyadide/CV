@@ -1,0 +1,347 @@
+/* "From orbit to the bridge". Graphite, off-white and cool greys draw the place, cyan what leads
+   through it, and amber only the connection that does not work. The drawing scales as a whole;
+   --pen makes its lines stronger where it is small. */
+.shell {
+  --pen: 1;
+  --route-ink: #5cd6f7;
+  width: 100%;
+  height: 100%;
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The globe grows past the drawing's edge while it fades: a straight cut through it would show. */
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* From orbit */
+.globe { stroke: none; }
+
+.rim {
+  stroke: #93b8c2;
+  stroke-width: calc(var(--pen) * 1.5px);
+}
+
+.air {
+  stroke: #27434e;
+  stroke-width: 1px;
+}
+
+.graticule {
+  stroke: #5b7a88;
+  stroke-width: calc(var(--pen) * 0.8px);
+  opacity: 0.46;
+}
+
+.landMass { fill: rgb(127 182 194 / 0.1); }
+
+.dots {
+  stroke: #7fa9b2;
+  stroke-width: calc(var(--pen) * 1.8px);
+}
+
+.coast {
+  stroke: #bcd8dc;
+  stroke-width: calc(var(--pen) * 1.1px);
+}
+
+.orbitBehind {
+  stroke: #6b8a96;
+  stroke-width: calc(var(--pen) * 1.2px);
+  stroke-dasharray: 4 6;
+}
+
+.trail {
+  stroke: var(--accent);
+  stroke-width: calc(var(--pen) * 1.9px);
+}
+
+.frameGround { fill: #0c161b; }
+
+.frameRing {
+  stroke: #74b9c9;
+  stroke-width: calc(var(--pen) * 1.35px);
+}
+
+.frameTicks {
+  stroke: var(--route-ink);
+  stroke-width: calc(var(--pen) * 1.7px);
+}
+
+.beam {
+  stroke: var(--accent);
+  stroke-width: calc(var(--pen) * 1.1px);
+}
+
+.spot {
+  stroke: var(--route-ink);
+  stroke-width: calc(var(--pen) * 1.1px);
+  opacity: 0.8;
+}
+
+.mast {
+  stroke: #dfe9eb;
+  stroke-width: 3.4px;
+}
+
+.panel {
+  fill: #143440;
+  stroke: var(--accent);
+  stroke-width: calc(var(--pen) * 1.5px);
+}
+
+.panelCells {
+  stroke: var(--accent);
+  stroke-width: calc(var(--pen) * 0.85px);
+  opacity: 0.8;
+}
+
+.dish {
+  fill: #54727c;
+  stroke: #dfe9eb;
+  stroke-width: calc(var(--pen) * 1.2px);
+}
+
+.body {
+  fill: #223d47;
+  stroke: #dfe9eb;
+  stroke-width: calc(var(--pen) * 1.6px);
+}
+
+.sensor {
+  fill: #0d1b22;
+  stroke: #dfe9eb;
+  stroke-width: calc(var(--pen) * 1.2px);
+}
+
+.eye {
+  fill: #0c1820;
+  stroke: #dfe9eb;
+  stroke-width: calc(var(--pen) * 1.3px);
+}
+
+.eyeCore { fill: var(--route-ink); }
+
+/* River valley */
+.ground { stroke: none; }
+
+.landEdge {
+  stroke: #7a9faa;
+  stroke-width: calc(var(--pen) * var(--far, 1) * 1.35px);
+}
+
+.sheet {
+  stroke: #7fa3ad;
+  stroke-width: calc(var(--pen) * 0.8px);
+  opacity: 0.16;
+}
+
+.sideLeft { fill: #14262d; }
+.sideRight { fill: #0c171c; }
+
+.sideLeft,
+.sideRight {
+  stroke: #56737e;
+  stroke-width: calc(var(--pen) * 1.2px);
+}
+
+.strata {
+  stroke: #3f606c;
+  stroke-width: calc(var(--pen) * 0.9px);
+}
+
+.water { fill: #154559; }
+
+/* The cut through the water, in the light the two sides of the block stand in. */
+.mouthLeft { fill: #123848; }
+.mouthRight { fill: #0c2733; }
+
+.mouthLeft,
+.mouthRight {
+  stroke: #41808f;
+  stroke-width: calc(var(--pen) * 0.9px);
+}
+
+.banks {
+  stroke: #5fb2c5;
+  stroke-width: calc(var(--pen) * var(--far, 1) * 1.5px);
+}
+
+.bankShade {
+  stroke: #0d3040;
+  stroke-width: 5px;
+}
+
+.ripples {
+  stroke: #86c8da;
+  stroke-width: calc(var(--pen) * 1.15px);
+  opacity: 0.8;
+}
+
+.lowland {
+  stroke: #7fa9b3;
+  stroke-width: calc(var(--pen) * 0.85px);
+  opacity: 0.24;
+}
+
+.roadCasing {
+  stroke: #54747f;
+  stroke-width: 13px;
+}
+
+.roadSurface {
+  stroke: #121f26;
+  stroke-width: 10.6px;
+}
+
+.roadLine {
+  stroke: #6d8d97;
+  stroke-width: calc(var(--pen) * 1.1px);
+  stroke-dasharray: 5 6;
+}
+
+.rock { stroke: none; }
+.tint { fill: rgb(152 207 218 / 0.09); }
+
+.contour {
+  stroke: #a6cdd5;
+  stroke-width: calc(var(--pen) * 1.2px);
+}
+
+.contourFine {
+  stroke: #74a5af;
+  stroke-width: calc(var(--pen) * 0.85px);
+  opacity: 0.85;
+}
+
+.ridge {
+  stroke: #c3dde2;
+  stroke-width: calc(var(--pen) * 1.35px);
+}
+
+.house {
+  --wall-ink: #86a9b3;
+  --window: #a9cbd1;
+  stroke: var(--wall-ink);
+  stroke-width: calc(var(--pen) * 1.1px);
+}
+
+.houseMarked {
+  --wall-ink: #7fd3ea;
+  --window: #9cebff;
+}
+
+.wallLeft { fill: #234450; }
+.wallRight { fill: #122a33; }
+.roof { fill: #4a6c78; }
+.roofEdge { fill: #1d3740; }
+.houseMarked .roof { fill: #4794a6; }
+
+.windows {
+  stroke: var(--window);
+  stroke-width: calc(var(--pen) * 1.7px);
+  stroke-linecap: butt;
+}
+
+.tree {
+  fill: #23494a;
+  stroke: #74a89e;
+  stroke-width: calc(var(--pen) * 1.05px);
+}
+
+/* Across the river */
+.deck {
+  fill: #1c323b;
+  stroke: #86b0bb;
+  stroke-width: calc(var(--pen) * 1.1px);
+}
+
+.bridgeSide {
+  fill: #2a4c58;
+  stroke: #a4ccd5;
+  stroke-width: calc(var(--pen) * 1.2px);
+}
+
+.arch {
+  stroke: #cbe4e8;
+  stroke-width: calc(var(--pen) * 1.5px);
+}
+
+.rail {
+  stroke: #b5d6dd;
+  stroke-width: calc(var(--pen) * 1.15px);
+}
+
+.straightLine {
+  stroke: #ffc277;
+  stroke-width: calc(var(--pen) * 1.5px);
+  stroke-dasharray: 5 6.5;
+}
+
+.routeCasing,
+.route {
+  stroke-dasharray: calc(var(--route) * 1px) calc(var(--route) * 1px + 40px);
+}
+
+.routeCasing {
+  stroke: #08202a;
+  stroke-width: calc(var(--pen) * 8.6px);
+}
+
+.route {
+  stroke: var(--route-ink);
+  stroke-width: calc(var(--pen) * 4.4px);
+}
+
+.routeHead {
+  fill: #ecfdff;
+  stroke: var(--route-ink);
+  stroke-width: 1.6px;
+}
+
+.start { color: var(--route-ink); }
+
+.halo {
+  fill: currentColor;
+  opacity: 0.075;
+}
+
+.markerRing {
+  stroke: currentColor;
+  stroke-width: calc(var(--pen) * 1.1px);
+  opacity: 0.75;
+}
+
+.arrival {
+  stroke: currentColor;
+  stroke-width: calc(var(--pen) * 1.5px);
+}
+
+.markerDot {
+  fill: currentColor;
+  stroke: #08151b;
+  stroke-width: 2px;
+}
+
+.markerCore { fill: #f4feff; }
+
+/* A small drawing gets stronger lines and leaves out what would only blur: every second circle of
+   dots, the contour lines between the strong ones, and a third of the trees. */
+@media (max-width: 47.99875em) {
+  .shell { --pen: 1.5; }
+  .fineDetail { display: none; }
+  .windows { stroke-width: 2px; }
+}
+
+/* The scene is told in its own colours: with forced colours it keeps them, with the ground they were made for. */
+@media (forced-colors: active) {
+  .shell {
+    background: #0b0d0f;
+    forced-color-adjust: none;
+  }
+}

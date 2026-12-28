@@ -5,6 +5,7 @@ import {
   type SiteHeaderState,
 } from "../../motion/siteHeaderState";
 import type { HeroNavigationTarget } from "./hero.types";
+import { heroStandsStill } from "./useHeroTimeline";
 
 interface SiteHeaderView {
   pastHero: boolean;
@@ -27,12 +28,12 @@ const sectionTargets: ReadonlyArray<readonly [sectionId: string, target: HeroNav
 const ACTIVE_SECTION_PROBE = 0.4;
 
 export function useSiteHeader(heroRef: React.RefObject<HTMLElement | null>) {
-  const [view, setView] = useState<SiteHeaderView>({
+  const [view, setView] = useState<SiteHeaderView>(() => ({
     pastHero: false,
     hidden: false,
-    introAvailable: true,
+    introAvailable: !heroStandsStill(),
     activeTarget: null,
-  });
+  }));
   const heldRef = useRef(false);
 
   useEffect(() => {
@@ -78,10 +79,14 @@ export function useSiteHeader(heroRef: React.RefObject<HTMLElement | null>) {
     window.addEventListener("wheel", release, { passive: true });
     window.addEventListener("touchstart", release, { passive: true });
     window.addEventListener("keydown", release);
+    // The intro also comes and goes with a preference that changes while the page stands still.
+    const modes = new MutationObserver(schedule);
+    if (heroRef.current) modes.observe(heroRef.current, { attributes: true, attributeFilter: ["data-motion-mode"] });
     schedule();
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
+      modes.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("wheel", release);

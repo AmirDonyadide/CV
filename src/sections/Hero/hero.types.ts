@@ -26,5 +26,8 @@ export interface HeroCopy {
   exploreWork: string;
   downloadCv: string;
   scrollHint: string;
-  metadataStates: Array<[state: string, label: string]>;
+  /** The three parts of the hero's scene, in order. */
+  phases: readonly [orbit: string, valley: string, bridge: string];
+  /** What the scene shows, in one or two sentences, for a reader who cannot see it. */
+  illustration: string;
 }

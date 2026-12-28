@@ -16,7 +16,9 @@
   position: relative;
   width: 100%;
   height: 100svh;
-  min-height: 640px;
+  /* A window of 35em is the lowest one that tells the story (see the short-window layout below): the
+     whole first screen has to fit into it. */
+  min-height: 560px;
   overflow: clip;
   background: var(--graphite);
 }
@@ -207,183 +209,6 @@
   display: none;
 }
 
-.stageShell {
-  position: absolute;
-  top: clamp(1.5rem, 3vh, 2rem);
-  right: clamp(0rem, 0.5vw, 0.5rem);
-  left: clamp(0rem, 0.5vw, 0.5rem);
-  height: min(55vh, 34rem);
-  transform-origin: center;
-}
-
-.stage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.stage path,
-.stage circle,
-.stage rect {
-  vector-effect: non-scaling-stroke;
-}
-
-.stage path,
-.stage rect,
-.stage circle {
-  stroke: #aab1b5;
-  stroke-width: 1;
-}
-
-.stage circle,
-.stage rect {
-  fill: transparent;
-}
-
-.accentFill {
-  fill: var(--accent) !important;
-  stroke: var(--accent) !important;
-}
-
-.accentStroke,
-.accentNode {
-  stroke: var(--accent) !important;
-}
-
-.accentNode {
-  fill: var(--graphite) !important;
-  stroke-width: 2 !important;
-}
-
-.accentRaster {
-  fill: rgba(69, 191, 230, 0.22) !important;
-  stroke: var(--accent) !important;
-}
-
-.accentSelection {
-  fill: rgba(69, 191, 230, 0.2) !important;
-  stroke: var(--accent) !important;
-}
-
-.sequenceArrows {
-  color: var(--muted);
-  opacity: 0.44;
-}
-
-.mobileSequenceArrows {
-  opacity: 0;
-}
-
-.sequenceArrows path {
-  fill: none;
-  stroke: currentColor;
-}
-
-.layerCoordinate {
-  opacity: 0.52;
-}
-
-.layerPoints {
-  opacity: 0.48;
-}
-
-.layerPoints circle {
-  fill: #c1c7ca;
-  stroke: none;
-}
-
-.layerGrid {
-  opacity: 0.56;
-}
-
-.layerGrid path {
-  stroke: #6e777d;
-  stroke-width: 0.8;
-}
-
-.layerSpatial {
-  opacity: 0.58;
-}
-
-.layerSpatial .rasterGrid {
-  stroke: #6e777d;
-  stroke-width: 0.8;
-}
-
-.layerSpatial .rasterCell {
-  fill: rgba(214, 221, 224, 0.12);
-  stroke: rgba(214, 221, 224, 0.28);
-}
-
-.layerSpatial .layerDot {
-  fill: #c1c7ca;
-  stroke: none;
-}
-
-.layerSpatial .routeNode {
-  fill: var(--graphite);
-}
-
-.layerData {
-  opacity: 0.6;
-}
-
-.layerData > rect {
-  stroke: #788187;
-}
-
-.layerModel {
-  opacity: 0.65;
-}
-
-.layerModel circle {
-  fill: var(--graphite);
-}
-
-.layerSystem {
-  opacity: 0.92;
-}
-
-.layerSystem path,
-.layerSystem rect,
-.layerSystem circle {
-  stroke: #7f898f;
-}
-
-.systemOuter {
-  stroke: #b7bec2 !important;
-  stroke-width: 1.2 !important;
-}
-
-.hero[data-motion-mode="static"] .layerCoordinate {
-  transform: translateX(-53px);
-}
-
-.hero[data-motion-mode="static"] .layerPoints {
-  transform: translateX(-101px);
-}
-
-.hero[data-motion-mode="static"] .layerGrid {
-  transform: translateX(-124px);
-}
-
-.hero[data-motion-mode="static"] .layerSpatial {
-  transform: translateX(-56px);
-}
-
-.hero[data-motion-mode="static"] .layerData {
-  transform: translateX(-32px);
-}
-
-.hero[data-motion-mode="static"] .layerModel {
-  transform: translateX(101px);
-}
-
-.hero[data-motion-mode="static"] .layerSystem {
-  transform: translateX(68px);
-}
-
 .identity {
   position: absolute;
   bottom: clamp(3rem, 7.4vh, 4.75rem);
@@ -485,52 +310,97 @@
   color: var(--graphite);
 }
 
+/* The scene stands beside the name, in the part of the window the name leaves free. */
+.stageShell {
+  position: absolute;
+  top: clamp(4.25rem, 8.5vh, 6rem);
+  right: 0;
+  bottom: clamp(5.25rem, 11vh, 7.5rem);
+  left: 40.5%;
+  animation: scene-enter 700ms ease 60ms both;
+}
+
+@keyframes scene-enter {
+  from {
+    opacity: 0;
+  }
+}
+
 .metadata {
   position: absolute;
   right: clamp(1.5rem, 3.4vw, 3.5rem);
   bottom: clamp(2.25rem, 5vh, 4.1rem);
   z-index: 9;
-  width: min(15rem, 24vw);
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: 0.75rem;
   min-height: 3.25rem;
   color: #929ba0;
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: clamp(var(--label-size), 0.72vw, 0.8rem);
   letter-spacing: 0.055em;
+  line-height: 1.4;
   text-transform: uppercase;
-}
-
-.metadata p {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 5.7rem 1fr;
-  gap: 0.8rem;
-  margin: 0;
-  opacity: 0;
-  transform-origin: right center;
-  visibility: hidden;
-}
-
-.metadata strong {
-  color: var(--accent);
-  font-weight: 500;
   white-space: nowrap;
 }
 
-.metadata .metadataFinal {
+.phases {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.phaseMarks {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.phaseMarks i {
+  width: 1.3rem;
+  height: 2px;
+  background: #48606a;
+  transition: background-color 180ms ease;
+}
+
+.hero[data-phase="0"] .phaseMarks i:nth-child(1),
+.hero[data-phase="1"] .phaseMarks i:nth-child(-n + 2),
+.hero[data-phase="2"] .phaseMarks i {
+  background: var(--accent);
+}
+
+/* The three names stand in one place. The old one is gone before the new one comes. */
+.phaseNames {
+  display: grid;
+  justify-items: end;
+}
+
+.phaseNames strong {
+  grid-area: 1 / 1;
+  color: var(--accent);
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 90ms ease;
+}
+
+.hero[data-phase="0"] .phaseNames strong:nth-child(1),
+.hero[data-phase="1"] .phaseNames strong:nth-child(2),
+.hero[data-phase="2"] .phaseNames strong:nth-child(3) {
   opacity: 1;
-  visibility: visible;
+  transition: opacity 140ms ease 90ms;
+}
+
+/* A scene that stands still has a name, but no steps to count. */
+.hero[data-motion-mode="static"] .phaseMarks {
+  display: none;
 }
 
 /* A first-screen cue that the sequence advances on scroll; it leaves on the first scroll intent. */
 .scrollHint {
-  position: absolute;
-  top: 1.75rem;
-  left: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  white-space: nowrap;
   opacity: 0;
   animation: scroll-hint-enter 480ms ease 1100ms forwards;
 }
@@ -541,9 +411,13 @@
   animation: scroll-hint-nudge 1800ms ease-in-out 1600ms infinite;
 }
 
-.hero[data-coordinate-intro="complete"] .scrollHint,
+.hero[data-scroll-cue="done"] .scrollHint,
 .hero[data-motion-mode="static"] .scrollHint {
   opacity: 0;
+  animation: none;
+}
+
+.hero[data-scroll-cue="done"] .scrollHint svg {
   animation: none;
 }
 
@@ -564,92 +438,9 @@
   }
 }
 
-.hero[data-motion-mode="pending"] .layerPoints,
-.hero[data-motion-mode="pending"] .layerGrid,
-.hero[data-motion-mode="pending"] .layerSpatial,
-.hero[data-motion-mode="pending"] .layerData,
-.hero[data-motion-mode="pending"] .layerModel,
-.hero[data-motion-mode="pending"] .layerSystem,
-.hero[data-motion-mode="pending"] .sequenceArrows,
-.hero[data-motion-mode="pending"] .mobileSequenceArrows {
-  opacity: 0;
-}
-
-.hero[data-motion-mode="pending"] .layerCoordinate {
-  opacity: 1;
-  transform: translateX(672px);
-}
-
-.hero[data-motion-mode="pending"] [data-state-artwork="coordinate"] {
-  transform: scale(1.18);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.hero [data-coordinate-mark] {
-  opacity: 0;
-  transform: scale(0.36);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: coordinate-establish 560ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
-}
-
-.hero[data-motion-mode="static"] [data-coordinate-mark] {
-  opacity: 1;
-  transform: none;
-  animation: none;
-}
-
-.hero[data-coordinate-intro="complete"] [data-coordinate-mark] {
-  opacity: 1;
-  transform: none;
-  animation: none;
-}
-
-@keyframes coordinate-establish {
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.hero[data-motion-mode="pending"] .metadata p {
-  opacity: 0;
-  visibility: hidden;
-}
-
-.hero[data-motion-mode="pending"] .metadata p:first-child {
-  opacity: 1;
-  visibility: visible;
-}
-
-.boundary {
-  position: relative;
-  height: 1px;
-  background: var(--hairline);
-}
-
-.boundary span {
-  position: absolute;
-  inset: 0;
-}
-
 @media (max-width: 74.99875em) {
-  .stageShell {
-    top: 5rem;
-    right: 1rem;
-    left: 1rem;
-    height: min(46vh, 26rem);
-  }
-
   .identity {
     width: min(44rem, 76vw);
-  }
-
-  /* Wide enough for the longest state name beside its number: "Strukturierte Daten", which used to run off the window. */
-  .metadata {
-    right: 1.5rem;
-    width: 15.5rem;
   }
 }
 
@@ -745,12 +536,6 @@
 }
 
 @media (max-width: 47.99875em) {
-  /* 560px is where the short-screen layout below takes over, so a 568px-high
-     phone shows the whole first screen instead of losing its last 32px. */
-  .viewport {
-    min-height: 560px;
-  }
-
   .header {
     padding: 1.15rem 1rem;
   }
@@ -774,31 +559,10 @@
     font-size: var(--label-size);
   }
 
-  /* On a phone the stage is the band between the state label and the name.
-     The tallest artwork (the system window) covers 418 of the drawing's 620
-     units around row 381, so the drawing is 148% of the band high and hangs
-     with that row on the band's centre line. Nothing can then reach the label
-     or the name, whatever the screen height or the language. Wide phones stop
-     at the size the drawing had before. */
-  .stageShell {
-    top: 8.5rem;
-    right: 0;
-    left: 0;
-    height: calc(max(57vh, 18rem) - 9.25rem);
-  }
-
-  .stage {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: auto;
-    height: min(148%, calc((100vw + 36rem) * 0.3875));
-    aspect-ratio: 1600 / 620;
-    transform: translate(-50%, -61.45%);
-  }
-
-  .hero[data-motion-mode="static"] .stageShell {
-    transform: scale(0.46);
+  .metadata {
+    right: 1rem;
+    gap: 0.45rem;
+    font-size: var(--label-size);
   }
 
   .identity {
@@ -840,25 +604,12 @@
     padding: 0.65rem 0.85rem;
     font-size: var(--label-size);
   }
-
-  .metadata {
-    top: 5.9rem;
-    right: 1rem;
-    bottom: auto;
-    width: min(14rem, calc(100vw - 2rem));
-    font-size: var(--label-size);
-  }
-
-  .metadata p {
-    grid-template-columns: 4.75rem 1fr;
-    gap: 0.5rem;
-  }
 }
 
-/* With the scroll sequence the phone layout is a column: the stage takes the
-   space the identity leaves, so the band always ends above the name. The
-   identity keeps its place, 1.25rem above the bottom edge. */
-@media (max-width: 47.99875em) and (min-height: 35em) and (prefers-reduced-motion: no-preference) {
+/* On a phone and on an upright tablet the hero is a column: the scene takes the space the name
+   leaves, so it always ends above it. The name keeps its place at the lower edge. The drawing has
+   empty margins, which may reach over the sides of a narrow window. */
+@media (max-width: 47.99875em) and (min-height: 35em), (max-aspect-ratio: 1 / 1) and (min-height: 35em) {
   .viewport {
     display: flex;
     flex-direction: column;
@@ -866,20 +617,33 @@
 
   .stageShell {
     position: relative;
-    top: auto;
+    inset: auto;
+    order: -1;
     flex: 1 1 0;
-    height: auto;
     min-height: 0;
-    margin-top: 8.5rem;
+    margin: 6.5rem -3.4% 0;
   }
 
   .identity {
     position: relative;
-    right: auto;
     bottom: auto;
     left: auto;
     flex: none;
-    margin: 0.75rem 1rem 1.25rem;
+    margin: 0.5rem clamp(1.5rem, 3.4vw, 3.5rem) clamp(3rem, 7.4vh, 4.75rem);
+  }
+}
+
+@media (max-width: 47.99875em) and (min-height: 35em) {
+  .identity {
+    right: auto;
+    margin: 0.5rem 1rem 1.25rem;
+  }
+}
+
+/* On the shortest phones the scene starts high: the cue moves up to stay clear of the globe. */
+@media (max-width: 47.99875em) and (max-height: 37.49875em) {
+  .metadata {
+    top: 5.35rem;
   }
 }
 
@@ -902,71 +666,38 @@
   }
 }
 
-@media (max-height: 34.99875em), (prefers-reduced-motion: reduce) {
-  .hero[data-motion-mode="pending"] [data-coordinate-mark] {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-
-  .hero[data-motion-mode="pending"] .identity,
-  .hero[data-motion-mode="pending"] .actions,
-  .hero[data-motion-mode="pending"] .layerPoints,
-  .hero[data-motion-mode="pending"] .layerGrid,
-  .hero[data-motion-mode="pending"] .layerSpatial,
-  .hero[data-motion-mode="pending"] .layerData,
-  .hero[data-motion-mode="pending"] .layerModel,
-  .hero[data-motion-mode="pending"] .layerSystem,
-  .hero[data-motion-mode="pending"] .sequenceArrows {
-    opacity: initial;
-    transform: none;
-  }
-
-  .hero[data-motion-mode="pending"] .metadata p:first-child {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .hero[data-motion-mode="pending"] .metadata .metadataFinal {
-    opacity: 1;
-    visibility: visible;
-  }
-
+/* A very low window has no height for a story: the finished scene stands beside the name, or below
+   it where there is no width either, and the page grows with its text. The name and the two actions
+   always come first. */
+@media (max-height: 34.99875em) {
   .viewport {
+    display: flex;
+    align-items: flex-end;
     height: auto;
     min-height: 100svh;
-    overflow: hidden;
   }
 
   .stageShell {
-    opacity: 0.72;
+    top: 3.75rem;
+    right: 0.5rem;
+    bottom: 1rem;
+    left: 54%;
+  }
+
+  .metadata {
+    display: none;
   }
 
   .identity {
     position: relative;
     bottom: auto;
-    padding-top: max(57vh, 18rem);
-    padding-bottom: 2rem;
-  }
-}
-
-@media (max-height: 34.99875em) {
-  .stageShell {
-    top: 3.25rem;
-    right: 1rem;
-    left: 54%;
-    height: min(30vh, 9rem);
-    opacity: 0.52;
-  }
-
-  .identity {
-    width: min(40rem, 62vw);
-    padding-top: clamp(8.5rem, 37vh, 10rem);
-    padding-bottom: 1.25rem;
+    left: auto;
+    width: min(40rem, 54vw);
+    margin: 5rem 0 1.25rem clamp(1.5rem, 3.4vw, 3.5rem);
   }
 
   .identity h1 {
-    font-size: clamp(2.45rem, 7vw, 5rem);
+    font-size: clamp(2.45rem, 6.4vw, 5rem);
   }
 
   .role,
@@ -981,25 +712,84 @@
   }
 }
 
-/* On a short, narrow screen the state label sits top right; the overview goes
-   below it, not through it. */
-@media (max-height: 34.99875em) and (max-width: 53.18625em) {
+/* A phone on its side: the actions take the whole width under the name and the scene. */
+@media (max-height: 34.99875em) and (max-width: 47.99875em) {
   .stageShell {
-    top: 7.25rem;
+    top: 4.25rem;
+    right: 0;
+    bottom: 4.75rem;
+    left: 58%;
   }
-}
 
-@media (max-width: 47.99875em) and (max-height: 34.99875em),
-  (max-width: 47.99875em) and (prefers-reduced-motion: reduce) {
   .identity {
     right: auto;
-    left: auto;
+    flex: 1;
     width: auto;
-    margin-inline: 1rem;
+    margin: 4.75rem 1rem 1rem;
+  }
+
+  .identity h1,
+  .role,
+  .tagline {
+    max-width: 56%;
+  }
+
+  .role {
+    font-size: clamp(0.95rem, 2.9vw, 1.15rem);
   }
 }
 
-.layerCoordinate circle:not(.accentFill) { fill: var(--graphite); }
+@media (max-height: 34.99875em) and (max-width: 29.99875em) {
+  .viewport {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
 
-.stage path { fill: none; }
-.stage .layerSpatial .rasterCell { fill: rgba(214, 221, 224, 0.12); }
+  .stageShell {
+    position: relative;
+    inset: auto;
+    height: clamp(9rem, 60vw, 16rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .identity {
+    flex: none;
+  }
+
+  .identity h1,
+  .role,
+  .tagline {
+    max-width: none;
+  }
+
+  .role {
+    font-size: clamp(0.95rem, 4vw, 1.15rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageShell {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) and (min-width: 48em) and (min-aspect-ratio: 1 / 1) {
+  /* There the scene has a ground of its own, which must not run under the tagline. */
+  .stageShell {
+    left: 48%;
+  }
+}
+
+@media (forced-colors: active) {
+  .phaseMarks i {
+    background: GrayText;
+    forced-color-adjust: none;
+  }
+
+  .hero[data-phase="0"] .phaseMarks i:nth-child(1),
+  .hero[data-phase="1"] .phaseMarks i:nth-child(-n + 2),
+  .hero[data-phase="2"] .phaseMarks i {
+    background: Highlight;
+  }
+}

@@ -93,10 +93,12 @@ export function useInitialHashRestoration() {
           const target = targetId ? document.getElementById(targetId) : null;
           if (targetId && !target && storedScroll === null) return;
 
+          // The name stands in the hero's pinned part: it is reached where "Skip to main content" leads, at the sequence's end.
+          const holding = target?.closest("#hero") ? ScrollTrigger.getAll().find((trigger) => trigger.pin?.contains(target)) : undefined;
           window.scrollTo({
             top: resolveRestoredScroll({
               storedScroll,
-              targetTop: target ? target.getBoundingClientRect().top + window.scrollY : null,
+              targetTop: holding ? holding.end - 1 : target ? target.getBoundingClientRect().top + window.scrollY : null,
               maximumScroll: document.documentElement.scrollHeight - window.innerHeight,
             }),
             behavior: "auto",

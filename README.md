@@ -9,8 +9,12 @@ and flagship project case studies.
 
 ## Features
 
-- Cinematic Hero that moves from a coordinate through spatial data, modelling,
-  and a usable software system.
+- “From orbit to the bridge”: the Hero is one continuous, scroll-driven SVG scene
+  in three parts. A satellite looks at two places on the globe, the place grows
+  into a valley whose river cuts the straight line between them, and the route
+  takes the bridge. It is a schematic, invented place, runs backwards as it runs
+  forwards, and shows its finished picture where nothing should move (reduced
+  motion, saved data, very low windows).
 - Continuous “What I Build” workflow connecting spatial information, data and
   intelligence, and software systems without a card grid.
 - Scroll-driven Selected Work sequence with one illustrated example and a technical
@@ -41,8 +45,9 @@ and flagship project case studies.
 - Locally served Geologica and Manrope webfonts.
 - Inline critical global styles, local font preloads, and route-specific chunk
   hints for faster first rendering without third-party requests.
-- Deferred GSAP loading: the Hero starts after first-paint idle time or immediate
-  user intent, while later timelines initialize only near their sections.
+- The Hero's name and actions stand in the HTML itself and are painted before any
+  script runs; its scene is drawn with the first render. Later timelines
+  initialize only near their sections.
 - Thirteen illustrated examples in place of project imagery: three per case
   study (the first is the page's hero) and one per Additional Work project.
   Each is an original inline-SVG drawing of invented geometry with four named
@@ -95,7 +100,12 @@ and flagship project case studies.
 
 - `index.html` contains the Vite entry point, SEO metadata, structured data, and
   a no-script Hero fallback.
-- `src/sections/Hero/` contains the navigation, SVG scene, and GSAP timeline.
+- `src/sections/Hero/` contains the navigation, the scene and its timeline.
+  `hero.model.ts` is the whole story as a pure function of progress (camera,
+  timing, phases), `hero.globe.ts` and `hero.coastlines.ts` draw the globe,
+  `hero.valley.ts` holds the land, its relief with hidden lines removed, the
+  river, the bridge and the route. `HeroStage.tsx` renders the SVG once;
+  `useHeroTimeline.ts` pins the hero and writes only the values that change.
 - `src/sections/WhatIBuild/` contains the semantic capability workflow,
   responsive SVG compositions, and lighter scroll timeline.
 - `src/sections/SelectedWork/` contains the flagship homepage sequence.

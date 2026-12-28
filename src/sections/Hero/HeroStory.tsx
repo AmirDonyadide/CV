@@ -1,14 +1,15 @@
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { SkipLink } from "../../components/a11y/SkipLink";
 import { contactDetails } from "../../data/contact";
 import { contactCopy } from "../Contact/contact.copy";
 import { heroCopy } from "./hero.copy";
+import { phaseAt } from "./hero.model";
 import type { Locale } from "./hero.types";
 import { HeroIdentity } from "./HeroIdentity";
 import { HeroMetadata } from "./HeroMetadata";
 import { HeroNavigation } from "./HeroNavigation";
 import { HeroStage } from "./HeroStage";
-import { useHeroTimeline } from "./useHeroTimeline";
+import { heroStandsStill, useHeroTimeline } from "./useHeroTimeline";
 import styles from "./Hero.module.css";
 
 /** "Skip intro" leaves the hero sequence and lands on the first content section. */
@@ -27,6 +28,8 @@ export function HeroStory({ locale, onLocaleChange, mainRef, children }: HeroSto
   const viewportRef = useRef<HTMLDivElement>(null);
   const { navigateTo, skipIntro } = useHeroTimeline({ sectionRef, viewportRef });
   const copy = heroCopy[locale];
+  // Where the scene does not move, it is drawn complete from the first picture on.
+  const [initialProgress] = useState(() => (heroStandsStill() ? 1 : 0));
 
   useLayoutEffect(() => {
     document.getElementById("hero-prepaint")?.remove();
@@ -51,18 +54,21 @@ export function HeroStory({ locale, onLocaleChange, mainRef, children }: HeroSto
           ref={sectionRef}
           className={styles.hero}
           data-motion-mode="pending"
-          data-coordinate-intro="pending"
+          data-scroll-cue="pending"
+          data-phase={phaseAt(initialProgress)}
           aria-labelledby="hero-title"
         >
           <div ref={viewportRef} className={styles.viewport}>
-            <HeroStage />
             <HeroIdentity
               copy={copy}
               cvHref={contactDetails.cv.href}
               cvDetail={contactCopy[locale].downloadDetail}
               onExploreWork={() => navigateTo("projects")}
             />
-            <HeroMetadata labels={copy.metadataStates} scrollHint={copy.scrollHint} />
+            <div className={styles.stageShell} data-stage-shell>
+              <HeroStage label={copy.illustration} initialProgress={initialProgress} />
+            </div>
+            <HeroMetadata phases={copy.phases} scrollHint={copy.scrollHint} />
           </div>
         </section>
         {children}

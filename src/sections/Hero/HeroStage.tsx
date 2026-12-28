@@ -1,237 +1,208 @@
-import { coordinateMark } from "../../geometry/coordinateMark";
-import { polylinePath, resolveEdges, segmentPath } from "../../geometry/geometry";
-import {
-  HERO_GRID_STEP,
-  HERO_SYSTEM_HEADER,
-  HERO_SYSTEM_SIDEBAR,
-  coordinateCenter,
-  gridCenter,
-  heroDataFrame,
-  heroDataRows,
-  heroGrid,
-  heroSystemFrame,
-  heroSystemPane,
-  heroSystemRows,
-  layerBoundary,
-  layerOutlines,
-  layerPoints,
-  layerRoute,
-  overviewArrows,
-  rasterCells,
-  rasterGridLines,
-} from "./hero.geometry";
-import styles from "./Hero.module.css";
+import { useId, useState, type CSSProperties } from "react";
+import { nodeProps } from "../../scenes/paint";
+import { GLOBE, drawGlobe } from "./hero.globe";
+import { HERO_VIEW, ORBIT, heroModel } from "./hero.model";
+import { BRIDGE, PLAN_FLAT, ROUTE_LENGTH, SHADE, drawValley, houses, standingOrder, trees } from "./hero.valley";
+import styles from "./HeroStage.module.css";
 
-const points = [
-  [276, 300], [294, 274], [314, 316], [334, 288], [352, 338], [370, 258], [389, 306], [408, 281],
-  [426, 326], [445, 267], [466, 310], [486, 285], [506, 342], [320, 354], [346, 374], [382, 360],
-  [414, 382], [450, 356], [478, 378], [300, 402], [336, 424], [372, 408], [404, 438], [438, 414],
-  [470, 445], [502, 408], [278, 448], [314, 468], [352, 456], [390, 478], [428, 462], [466, 486],
-];
+// The parts that never change are drawn once, however often the page is visited.
+let art: { globe: ReturnType<typeof drawGlobe>; valley: ReturnType<typeof drawValley> } | undefined;
+const drawArt = () => (art ??= { globe: drawGlobe(), valley: drawValley() });
 
-const modelPoints = [
-  [968, 292], [1026, 270], [1086, 308], [948, 370], [1020, 360], [1098, 390], [980, 448], [1055, 455],
-];
+/** Houses and trees from the back of the land to the front, so what stands nearer covers what stands behind it. */
+const standing = standingOrder();
 
-const modelEdges = [
-  [0, 1], [1, 2], [0, 3], [0, 4], [1, 4], [2, 4], [2, 5], [3, 4], [4, 5], [3, 6],
-  [4, 6], [4, 7], [5, 7], [6, 7],
-];
+const PANEL_CELLS = "M-12 24H12M-12 33H12M-12 42H12M-12 51H12M0 16V60";
 
-const modelNodes = Object.fromEntries(modelPoints.map(([x,y], index) => [String(index), {point:{x,y},radius:index===4?8:6}]));
-const modelConnections = resolveEdges(modelNodes, modelEdges.map(([from,to]) => ({from:String(from),to:String(to)})));
-const desktopArrows = overviewArrows(false);
-const mobileArrows = overviewArrows(true);
-const mark = coordinateMark();
-const gridColumns = heroGrid.width / HERO_GRID_STEP + 1;
-const gridRows = heroGrid.height / HERO_GRID_STEP + 1;
-const system = heroSystemFrame;
+interface HeroStageProps {
+  /** What the picture shows, for a reader who cannot see it. */
+  label: string;
+  /** Progress of the first picture: 0 for the start of the story, 1 for its end. */
+  initialProgress: number;
+}
 
-export function HeroStage() {
+/**
+ * The hero's scene. React draws it once, at `initialProgress`; from then on
+ * useHeroTimeline writes the values that change straight to the nodes that
+ * carry a key (see scenes/paint.ts), so scrolling never renders it again.
+ */
+export function HeroStage({ label, initialProgress }: HeroStageProps) {
+  const id = useId();
+  const [{ globe, valley }] = useState(drawArt);
+  const [frame] = useState(() => heroModel(initialProgress));
+  const node = (key: string) => nodeProps(key, frame[key]);
+  const url = (name: string) => `url(#${id}${name})`;
+  const { bridge } = valley;
+
   return (
-    <div className={styles.stageShell} data-stage-shell aria-hidden="true">
-      <svg className={styles.stage} viewBox="0 0 1600 620" role="presentation" focusable="false">
+    <div className={styles.shell} role="img" aria-label={label}>
+      <svg
+        className={styles.stage}
+        viewBox={`0 0 ${HERO_VIEW.width} ${HERO_VIEW.height}`}
+        aria-hidden="true"
+        focusable="false"
+        style={{ "--route": ROUTE_LENGTH } as CSSProperties}
+      >
         <defs>
-          <clipPath id="system-viewport-clip">
-            <rect {...heroSystemPane} />
-          </clipPath>
+          <radialGradient id={`${id}globe`} cx=".34" cy=".2" r=".86">
+            <stop stopColor="#1e3640" />
+            <stop offset=".72" stopColor="#101b21" />
+            <stop offset="1" stopColor="#0b1014" />
+          </radialGradient>
+          <linearGradient id={`${id}ground`} x1=".2" y1="0" x2=".8" y2="1">
+            <stop stopColor="#172d35" />
+            <stop offset="1" stopColor="#0f1f26" />
+          </linearGradient>
+          <linearGradient id={`${id}rock`} x1=".25" y1="0" x2=".7" y2="1">
+            <stop stopColor="#4a7f8b" />
+            <stop offset=".45" stopColor="#28505b" />
+            <stop offset="1" stopColor="#152c34" />
+          </linearGradient>
+          <radialGradient id={`${id}beam`} gradientUnits="userSpaceOnUse" cx="640" cy="190" r="330">
+            <stop stopColor="#45bfe6" stopOpacity=".08" />
+            <stop offset="1" stopColor="#45bfe6" stopOpacity=".42" />
+          </radialGradient>
+          <linearGradient id={`${id}shade`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BRIDGE.front * PLAN_FLAT} y2={(BRIDGE.front + SHADE) * PLAN_FLAT}>
+            <stop stopColor="#06141b" stopOpacity=".62" />
+            <stop offset="1" stopColor="#06141b" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id={`${id}land`}><path d={valley.land} /></clipPath>
         </defs>
 
-        <g className={styles.sequenceArrows} data-layer="arrows">
-          {desktopArrows.map(d => <path key={d} d={d} />)}
+        <g {...node("orbit")}>
+          <ellipse className={styles.orbitBehind} cx={GLOBE.x} cy={GLOBE.y} rx={ORBIT.halfLength} ry={ORBIT.halfWidth} transform={`rotate(${ORBIT.lean} ${GLOBE.x} ${GLOBE.y})`} />
+        </g>
+        <g {...node("globe")}>
+          <circle className={styles.air} cx={GLOBE.x} cy={GLOBE.y} r={GLOBE.radius + 6} />
+          <circle className={styles.globe} cx={GLOBE.x} cy={GLOBE.y} r={GLOBE.radius} fill={url("globe")} />
+          <path className={styles.graticule} d={globe.graticule} />
+          <path className={styles.landMass} d={globe.land} fillRule="evenodd" />
+          <path className={styles.dots} d={globe.dots[0]} />
+          <path className={`${styles.dots} ${styles.fineDetail}`} d={globe.dots[1]} />
+          <path className={styles.coast} d={globe.coast} />
+          <circle className={styles.rim} cx={GLOBE.x} cy={GLOBE.y} r={GLOBE.radius} />
+        </g>
+        <g data-node="orbit"><path className={styles.trail} {...node("trail")} /></g>
+
+        <g {...node("frame")}>
+          <circle className={styles.frameGround} {...node("frame-ground")} />
+          <circle className={styles.frameRing} {...node("frame-ring")} />
+          <path className={styles.frameTicks} {...node("frame-ticks")} />
         </g>
 
-        <g className={`${styles.sequenceArrows} ${styles.mobileSequenceArrows}`} data-layer="mobile-arrows">
-          {mobileArrows.map(d => <path key={d} d={d} />)}
-        </g>
-
-        <g className={styles.layerCoordinate} data-layer="coordinate">
-          <g data-state-artwork="coordinate">
-            <g data-coordinate-mark>
-              <g transform={`translate(${coordinateCenter.x} ${coordinateCenter.y})`}>
-              <path d={mark.arms} />
-              <circle r={mark.ring} fill="var(--graphite)" />
-              <circle className={styles.accentFill} r={mark.centre} />
-              </g>
+        <g {...node("land")}>
+          <path className={styles.sideLeft} {...node("side-left")} />
+          <path className={styles.sideRight} {...node("side-right")} />
+          <path className={styles.strata} {...node("strata")} />
+          <path className={styles.mouthLeft} {...node("mouth-left")} />
+          <path className={styles.mouthRight} {...node("mouth-right")} />
+          <g {...node("plan")}>
+            <path className={styles.ground} d={valley.land} fill={url("ground")} />
+            <path className={styles.sheet} d={valley.sheet} />
+            <g clipPath={url("land")}>
+              <path className={styles.lowland} d={valley.lowland} />
+              <path className={styles.water} d={valley.water} />
+              <path className={styles.bankShade} d={valley.bankShade} />
+              <path className={styles.ripples} d={valley.ripples} />
+              <g {...node("bridge")}><path d={valley.bridgeShade} fill={url("shade")} /></g>
+              <path className={styles.banks} d={valley.banks} {...node("banks")} />
+            </g>
+            <path className={styles.landEdge} d={valley.land} {...node("land-edge")} />
+            <g {...node("road")}>
+              <path className={styles.roadCasing} d={valley.road} />
+              <path className={styles.roadSurface} d={valley.road} />
+              <path className={styles.roadLine} d={valley.road} />
             </g>
           </g>
-        </g>
 
-        <g className={styles.layerPoints} data-layer="points">
-          <g data-state-artwork="points">
-            {points.map(([cx, cy], index) => (
-              <circle
-                data-point
-                className={index === 8 ? styles.accentFill : undefined}
-                key={`${cx}-${cy}`}
-                cx={cx}
-                cy={cy}
-                r={index % 5 === 0 ? 3 : 2}
-              />
-            ))}
-          </g>
-        </g>
-
-        <g className={styles.layerGrid} data-layer="grid">
-          <g data-state-artwork="grid">
-            {Array.from({ length: gridColumns }, (_, index) => (
-              <path
-                data-grid-line
-                key={`v-${index}`}
-                d={`M${heroGrid.x + index * HERO_GRID_STEP} ${heroGrid.y}v${heroGrid.height}`}
-              />
-            ))}
-            {Array.from({ length: gridRows }, (_, index) => (
-              <path
-                data-grid-line
-                key={`h-${index}`}
-                d={`M${heroGrid.x} ${heroGrid.y + index * HERO_GRID_STEP}h${heroGrid.width}`}
-              />
-            ))}
-            <path
-              className={styles.accentStroke}
-              d={`M${gridCenter.x} ${heroGrid.y}v${heroGrid.height}M${heroGrid.x} ${gridCenter.y}h${heroGrid.width}`}
-            />
-            <circle className={styles.accentFill} cx={gridCenter.x} cy={gridCenter.y} r="3.5" />
-          </g>
-        </g>
-
-        <g className={styles.layerSpatial} data-layer="layers">
-          <g data-state-artwork="layers">
-            {/* Three planes: observations, vector features and a raster. The
-                outlines and grid are single paths with several subpaths, so the
-                reveal draws each group at once. */}
-            <path data-vector-path d={layerOutlines} />
-            <path data-vector-path d={layerBoundary} />
-            <path className={styles.accentStroke} data-vector-path d={polylinePath(layerRoute)} />
-            <path className={styles.rasterGrid} data-vector-path d={rasterGridLines} />
-            {rasterCells.map(({ d, accent }) => (
-              <path className={accent ? styles.accentRaster : styles.rasterCell} data-raster-cell key={d} d={d} />
-            ))}
-            {layerRoute.map(({ x, y }, index) => (
-              <circle
-                className={index === 2 ? styles.accentNode : styles.routeNode}
-                data-raster-cell
-                key={`route-${x}-${y}`}
-                cx={x}
-                cy={y}
-                r="3"
-              />
-            ))}
-            {layerPoints.map(({ x, y }, index) => (
-              <circle
-                className={index === 4 ? styles.accentFill : styles.layerDot}
-                data-raster-cell
-                key={`point-${x}-${y}`}
-                cx={x}
-                cy={y}
-                r={index % 3 === 0 ? 2.6 : 2}
-              />
-            ))}
-          </g>
-        </g>
-
-        <g className={styles.layerData} data-layer="data">
-          <g data-state-artwork="data">
-            <rect {...heroDataFrame} />
-            {heroDataRows.map((row) => (
-              <g data-data-row key={`data-row-${row.y}`}>
-                <rect
-                  className={"selected" in row ? styles.accentStroke : undefined}
-                  x={heroDataFrame.x + 14}
-                  y={row.y}
-                  width="18"
-                  height="18"
-                />
-                <path
-                  className={"selected" in row ? styles.accentStroke : undefined}
-                  d={`M${heroDataFrame.x + 46} ${row.y + 6}h${row.lines[0]}`}
-                />
-                <path d={`M${heroDataFrame.x + 46} ${row.y + 13}h${row.lines[1]}`} />
+          <g {...node("mountains")}>
+            {[0, 1].map((index) => (
+              <g key={index}>
+                <path className={styles.rock} {...node(`mountain-${index}-body`)} fill={url("rock")} />
+                <path className={styles.tint} {...node(`mountain-${index}-tint-0`)} />
+                <path className={styles.tint} {...node(`mountain-${index}-tint-1`)} />
+                <path className={`${styles.contourFine} ${styles.fineDetail}`} {...node(`mountain-${index}-fine`)} />
+                <path className={styles.contour} {...node(`mountain-${index}-strong`)} />
+                <path className={styles.ridge} {...node(`mountain-${index}-ridge`)} />
               </g>
             ))}
           </g>
-        </g>
 
-        <g className={styles.layerModel} data-layer="model">
-          <g data-state-artwork="model">
-            {modelConnections.map(({segment}) => segment && <path data-model-edge key={segmentPath(segment)} d={segmentPath(segment)} />)}
-            {Object.entries(modelNodes).map(([id, node]) => (
-              <circle data-model-node className={id === '4' ? styles.accentNode : undefined} key={id}
-                cx={node.point.x} cy={node.point.y} r={node.radius} />
-            ))}
+          <g {...node("town")}>
+            {standing.map(({ kind, index }) => {
+              if (kind === "tree") return <path key={`tree-${index}`} className={trees[index].extra ? `${styles.tree} ${styles.fineDetail}` : styles.tree} d={valley.tree} {...node(`tree-${index}`)} />;
+              const { left, right, roof, roofEdge } = valley.houses[index];
+              return (
+                <g key={`house-${index}`} className={houses[index].marked ? `${styles.house} ${styles.houseMarked}` : styles.house} {...node(`house-${index}`)}>
+                  <g {...node(`house-${index}-left`)}>
+                    <path className={styles.wallLeft} d={left.wall} />
+                    <path className={styles.windows} d={left.windows} />
+                  </g>
+                  <g {...node(`house-${index}-right`)}>
+                    <path className={styles.wallRight} d={right.wall} />
+                    <path className={styles.windows} d={right.windows} />
+                  </g>
+                  <g {...node(`house-${index}-roof`)}>
+                    <path className={styles.roof} d={roof} />
+                    {roofEdge ? <path className={styles.roofEdge} d={roofEdge} /> : null}
+                  </g>
+                </g>
+              );
+            })}
+          </g>
+
+          <g {...node("bridge")}>
+            <path className={styles.rail} d={bridge.backRail + bridge.backPosts} />
+            <path className={styles.deck} d={bridge.deck} />
+            <path className={styles.bridgeSide} d={bridge.side} />
+            <path className={styles.arch} d={bridge.arch} />
           </g>
         </g>
 
-        <g className={styles.layerSystem} data-layer="system">
-          <g data-state-artwork="system">
-            <rect className={styles.systemOuter} {...system} rx="8" />
-            <path
-              d={`M${system.x} ${heroSystemPane.y}h${system.width}M${heroSystemPane.x} ${heroSystemPane.y}v${heroSystemPane.height}M${heroSystemPane.x + heroSystemPane.width} ${heroSystemPane.y}v${heroSystemPane.height}`}
-            />
-            {[17, 29, 41].map((offset) => (
-              <circle key={offset} cx={system.x + offset} cy={system.y + HERO_SYSTEM_HEADER / 2} r="3" />
-            ))}
-            {/* Sidebar rows stay inside their sidebar: a checkbox and a label line. */}
-            {heroSystemRows.map((row) => (
-              <g key={`left-${row.y}`}>
-                <rect
-                  className={row.left.selected ? styles.accentStroke : undefined}
-                  x={system.x + 12}
-                  y={row.y}
-                  width="9"
-                  height="9"
-                  rx="1"
-                />
-                <path
-                  className={row.left.selected ? styles.accentStroke : undefined}
-                  d={`M${system.x + 28} ${row.y + 4.5}h${row.left.line}`}
-                />
-              </g>
-            ))}
-            <g clipPath="url(#system-viewport-clip)">
-              <path d="M1234 462c30-78 66-64 84-112 20-54 62-52 90-16 24 31 30 80 70 96" />
-              <path d="M1262 270c28 24 56 36 90 40 46 5 84 8 126 20" />
-              <path d="M1250 524c40-44 84-58 120-46 38 12 70 6 108-26" />
-              <path className={styles.accentSelection} d="M1326 352l52-24 40 42-22 59-58 8-32-48z" />
+        <g {...node("beam")}>
+          <path className={styles.beam} fill={url("beam")} {...node("beam-cone")} />
+          <ellipse className={styles.spot} {...node("beam-spot")} />
+        </g>
+        <line className={styles.straightLine} {...node("straight-line")} />
+
+        <g data-node="land" transform={String(frame.land.transform)}>
+          <g {...node("route")}>
+            <path className={styles.routeCasing} d={valley.route} {...node("route-line")} />
+            <path className={styles.route} d={valley.route} {...node("route-line")} />
+          </g>
+          <g {...node("parapet")}>
+            <path className={styles.rail} d={bridge.frontRail + bridge.frontPosts} />
+          </g>
+          <circle className={styles.routeHead} r="5" {...node("route-head")} />
+        </g>
+
+        <g className={styles.start} {...node("start")}>
+          <circle className={styles.halo} r="24" />
+          <circle className={styles.markerRing} r="15" />
+          <circle className={styles.markerDot} r="5.6" />
+          <circle className={styles.markerCore} r="2.3" />
+        </g>
+        <g {...node("destination")}>
+          <circle className={styles.halo} r="24" />
+          <circle className={styles.arrival} {...node("arrival")} />
+          <circle className={styles.markerRing} r="15" />
+          <circle className={styles.markerDot} r="5.6" />
+          <circle className={styles.markerCore} r="2.3" />
+        </g>
+
+        <g {...node("satellite")}>
+          <path className={styles.mast} d="M0 -17V17" />
+          {[1, -1].map((side) => (
+            <g key={side} transform={`scale(1 ${side})`}>
+              <path className={styles.panel} d="M-12 16H12V60H-12Z" />
+              <path className={styles.panelCells} d={PANEL_CELLS} />
             </g>
-            {heroSystemRows.map((row) => (
-              <g key={`right-${row.y}`}>
-                <rect
-                  className={row.right.selected ? styles.accentStroke : undefined}
-                  x={system.x + system.width - HERO_SYSTEM_SIDEBAR + 12}
-                  y={row.y}
-                  width="9"
-                  height="9"
-                  rx="1"
-                />
-                <path
-                  className={row.right.selected ? styles.accentStroke : undefined}
-                  d={`M${system.x + system.width - HERO_SYSTEM_SIDEBAR + 28} ${row.y + 4.5}h${row.right.line}`}
-                />
-              </g>
-            ))}
-          </g>
+          ))}
+          <path className={styles.dish} d="M13 -8Q22 -7 22 0T13 8" />
+          <path className={styles.body} d="M-9 -12H9L13 -8V8L9 12H-9L-13 8V-8Z" />
+          <path className={styles.sensor} d="M-13 -5L-19 -8V8L-13 5Z" />
+          <circle className={styles.eye} r="5" />
+          <circle className={styles.eyeCore} r="2.1" />
         </g>
       </svg>
     </div>

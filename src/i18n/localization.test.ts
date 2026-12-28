@@ -39,9 +39,10 @@ test("the pre-paint hero in index.html mirrors the mounted hero", () => {
     const copy = heroCopy[locale];
     const upper = (label: string) => label.toLocaleUpperCase(locale);
     const mirrored = [
-      ...[copy.work, copy.experience, copy.journey, copy.stack, copy.contact, copy.skipIntro, copy.quickCv].map(upper),
+      ...[copy.work, copy.experience, copy.journey, copy.stack, copy.contact, copy.quickCv].map(upper),
+      copy.skipIntro,
       copy.role, copy.tagline, copy.exploreWork, copy.downloadCv, contactCopy[locale].downloadDetail,
-      ...copy.metadataStates[0],
+      copy.phases[0],
     ];
     for (const text of mirrored) {
       // English is the static markup; German and Italian are swapped in by the inline script.
