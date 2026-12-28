@@ -137,7 +137,9 @@ and flagship project case studies.
   `formatNumber.ts` prints figure values with the page language's separators, and
   `localization.test.ts` keeps the three languages and the `index.html` mirrors in step.
 - `src/seo/` contains shared localized metadata, language alternates, and runtime SEO updates.
-- `src/motion/` contains the shared deferred-activation and lazy GSAP runtime helpers.
+- `src/motion/` contains the shared GSAP runtime, deferred activation, and what keeps
+  a visitor's place. `sectionRequests.ts` lets a section be asked for before its
+  script has arrived: the page goes there once, unless the visitor does something else.
   `scrollTrack.ts` is the tested arithmetic that turns a scroll position into a
   scene's progress, `follower.ts` joins wheel steps into one move, and
   `useHeldBlocks.ts` marks the blocks that fit the window and can be held.

@@ -2,6 +2,7 @@ import { hashTargetId } from "./hashTarget";
 import { useLayoutEffect } from "react";
 import { loadGsap } from "./loadGsap";
 import { resolveRestoredScroll, restoresPreviousPosition } from "./scrollMemory";
+import { sectionRequests } from "./sectionRequests";
 
 const STORAGE_PREFIX = "portfolio:hash-scroll:";
 
@@ -66,7 +67,10 @@ export function useInitialHashRestoration() {
     // Reloads and Back/Forward (for example returning from a case study when the
     // page is not served from the back/forward cache) resume where the visitor was.
     const storedScroll = isHistoryRestoration() ? readStoredScroll(locationKey) : null;
-    const shouldRestore = Boolean(targetId) || storedScroll !== null;
+    // The sections can come late. By then the visitor may have gone somewhere else in the page, or begun to
+    // scroll through it: what the page was opened at no longer counts, but a section they asked for does.
+    const mayRestore = () => storedScroll === null ? Boolean(targetId) && sectionRequests.isUntouched() : sectionRequests.isWhereItOpened();
+    const shouldRestore = mayRestore();
     const previousRestorationMode = window.history.scrollRestoration;
     const abortController = new AbortController();
     let active = true;
@@ -75,8 +79,8 @@ export function useInitialHashRestoration() {
 
     window.addEventListener("pagehide", storeCurrentScroll);
 
-    if (shouldRestore) {
-      window.history.scrollRestoration = "manual";
+    if (shouldRestore || sectionRequests.isWaiting()) {
+      if (shouldRestore) window.history.scrollRestoration = "manual";
 
       const restoreAfterLayout = async () => {
         await document.fonts.ready;
@@ -88,7 +92,7 @@ export function useInitialHashRestoration() {
 
         ScrollTrigger.refresh();
         const restore = () => {
-          if (!active) return;
+          if (!active || !mayRestore()) return;
 
           const target = targetId ? document.getElementById(targetId) : null;
           if (targetId && !target && storedScroll === null) return;
@@ -110,6 +114,8 @@ export function useInitialHashRestoration() {
           restore();
           secondFrame = window.requestAnimationFrame(() => {
             restore();
+            // By now the page has its full height, so the way to a section that was asked for early is right to the end.
+            if (active) sectionRequests.take()?.();
             // Hand later same-page Back/Forward steps back to the browser.
             if (active) window.history.scrollRestoration = previousRestorationMode;
           });

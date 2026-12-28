@@ -1,4 +1,4 @@
-import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -226,10 +226,12 @@ function copyPortfolioFiles(): Plugin {
     closeBundle() {
       const outputAssets = resolve("dist/assets");
       mkdirSync(outputAssets, { recursive: true });
-      // Fonts and the CV are the only files copied as they are. The projects'
+      // The CV and the fonts' licence are the only files copied as they are; the fonts themselves are
+      // written by Vite, under the one address that the page's styles and preloads share. The projects'
       // source imagery stays in the checkout and is never published;
       // src/geometry/published-media.test.ts and the media check after the build guard that.
-      cpSync(resolve("assets/fonts"), resolve(outputAssets, "fonts"), { recursive: true });
+      mkdirSync(resolve(outputAssets, "fonts"), { recursive: true });
+      copyFileSync(resolve("assets/fonts/OFL-Geologica.txt"), resolve(outputAssets, "fonts/OFL-Geologica.txt"));
       copyFileSync(
         resolve("assets/amirhossein-donyadidegan-cv.pdf"),
         resolve(outputAssets, "amirhossein-donyadidegan-cv.pdf"),
@@ -237,12 +239,7 @@ function copyPortfolioFiles(): Plugin {
       copyFileSync(resolve("CNAME"), resolve("dist/CNAME"));
       writeFileSync(resolve("dist/.nojekyll"), "");
 
-      const fontPreloads = [
-        '<link rel="preload" href="/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />',
-        '<link rel="preload" href="/assets/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />',
-      ].join("\n    ");
-      const indexHtml = readFileSync(resolve("dist/index.html"), "utf8")
-        .replace("</head>", `    ${fontPreloads}\n  </head>`);
+      const indexHtml = readFileSync(resolve("dist/index.html"), "utf8");
       pageRoutes.forEach((routePath) => {
         const routeResources = routeResourceLinks(chunks, routePath);
         supportedLocales.forEach((locale) => {
@@ -273,9 +270,13 @@ function inlineCriticalStyles(): Plugin {
   return {
     name: "inline-critical-styles",
     enforce: "pre",
-    transformIndexHtml(html) {
-      const globalStyles = readFileSync(resolve("src/styles/global.css"), "utf8");
-      return html.replace("</head>", `    <style data-critical>${globalStyles}</style>\n  </head>`);
+    transformIndexHtml: {
+      // Before Vite reads the page, so that the fonts named in here get the same address as their preloads.
+      order: "pre",
+      handler(html) {
+        const globalStyles = readFileSync(resolve("src/styles/global.css"), "utf8");
+        return html.replace("</head>", `    <style data-critical>${globalStyles}</style>\n  </head>`);
+      },
     },
   };
 }

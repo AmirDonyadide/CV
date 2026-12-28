@@ -1,29 +1,13 @@
 import gsap from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
+// The plugin for moving the page belongs to the first script: fetched with the first click, it let
+// the visitor scroll on for a round trip and then pulled them away.
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 export { gsap, ScrollTrigger };
 
-let scrollRuntimePromise: Promise<{
-  gsap: typeof import("gsap").default;
-  ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger;
-  ScrollToPlugin: typeof import("gsap/ScrollToPlugin").ScrollToPlugin;
-}> | null = null;
-
 export function loadGsap() {
   return Promise.resolve({ gsap, ScrollTrigger });
-}
-
-export function loadScrollGsap() {
-  scrollRuntimePromise ??= Promise.all([
-    loadGsap(),
-    import("gsap/ScrollToPlugin"),
-  ]).then(([runtime, scrollToPluginModule]) => {
-    const { ScrollToPlugin } = scrollToPluginModule;
-    runtime.gsap.registerPlugin(ScrollToPlugin);
-    return { ...runtime, ScrollToPlugin };
-  });
-
-  return scrollRuntimePromise;
 }

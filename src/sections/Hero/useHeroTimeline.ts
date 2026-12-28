@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ScrollTrigger as ScrollTriggerInstance } from "gsap/ScrollTrigger";
-import { gsap, loadScrollGsap, ScrollTrigger } from "../../motion/loadGsap";
+import { gsap, ScrollTrigger } from "../../motion/loadGsap";
 import { REDUCED_MOTION_QUERY } from "../../motion/layoutMode";
 import { historyMethodForHash } from "../../motion/scrollMemory";
+import { sectionRequests } from "../../motion/sectionRequests";
 import { collectNodes, paintFrame } from "../../scenes/paint";
 import { heroModel, phaseAt } from "./hero.model";
 import type { HeroNavigationTarget } from "./hero.types";
@@ -38,18 +39,21 @@ const CLOSING_HOLD = 0.13;
 /** Seconds the picture takes to catch up with the page: it joins the steps of a mouse wheel into one move. */
 const CATCH_UP = 0.28;
 
+/** How often a jump to a section may set out again if the section has moved while the page was on its way. */
+const LEGS = 3;
+
 const savesData = () => Boolean((navigator as NavigatorWithConnection).connection?.saveData);
 
 /** True where the scene does not move: reduced motion, a very low window, or a visitor who saves data. */
 export const heroStandsStill = () => window.matchMedia(`${REDUCED_MOTION_QUERY}, ${SHORT_WINDOW_QUERY}`).matches || savesData();
 
-function commitHash(hash: string) {
+/** Gives the page the address of a section. Returns whether that made a new entry in the history. */
+function commitHash(hash: string, replacesEntry: boolean) {
   const nextHash = `#${hash}`;
-  if (historyMethodForHash(window.location.hash, nextHash) === "push") {
-    window.history.pushState(null, "", nextHash);
-  } else {
-    window.history.replaceState(window.history.state, "", nextHash);
-  }
+  const isNew = !replacesEntry && historyMethodForHash(window.location.hash, nextHash) === "push";
+  if (isNew) window.history.pushState(null, "", nextHash);
+  else window.history.replaceState(window.history.state, "", nextHash);
+  return isNew;
 }
 
 // After a resize a visitor inside the sequence stays at the state they were at. One who has left
@@ -71,6 +75,10 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
   const triggerRef = useRef<ScrollTriggerInstance | null>(null);
   const navigationTweenRef = useRef<KillableTween | null>(null);
   const navigationRequestRef = useRef(0);
+  /** The section that is waited for, and where the page stood when it was asked for. */
+  const askedRef = useRef<{ hash: string; scrollY: number; ownsEntry: boolean } | null>(null);
+  /** The history entry the page stands at was made for the last request, not by the visitor's way here. */
+  const ownsEntryRef = useRef(false);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -274,6 +282,8 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
     };
   }, [sectionRef, viewportRef]);
 
+  useEffect(() => sectionRequests.listen(window, () => window.location.hash), []);
+
   useEffect(() => () => {
     navigationRequestRef.current += 1;
     navigationTweenRef.current?.kill();
@@ -291,91 +301,106 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
     focusTarget.focus({ preventScroll: true });
   }, []);
 
-  const skipIntro = useCallback((hash = "hero-title") => {
+  /** Leaves everything that was under way, and gives the page the address of the place it goes to. */
+  const setOut = useCallback((hash: string) => {
+    const asked = askedRef.current;
+    askedRef.current = null;
+    sectionRequests.travel();
     navigationRequestRef.current += 1;
     navigationTweenRef.current?.kill();
     navigationTweenRef.current = null;
+    // Commit before jumping so the outgoing history entry keeps its own scroll position. A section that was
+    // asked for but never reached has nothing to return to: the next one takes its place in the history.
+    const wasNeverReached = asked !== null && asked.ownsEntry && window.location.hash === `#${asked.hash}` && Math.abs(window.scrollY - asked.scrollY) <= 2;
+    ownsEntryRef.current = commitHash(hash, wasNeverReached) || wasNeverReached;
+    return navigationRequestRef.current;
+  }, []);
+
+  /** Goes on to a section once it exists (see sectionRequests.ts). */
+  const waitForSection = useCallback((hash: string, arrive: () => void) => {
+    const layout = () => `${window.innerWidth} ${window.innerHeight} ${sectionRef.current?.dataset.motionMode}`;
+    const [askedAt, askedIn] = [window.scrollY, layout()];
+    askedRef.current = { hash, scrollY: askedAt, ownsEntry: ownsEntryRef.current };
+    sectionRequests.wait(() => {
+      // Not every way to scroll sends an input the page can see. In the same layout, only the visitor moves the page.
+      if (Math.abs(window.scrollY - askedAt) > 2 && layout() === askedIn) return;
+      askedRef.current = null;
+      arrive();
+    });
+  }, [sectionRef]);
+
+  const skipIntro = useCallback((hash = "hero-title") => {
     const trigger = triggerRef.current;
-    const isIdentityRequest = hash === "hero-title";
     if (!trigger && sectionRef.current) {
       sectionRef.current.dataset.motionMode = "static";
     }
-    const requestedTarget = document.getElementById(hash);
-    // Commit before jumping so the outgoing history entry keeps its own scroll position.
-    commitHash(hash);
-    if (isIdentityRequest && trigger) {
-      window.scrollTo({ top: trigger.end - 1, behavior: "auto" });
-    } else if (requestedTarget) {
-      requestedTarget.scrollIntoView({ block: "start", behavior: "auto" });
-    } else {
-      window.scrollTo({
-        top: trigger ? trigger.end - 1 : sectionRef.current?.offsetTop ?? 0,
-        behavior: "auto",
-      });
-    }
-    window.requestAnimationFrame(() => focusDestination(hash));
-    window.setTimeout(() => focusDestination(hash), 50);
-  }, [focusDestination, sectionRef]);
-
-  const navigateTo = useCallback((hash: HeroNavigationTarget) => {
-    const section = sectionRef.current;
-    const trigger = triggerRef.current;
-    const target = document.getElementById(hash);
-    if (!target) return;
-
-    if (!trigger && section) {
-      section.dataset.motionMode = "static";
-    }
-
-    navigationRequestRef.current += 1;
-    const requestId = navigationRequestRef.current;
-    navigationTweenRef.current?.kill();
-    navigationTweenRef.current = null;
-
-    const targetTop = hash === "hero"
-      ? trigger?.start ?? section?.offsetTop ?? 0
-      : target.getBoundingClientRect().top + window.scrollY;
-    const distance = Math.abs(targetTop - window.scrollY);
-    const saveData = savesData();
-    const reduceMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
-
-    commitHash(hash);
-
-    if (reduceMotion || saveData || distance < 2) {
-      window.scrollTo({ top: targetTop, behavior: "auto" });
-      window.requestAnimationFrame(() => focusDestination(hash));
+    const requestId = setOut(hash);
+    const jump = () => {
+      if (hash === "hero-title" && trigger) window.scrollTo({ top: trigger.end - 1, behavior: "auto" });
+      else document.getElementById(hash)?.scrollIntoView({ block: "start", behavior: "auto" });
+      const focus = () => {
+        if (requestId === navigationRequestRef.current) focusDestination(hash);
+      };
+      window.requestAnimationFrame(focus);
+      window.setTimeout(focus, 50);
+    };
+    if (document.getElementById(hash)) {
+      jump();
       return;
     }
+    // The intro is left at once, up to its end. The focus stays where it is until there is a heading for it.
+    window.scrollTo({ top: trigger ? trigger.end - 1 : sectionRef.current?.offsetTop ?? 0, behavior: "auto" });
+    waitForSection(hash, jump);
+  }, [focusDestination, sectionRef, setOut, waitForSection]);
 
-    const duration = Math.min(1.45, Math.max(0.72, 0.72 + distance / 7500));
+  const navigateTo = useCallback((hash: HeroNavigationTarget) => {
+    const requestId = setOut(hash);
+    const travel = (legs = LEGS) => {
+      const section = sectionRef.current;
+      const trigger = triggerRef.current;
+      const target = document.getElementById(hash);
+      if (!target) return;
 
-    void loadScrollGsap()
-      .then(({ gsap: scrollGsap }) => {
-        if (requestId !== navigationRequestRef.current) return;
+      if (!trigger && section) {
+        section.dataset.motionMode = "static";
+      }
 
-        navigationTweenRef.current = scrollGsap.to(window, {
-          scrollTo: { y: targetTop, autoKill: true },
-          duration,
-          ease: "power2.inOut",
-          overwrite: "auto",
-          onComplete: () => {
-            if (requestId !== navigationRequestRef.current) return;
+      const sectionTop = hash === "hero"
+        ? trigger?.start ?? section?.offsetTop ?? 0
+        : target.getBoundingClientRect().top + window.scrollY;
+      const targetTop = Math.min(sectionTop, document.documentElement.scrollHeight - window.innerHeight);
+      const distance = Math.abs(targetTop - window.scrollY);
+
+      if (window.matchMedia(REDUCED_MOTION_QUERY).matches || savesData() || distance < 2) {
+        window.scrollTo({ top: targetTop, behavior: "auto" });
+        window.requestAnimationFrame(() => focusDestination(hash));
+        return;
+      }
+
+      navigationTweenRef.current = gsap.to(window, {
+        scrollTo: { y: targetTop, autoKill: true },
+        duration: Math.min(1.45, Math.max(0.72, 0.72 + distance / 7500)),
+        ease: "power2.inOut",
+        overwrite: "auto",
+        onComplete: () => {
+          if (requestId !== navigationRequestRef.current) return;
+          navigationTweenRef.current = null;
+          // An example that was still loading when the page passed it is taller than its placeholder: the
+          // section has moved on by then, and the page goes the rest of the way.
+          if (legs > 1) travel(legs - 1);
+          else focusDestination(hash);
+        },
+        onInterrupt: () => {
+          if (requestId === navigationRequestRef.current) {
             navigationTweenRef.current = null;
-            focusDestination(hash);
-          },
-          onInterrupt: () => {
-            if (requestId === navigationRequestRef.current) {
-              navigationTweenRef.current = null;
-            }
-          },
-        });
-      })
-      .catch(() => {
-        if (requestId !== navigationRequestRef.current) return;
-        window.scrollTo({ top: targetTop, behavior: "smooth" });
-        window.setTimeout(() => focusDestination(hash), duration * 1000 + 100);
+          }
+        },
       });
-  }, [focusDestination, sectionRef]);
+    };
+
+    if (document.getElementById(hash)) travel();
+    else waitForSection(hash, () => travel());
+  }, [focusDestination, sectionRef, setOut, waitForSection]);
 
   return { navigateTo, skipIntro };
 }

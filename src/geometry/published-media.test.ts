@@ -38,11 +38,11 @@ test("the client never refers to the retired project media", () => {
   }
 });
 
-test("the build copies fonts, the CV and the domain file, and nothing else", () => {
+test("the build copies the fonts' licence, the CV and the domain file, and nothing else", () => {
   const config = read("vite.config.ts");
   const copied = [...config.matchAll(/(?:cpSync|copyFileSync)\(\s*resolve\("([^"]+)"\)/g)].map((match) => match[1]);
   assert.equal(copied.length, 3);
-  assert.deepEqual(new Set(copied), new Set(["CNAME", "assets/amirhossein-donyadidegan-cv.pdf", "assets/fonts"]));
+  assert.deepEqual(new Set(copied), new Set(["CNAME", "assets/amirhossein-donyadidegan-cv.pdf", "assets/fonts/OFL-Geologica.txt"]));
   assert.match(config, /publicDir:\s*false/, "a public folder would publish whatever is dropped into it");
 });
 

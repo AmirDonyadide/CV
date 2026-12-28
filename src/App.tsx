@@ -9,7 +9,13 @@ import { projectSlugFromRoute } from "./seo/seo.data";
 import { HeroStory } from "./sections/Hero/HeroStory";
 import type { Locale } from "./sections/Hero/hero.types";
 
-const HomePage = lazy(() => import("./HomePage"));
+// One request for both callers: a second import of its own would not wait for the sections' stylesheet.
+let homePage: Promise<typeof import("./HomePage")> | undefined;
+const loadHomePage = () => (homePage ??= import("./HomePage"));
+const HomePage = lazy(loadHomePage);
+// The homepage's sections are asked for as soon as this script runs, not once React has drawn the hero.
+// A failure is reported where the page is rendered.
+if (routePathFromLocalized(window.location.pathname) === "/") loadHomePage().catch(() => undefined);
 const QuickCV = lazy(() =>
   import("./sections/QuickCV/QuickCV").then((module) => ({
     default: module.QuickCV,
