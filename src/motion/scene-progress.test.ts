@@ -343,6 +343,50 @@ test("the active story and the progress within it are read separately", () => {
   assert.ok(seen[seen.length - 1] < 1);
 });
 
+test("two texts that stand in the same place are never on screen together", () => {
+  // In each list, every text gives way to the next one in the same spot of the drawing.
+  const sharedPlaces: [SceneId, string[]][] = [
+    ["nl2map-remove", ["placeholder", "prompt"]],
+    ["nl2map-remove", ["count-before", "count-after"]],
+    ["nl2map-simplify", ["placeholder", "prompt"]],
+    ["nl2map-simplify", ["count-before", "count-after"]],
+    ["nl2map-aggregate", ["placeholder", "prompt"]],
+    ["nl2map-aggregate", ["count-before", "count-after"]],
+    ["se4g-locate", ["view-region", "view-town"]],
+    ["se4g-indicator", ["panel-idle", "panel-title"]],
+    ["poliyoga-reflow", ["links", "menu"]],
+    ["poliyoga-reflow", ["width-wide", "width-medium", "width-narrow"]],
+  ];
+  for (const [id, keys] of sharedPlaces) {
+    const opacity = (progress: number) => keys.map((key) => {
+      const value = models[id](progress)[key]?.opacity;
+      assert.equal(typeof value, "number", `${id} paints "${key}"`);
+      return value as number;
+    });
+    for (const progress of forwards) {
+      const shown = opacity(progress).filter((value) => value > 0.001);
+      assert.ok(shown.length <= 1, `${id} shows ${keys.join(" and ")} together at ${progress.toFixed(3)}`);
+    }
+    // At every stop one of them is fully there: the first at the start, the last at the end.
+    for (const stop of SCENE_STOPS) assert.equal(opacity(stop).filter((value) => value === 1).length, 1, `${id} ${keys.join("/")} at stop ${stop}`);
+    assert.equal(opacity(0)[0], 1);
+    assert.equal(opacity(1)[keys.length - 1], 1);
+  }
+});
+
+test("the arrowhead of a line that is drawn on comes after the line, not with it", () => {
+  for (const progress of forwards) {
+    const frame = indicatorModel(progress);
+    const drawn = 1 - Number(frame.connector["stroke-dashoffset"]) / DRAW_DASH;
+    const head = Number(frame["connector-head"].opacity);
+    // While less than half of the line is drawn there is no head; with the line complete the head is there.
+    if (drawn < 0.5) assert.equal(head, 0, `head at ${progress.toFixed(3)} with ${drawn.toFixed(2)} of the line`);
+  }
+  assert.equal(indicatorModel(2 / 3)["connector-head"].opacity, 1);
+  assert.equal(indicatorModel(1)["connector-head"].opacity, 1);
+  assert.equal(indicatorModel(1 / 3)["connector-head"].opacity, 0);
+});
+
 test("the reading anchor follows its block when the blocks above it are recounted", () => {
   // An illustration is still loading: its placeholder is one block above the paragraph being read.
   const before = [block(-900), block(-700, 400), block(-40), block(96)];

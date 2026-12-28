@@ -1,4 +1,4 @@
-import { leg, mix, round, type SceneModel } from "../progress.ts";
+import { arriving, leaving, leg, mix, round, type SceneModel } from "../progress.ts";
 
 // Scene 06. An invented academy page in a browser window that narrows to the
 // width of a phone. The three class cards are the same three elements
@@ -107,16 +107,17 @@ export const reflowModel: SceneModel = (progress) => {
     dots: { "--x": round(frame.x + 16), "--y": round(frame.y + 17), opacity: 1 - stack },
     notch: { "--x": round(frame.x + frame.width / 2), "--y": round(frame.y + 17), opacity: stack },
     brand: { "--x": round(frame.x + PADDING), "--y": round(frame.y + 64) },
-    links: { "--x": round(frame.x + frame.width - PADDING), "--y": round(frame.y + 64), opacity: 1 - narrow },
-    menu: { "--x": round(frame.x + frame.width - PADDING), "--y": round(frame.y + 64), opacity: narrow },
+    links: { "--x": round(frame.x + frame.width - PADDING), "--y": round(frame.y + 64), opacity: leaving(narrow) },
+    menu: { "--x": round(frame.x + frame.width - PADDING), "--y": round(frame.y + 64), opacity: arriving(narrow) },
     title: { "--x": round(frame.x + PADDING), "--y": round(layout.title.y), "--w": round(frame.width - 2 * PADDING), "--fs": round(layout.title.size) },
     "card-0": boxVars(layout.cards[0]),
     "card-1": boxVars(layout.cards[1]),
     "card-2": boxVars(layout.cards[2]),
     identified: { opacity: identify },
-    "width-wide": { opacity: 1 - narrow },
-    "width-medium": { opacity: narrow * (1 - stack) },
-    "width-narrow": { opacity: stack },
+    // One readout at a time: each is gone before the next stands in its place.
+    "width-wide": { opacity: leaving(narrow) },
+    "width-medium": { opacity: arriving(narrow) * leaving(stack) },
+    "width-narrow": { opacity: arriving(stack) },
     "key-cards": { opacity: 0.35 + 0.65 * identify },
   };
 };

@@ -5,7 +5,6 @@ import { localizedHref } from "../../i18n/routing";
 import { createFollower, type Follower } from "../../motion/follower";
 import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY, selectedWorkLayout } from "../../motion/layoutMode";
 import { watchHeldFocus } from "../../motion/revealHeldFocus";
-import { playedProgress } from "../../motion/scrollTrack";
 import { useHeldBlocks } from "../../motion/useHeldBlocks";
 import { useMediaQuery } from "../../motion/useMediaQuery";
 import { useScrollRefreshOnResize } from "../../motion/useScrollRefreshOnResize";
@@ -47,8 +46,8 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
     }));
   }, []);
 
-  // On the stage, scroll drives the active project's illustration: it plays while that
-  // project's text is held beside it, and the same value draws the line in the index.
+  // On the stage, scroll drives the active project's illustration: it plays from the moment the stage
+  // shows it until that project's text is let go, and the same value draws the line in the index.
   const drive = useRef<{ index: number; values: number[]; follower: Follower | null }>({ index: 0, values: [], follower: null });
   const paintProgress = useCallback((value: number) => {
     const section = sectionRef.current;
@@ -62,15 +61,14 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
   }, []);
   const followStory = useCallback((active: number, progress: number) => {
     const state = drive.current;
-    const target = playedProgress(progress);
     if (state.follower && active === state.index) {
-      state.follower.to(target);
+      state.follower.to(progress);
       return;
     }
     // The first report, or another project: its illustration starts where its own story is, not where the last one ended.
     state.follower ??= createFollower(paintProgress);
     state.index = active;
-    state.follower.jump(target);
+    state.follower.jump(progress);
   }, [paintProgress]);
   useEffect(() => () => drive.current.follower?.kill(), []);
   // An illustration that is put on the stage starts at the progress of its project's story.
@@ -112,7 +110,8 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
 
       <div className={styles.projectSequence} data-project-sequence>
         {layout === "stage" ? (
-          <div className={styles.visualColumn} role="group" aria-label={copy.illustrationsLabel}>
+          // The stage exists in this layout only: its index cannot mark a reader's place (see placeKeeper).
+          <div className={styles.visualColumn} role="group" aria-label={copy.illustrationsLabel} data-layout-only>
             <div className={styles.stickyStage}>
               <ol ref={indexRef} className={styles.projectIndex} aria-label={copy.heading}>
                 {copy.projects.map((project) => (

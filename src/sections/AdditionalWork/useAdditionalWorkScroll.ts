@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { createFollower } from "../../motion/follower";
 import { scrollPageTo } from "../../motion/scrollPageTo";
 import {
-  currentTrack, heldProgress, heldScrollOffset, playedProgress, stretchProgress, type TrackMetrics,
+  approachedProgress, approachedScrollOffset, currentTrack, windowedProgress, windowedStretch, type TrackMetrics,
 } from "../../motion/scrollTrack";
 import { smallViewportHeight } from "../../motion/viewportHeight";
 import { watchScroll } from "../../motion/watchScroll";
@@ -34,15 +34,27 @@ const COMPACT_DRAWING = 30;
 /** Pixels kept free under an example that is fitted to the window. */
 const EDGE = 12;
 
+/**
+ * Where an example plays inside its stretch of scroll, as shares of that
+ * stretch. The stretch begins when the example enters the rail (its card has
+ * started to take the place of the card above it) and ends when the next
+ * example takes over. The example keeps its first step for the first part,
+ * while it fades in; it plays through the middle; and it rests on its result
+ * for the last three tenths, so the result can be read before the rail moves on.
+ */
+const PLAY_FROM = 0.12;
+const PLAY_TO = 0.7;
+
 /** Milliseconds after a card was chosen in which the examples between here and there are passed over. */
 const JUMP_TIMEOUT = 1800;
 
 /**
  * Beside the list, scroll picks the example and plays it. Every project row
  * is held in view while the page scrolls through its travel (a track per row),
- * the rail shows the example of the row in play, and that example's progress
- * is the progress of the row's track. Choosing a card scrolls to the start of
- * its track, so the scroll position stays the only owner of what is shown.
+ * the rail shows the example of the row in play, and that example plays over
+ * the stretch from the moment its row starts to come up to its place until the
+ * next row takes over. Choosing a card scrolls to where its example shows its
+ * first step, so the scroll position stays the only owner of what is shown.
  */
 export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutKey }: UseAdditionalWorkScrollOptions) {
   const report = useRef(onActive);
@@ -84,13 +96,17 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
     };
     const follower = createFollower(apply);
 
+    // A card comes up to its place over its own height, and its example's stretch starts there, not when
+    // the card stands still. The first card comes up together with the rail: its example waits for both.
+    const approachOf = (index: number, track: TrackMetrics) => (index === 0 ? 0 : track.held);
+
     const update = (immediate = false) => {
       const tracks = metrics();
       const index = currentTrack(tracks);
       // On the way to a chosen card nothing in between is shown.
       if (pending !== null && index !== pending) return;
       clearPending();
-      const target = playedProgress(heldProgress(tracks[index]));
+      const target = windowedProgress(approachedProgress(tracks[index], approachOf(index, tracks[index])), PLAY_FROM, PLAY_TO);
       if (index !== active) {
         active = index;
         follower.jump(target);
@@ -118,7 +134,7 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
     const scrollToTrack = (index: number, progress: number, behavior: ScrollBehavior) => {
       const track = metrics()[index];
       if (!track) return;
-      scrollPageTo(heldScrollOffset(track.top + window.scrollY, track, stretchProgress(progress)), behavior);
+      scrollPageTo(approachedScrollOffset(track.top + window.scrollY, track, approachOf(index, track), windowedStretch(progress, PLAY_FROM, PLAY_TO)), behavior);
     };
     state.goTo = (index) => {
       clearPending();
@@ -148,7 +164,9 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
       const style = getComputedStyle(sticky);
       const rem = rootSize();
       // What the window holds besides the drawing, down to `end`: the room above the rail and the example's text.
-      const above = (Number.parseFloat(style.top) || 0) + Number.parseFloat(style.paddingTop) - panel.getBoundingClientRect().top - stage.offsetHeight;
+      // Heights are read as they are laid out, fractions included. Rounded, the width worked out from a
+      // drawing depended on the width it had, and the two took turns, one pixel apart, on every frame.
+      const above = (Number.parseFloat(style.top) || 0) + Number.parseFloat(style.paddingTop) - panel.getBoundingClientRect().top - stage.getBoundingClientRect().height;
       const fitTo = (end: number) => Math.floor((smallViewportHeight() - above - end - EDGE) / ratioOf(id));
       const full = figure.clientWidth;
       const least = LEAST_DRAWING * rem;
@@ -157,14 +175,16 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
       const keepsNote = whole >= Math.min(full, COMFORTABLE_DRAWING * rem) || !controls;
       const width = Math.min(full, Math.max(least, keepsNote ? whole : fitTo(controls.getBoundingClientRect().bottom)));
       const limit = width < full ? `${width}px` : "";
-      if (panel.style.getPropertyValue("--drawing-width") !== limit) {
+      const noted = panel.style.getPropertyValue("--drawing-width");
+      // A width within a pixel of the one in use is the same width.
+      const same = noted === limit || (limit !== "" && noted !== "" && Math.abs(Number.parseFloat(noted) - width) <= 1);
+      if (!same) {
         if (limit) panel.style.setProperty("--drawing-width", limit);
         else panel.style.removeProperty("--drawing-width");
       }
       // A small drawing shows its short labels and its key, as a narrow figure does.
       panel.toggleAttribute("data-compact-drawing", width < COMPACT_DRAWING * rem);
     };
-    state.fit = fitDrawing;
 
     // Keeps the rail in place while the last row plays: the list is given the room the rail needs below
     // that row. The room is worked out for the tallest example from the rail's width and the window's
@@ -221,6 +241,9 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
     };
     bindFigure();
     rail.addEventListener(SCENE_READY_EVENT, bindFigure);
+    // The rail can show an example again that never left the page (the scroll turned back while it
+    // faded out): no drawing is mounted then, so the example is fitted and painted when the rail shows it.
+    state.fit = bindFigure;
 
     return () => {
       rail.removeEventListener(SCENE_READY_EVENT, bindFigure);
@@ -245,7 +268,10 @@ export function useAdditionalWorkScroll({ sectionRef, enabled, onActive, layoutK
   const goTo = useCallback((index: number) => runtime.current.goTo?.(index), []);
   /** The progress an example starts at when it is put in the rail. */
   const startProgress = useCallback(() => runtime.current.value, []);
-  /** Fits the drawing of the example now in the rail to the window. Call it before the paint that first shows the example. */
+  /**
+   * Fits the example now in the rail to the window and paints it at the progress the page is at.
+   * Call it before the paint that shows the example, whether it is new to the rail or called back.
+   */
   const fitRail = useCallback(() => runtime.current.fit?.(), []);
   return { goTo, startProgress, fitRail };
 }

@@ -1,6 +1,6 @@
 import { arrowPath } from "../../geometry/geometry.ts";
 import { polygonPath, type XY } from "../../geometry/polygon.ts";
-import { leg, type SceneModel } from "../progress.ts";
+import { arriving, leaving, leg, type SceneModel } from "../progress.ts";
 
 // 1C. Two buildings whose facing walls are the same length and a narrow gap
 // apart. Merging bridges the gap between those two walls: the result is one
@@ -37,14 +37,15 @@ export const aggregateModel: SceneModel = (progress) => {
   const mark = leg(progress, 1);
   const apply = leg(progress, 2);
   return {
-    placeholder: { opacity: 1 - read },
-    prompt: { opacity: read },
+    // The placeholder is gone before the instruction stands in its place.
+    placeholder: { opacity: leaving(read) },
+    prompt: { opacity: arriving(read) },
     operation: { opacity: mark },
     pair: { opacity: 1 - apply },
     gap: { opacity: mark * (1 - apply) },
     merged: { opacity: apply },
-    "count-before": { opacity: 1 - apply },
-    "count-after": { opacity: apply },
+    "count-before": { opacity: leaving(apply) },
+    "count-after": { opacity: arriving(apply) },
     "key-gap": { opacity: 0.35 + 0.65 * mark * (1 - apply) },
     "key-merged": { opacity: 0.35 + 0.65 * apply },
   };

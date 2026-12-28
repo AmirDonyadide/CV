@@ -275,32 +275,34 @@ a.rowAction:hover svg {
   padding: clamp(2.2rem, 3.4vw, 3.6rem) 0 2.5rem;
 }
 
-/* One example at a time. The one that is replaced lies under the new one and fades out. */
+/* One example at a time. The one that is replaced lies under the new one and fades out, a
+   little faster than the new one comes in. Both moves are transitions, so an example that is
+   called back while it fades (the page reversed at the hand-over) carries on from where it is
+   instead of starting over. They overlap on purpose: with one waiting for the other, a page
+   moved back and forth across the hand-over left the rail empty. */
 .previewPanel {
   z-index: 1;
   grid-area: 1 / 1;
   min-width: 0;
-  animation: railIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  opacity: 1;
+  transform: none;
+  transition: opacity 160ms ease-out, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.previewPanel[data-leaving] {
-  z-index: 0;
-  pointer-events: none;
-  animation: railOut 240ms ease both;
-}
-
-@keyframes railIn {
-  from {
+/* Where an example comes in from. A browser that does not know this rule shows it at once. */
+@starting-style {
+  .previewPanel {
     opacity: 0;
     transform: translateY(0.9rem);
   }
 }
 
-@keyframes railOut {
-  to {
-    opacity: 0;
-    transform: translateY(-0.6rem);
-  }
+.previewPanel[data-leaving] {
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-0.6rem);
+  transition: opacity 130ms linear, transform 240ms ease;
 }
 
 /* Beside the list, with motion allowed, scroll picks the example and plays it.
@@ -506,7 +508,8 @@ a.rowAction:hover svg {
     transition: none;
   }
 
-  .previewPanel {
-    animation: none;
+  .previewPanel,
+  .previewPanel[data-leaving] {
+    transition: none;
   }
 }

@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { REDUCED_MOTION_QUERY } from "../../motion/layoutMode";
 import { compareCopy } from "../copy/se4g-compare.copy";
 import { sceneControllerFor, sceneScrollDriverFor } from "../sceneControllers";
+import { SCENE_STOPS, nearestStop, type SceneModel, type StopIndex } from "../progress";
 import type { SceneProps } from "../scene.types";
 import { DragHint, SceneFigure } from "../SceneFigure";
 import { useDividerDrag } from "../useDividerDrag";
@@ -14,16 +15,38 @@ import styles from "../Scene.module.css";
 
 const town = viewTransform(townView);
 
+/**
+ * Where the divider of the full example stands, and whether the visitor has moved it. A change of
+ * layout mounts the figure anew (side by side with its neighbour, or below it): the divider stays
+ * where it was put, and the opening move does not play a second time. The new figure is rendered
+ * before the old one is taken away, so the position is noted as it is painted, not at the end.
+ */
+const left: { progress: number; taken: "dragged" | "stepped" | null } = { progress: 0, taken: null };
+const rememberingModel: SceneModel = (progress) => {
+  left.progress = progress;
+  return compareModel(progress);
+};
+
 /** 2C. One map, two layers. Only the divider moves, and the visitor moves it. */
 export default function CompareLayersScene(props: SceneProps) {
   const copy = compareCopy[props.locale];
   const { labels } = copy;
   const clip = useId();
   const hatch = useId();
-  const scene = useScene({ id: "se4g-compare", model: compareModel, initialProgress: props.variant === "preview" ? 2 / 3 : 0 });
-  const { bind, bindHtml, openAt, rootRef } = scene;
+  const full = props.variant === "full";
   const svgRef = useRef<SVGSVGElement>(null);
-  const taken = useRef(false);
+  const taken = useRef(full && left.taken !== null);
+  // A divider the visitor dragged somewhere stays there. One that was on its way by itself (the opening
+  // move, a step) starts from the nearest step again, so that move is made whole or not at all.
+  const [resumeAt] = useState(() => (left.taken === "dragged" ? left.progress : SCENE_STOPS[nearestStop(left.progress)]));
+  const scene = useScene({ id: "se4g-compare", model: full ? rememberingModel : compareModel, initialProgress: full ? resumeAt : 2 / 3 });
+  const { bind, bindHtml, goToStop, openAt, rootRef } = scene;
+  // A step the visitor chose is theirs as well: the opening move does not play over it later.
+  const chooseStop = useCallback((index: StopIndex) => {
+    taken.current = true;
+    if (full) left.taken = "stepped";
+    goToStop(index);
+  }, [full, goToStop]);
 
   // The divider is moved by hand in the full example, unless something else drives the scene from scroll.
   const byHand = () => props.variant === "full" && !sceneScrollDriverFor(rootRef.current);
@@ -35,11 +58,15 @@ export default function CompareLayersScene(props: SceneProps) {
     },
     onTake: () => {
       taken.current = true;
+      if (full) left.taken = "dragged";
+    },
+    remember: () => {
+      const progress = sceneControllerFor(rootRef.current)?.getProgress() ?? 0;
+      return () => sceneControllerFor(rootRef.current)?.setProgress(progress);
     },
   });
 
   // The first time the map is well in view the divider moves to the split, where both layers show.
-  const full = props.variant === "full";
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg || !full || !("IntersectionObserver" in window) || window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
@@ -57,7 +84,7 @@ export default function CompareLayersScene(props: SceneProps) {
     <SceneFigure
       {...props}
       id="se4g-compare"
-      scene={scene}
+      scene={{ ...scene, goToStop: chooseStop }}
       copy={copy}
       aside={(
         <>

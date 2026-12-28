@@ -120,13 +120,20 @@ export default function SplitMapFigure({ locale, heading: Heading }: SplitMapFig
     paint(state.share);
 
     // The first time the drawing is well in view the divider moves aside and back once, to show that it can be moved.
+    // The preference counts as it is at that moment, not as it was when the page loaded.
     let observer: IntersectionObserver | null = null;
-    if (!window.matchMedia(REDUCED_MOTION_QUERY).matches && "IntersectionObserver" in window) {
+    const motion = window.matchMedia(REDUCED_MOTION_QUERY);
+    // A move that is under way when reduced motion is turned on ends at once, at its last state.
+    const onPreference = () => {
+      if (motion.matches) state.tween?.progress(1);
+    };
+    motion.addEventListener("change", onPreference);
+    if ("IntersectionObserver" in window) {
       observer = new IntersectionObserver((entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer?.disconnect();
         observer = null;
-        if (state.moved) return;
+        if (state.moved || motion.matches) return;
         const holder = { value: state.share };
         state.tween = gsap.to(holder, {
           keyframes: [
@@ -145,6 +152,7 @@ export default function SplitMapFigure({ locale, heading: Heading }: SplitMapFig
 
     return () => {
       observer?.disconnect();
+      motion.removeEventListener("change", onPreference);
       stopTween();
     };
   }, [paint, stopTween]);

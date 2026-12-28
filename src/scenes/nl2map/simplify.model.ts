@@ -1,5 +1,5 @@
 import { polygonPath, type XY } from "../../geometry/polygon.ts";
-import { leg, mix, type SceneModel } from "../progress.ts";
+import { arriving, leaving, leg, mix, type SceneModel } from "../progress.ts";
 
 // 1B. One building whose outline carries six small offsets. Simplifying moves
 // every offset back onto the wall it sits on; the large recess is part of the
@@ -60,15 +60,16 @@ export const simplifyModel: SceneModel = (progress) => {
   const mark = leg(progress, 1);
   const apply = leg(progress, 2);
   return {
-    placeholder: { opacity: 1 - read },
-    prompt: { opacity: read },
+    // The placeholder is gone before the instruction stands in its place.
+    placeholder: { opacity: leaving(read) },
+    prompt: { opacity: arriving(read) },
     operation: { opacity: mark },
     outline: { d: polygonPath(outlineAt(1 - apply)) },
     marks: { opacity: mark * (1 - apply) },
     previous: { opacity: mix(0, 0.9, apply) },
     simplified: { opacity: apply },
-    "count-before": { opacity: 1 - apply },
-    "count-after": { opacity: apply },
+    "count-before": { opacity: leaving(apply) },
+    "count-after": { opacity: arriving(apply) },
     "key-offset": { opacity: 0.35 + 0.65 * mark * (1 - apply) },
     "key-simplified": { opacity: 0.35 + 0.65 * apply },
     "key-previous": { opacity: 0.35 + 0.65 * apply },

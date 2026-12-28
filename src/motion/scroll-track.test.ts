@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  PLAY_SHARE, currentTrack, fitsWindow, followStep, heldProgress, heldScrollOffset, passingProgress, stuckProgress,
-  passingScrollOffset, playedProgress, sharedIndex, sharedProgress, sharedTrackProgress, stretchProgress, trackTravel,
+  PLAY_SHARE, approachedProgress, approachedScrollOffset, currentTrack, fitsWindow, followStep, heldProgress, heldScrollOffset,
+  passingProgress, stuckProgress, passingScrollOffset, playedProgress, sharedIndex, sharedProgress, sharedTrackProgress,
+  stretchProgress, trackTravel, windowedProgress, windowedStretch,
   type TrackMetrics,
 } from "./scrollTrack.ts";
 
@@ -114,6 +115,59 @@ test("a scene plays through most of its stretch and then rests on its result", (
   assert.equal(playedProgress(-3), 0);
   for (const progress of [0, 1 / 3, 2 / 3, 1]) near(playedProgress(stretchProgress(progress)), progress);
   assert.ok(PLAY_SHARE > 0.6 && PLAY_SHARE < 1);
+});
+
+// A card of 226 px held 101 px below the top of the window, in a track of 677 px: 451 px of travel.
+const card = (top: number): TrackMetrics => ({ top, height: 677, held: 226, holdAt: 101 });
+
+test("a track with an approach starts before its held part is in place and ends where the hold ends", () => {
+  // The stretch begins while the row is still its own height below the place it is held at.
+  assert.equal(approachedProgress(card(101 + 226 + 50), 226), 0);
+  assert.equal(approachedProgress(card(101 + 226), 226), 0);
+  near(approachedProgress(card(101), 226), 226 / 677);
+  assert.equal(approachedProgress(card(101 - 451), 226), 1);
+  assert.equal(approachedProgress(card(-4000), 226), 1);
+  // It ends exactly where the hold ends, with or without an approach.
+  assert.equal(approachedProgress(card(101 - 451), 0), heldProgress(card(101 - 451)));
+  // Without an approach it is the progress of the hold.
+  for (const top of [600, 101, 0, -200, -350, -900]) near(approachedProgress(card(top), 0), heldProgress(card(top)));
+  assert.equal(approachedProgress(card(0), Number.NaN), heldProgress(card(0)));
+  assert.equal(approachedProgress(card(0), -80), heldProgress(card(0)), "an approach cannot be negative");
+
+  // Never backwards, and the offset is its inverse.
+  let last = 0;
+  for (let top = 900; top >= -900; top -= 7) {
+    const value = approachedProgress(card(top), 226);
+    assert.ok(value >= last && value >= 0 && value <= 1);
+    last = value;
+  }
+  const pageTop = 10064;
+  for (const progress of [0, 0.12, 1 / 3, 0.74, 1]) {
+    const offset = approachedScrollOffset(pageTop, card(0), 226, progress);
+    near(approachedProgress(card(pageTop - offset), 226), progress);
+  }
+  // The first of its positions is one row above the start of the hold, the last is the end of the hold.
+  assert.equal(approachedScrollOffset(pageTop, card(0), 226, 0), heldScrollOffset(pageTop, card(0), 0) - 226);
+  assert.equal(approachedScrollOffset(pageTop, card(0), 226, 1), heldScrollOffset(pageTop, card(0), 1));
+});
+
+test("a scene can wait, play and rest inside its stretch", () => {
+  assert.equal(windowedProgress(0, 0.12, 0.74), 0);
+  assert.equal(windowedProgress(0.12, 0.12, 0.74), 0);
+  near(windowedProgress(0.43, 0.12, 0.74), 0.5);
+  assert.equal(windowedProgress(0.74, 0.12, 0.74), 1);
+  assert.equal(windowedProgress(1, 0.12, 0.74), 1);
+  assert.equal(windowedProgress(7, 0.12, 0.74), 1);
+  assert.equal(windowedProgress(Number.NaN, 0.12, 0.74), 0);
+  // From nothing to 0.84 it is the plain play share.
+  for (const stretch of [0, 0.2, 0.5, 0.84, 1]) near(windowedProgress(stretch, 0, PLAY_SHARE), playedProgress(stretch));
+  // A window with no length is a switch.
+  assert.equal(windowedProgress(0.3, 0.5, 0.5), 0);
+  assert.equal(windowedProgress(0.5, 0.5, 0.5), 1);
+  // Going to a stop lands on that stop.
+  for (const stop of [0, 1 / 3, 2 / 3, 1]) near(windowedProgress(windowedStretch(stop, 0.12, 0.74), 0.12, 0.74), stop);
+  assert.equal(windowedStretch(-2, 0.12, 0.74), 0.12);
+  assert.equal(windowedStretch(2, 0.12, 0.74), 0.74);
 });
 
 test("scenes that share a track play one after another", () => {

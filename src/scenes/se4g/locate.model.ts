@@ -1,4 +1,4 @@
-import { leg, mix, type SceneModel } from "../progress.ts";
+import { arriving, leaving, leg, mix, type SceneModel } from "../progress.ts";
 import { onStage, regionView, townView, venue, viewTransform, type ValleyView } from "./valley.geometry.ts";
 
 // 2A. From the region to the town beside the venue, then the schematic extent
@@ -28,8 +28,8 @@ export const locateModel: SceneModel = (progress) => {
     marked: { opacity: mark },
     // The name stands under the mark and keeps its distance as the mark grows with the map.
     "venue-label": { "--x": (x - VENUE_ARM * view.scale) / 7.2, "--y": (y + VENUE_ARM * view.scale + 16) / 4.2 },
-    "view-region": { opacity: 1 - approach },
-    "view-town": { opacity: approach },
+    "view-region": { opacity: leaving(approach) },
+    "view-town": { opacity: arriving(approach) },
     count: { opacity: mark },
     "key-extent": { opacity: 0.35 + 0.65 * reveal },
     "key-marked": { opacity: 0.35 + 0.65 * mark },

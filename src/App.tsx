@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { localeFromPath, localizedPath, routePathFromLocalized } from "./i18n/routing";
 import { loadGsap } from "./motion/loadGsap";
+import { keepReadingPlace } from "./motion/placeKeeper";
 import { movedReadingAnchor, pickReadingAnchor, readingAnchorOffset, type BlockEdges, type ReadingAnchor } from "./motion/readingAnchor";
+import { scrollsWithPage } from "./motion/scrollsWithPage";
 import { playingScene, resumePlayingScene, type PlayingScene } from "./scenes/sceneControllers";
 import { applySeo } from "./seo/applySeo";
 import { projectSlugFromRoute } from "./seo/seo.data";
@@ -37,20 +39,6 @@ const loadingLabels: Record<Locale, string> = {
 const readingBlocks = "main :is(h1, h2, h3, p, li, dt, dd, figure)";
 const unrendered: BlockEdges = { top: 0, bottom: 0 };
 
-/**
- * Content that is held in place does not move with the page, so it cannot mark
- * the reader's place. A sticky block counts only while it is held: before it
- * reaches the place it stays at, and after it is let go, it scrolls like any other.
- */
-function scrollsWithPage(element: Element): boolean {
-  for (let node: Element | null = element; node && node.tagName !== "MAIN"; node = node.parentElement) {
-    const style = getComputedStyle(node);
-    if (style.position === "fixed") return false;
-    if (style.position === "sticky" && Math.abs(node.getBoundingClientRect().top - (Number.parseFloat(style.top) || 0)) < 1) return false;
-  }
-  return true;
-}
-
 /** Block edges in document order; `anchorCandidatesOnly` blanks every block that cannot be the anchor. */
 function readingBlockEdges(anchorCandidatesOnly = false): BlockEdges[] {
   const nearby = window.innerHeight * 2;
@@ -66,6 +54,7 @@ export default function App() {
   const preservedScrollRef = useRef<number | null>(null);
   const readingAnchorRef = useRef<{ anchor: ReadingAnchor; block: Element | undefined } | null>(null);
   const playingSceneRef = useRef<PlayingScene | null>(null);
+  const homeRef = useRef<HTMLElement>(null);
   const routePath = routePathFromLocalized(window.location.pathname);
   const projectSlug = projectSlugFromRoute(routePath);
   const isQuickCv = /^\/cv\/?$/.test(routePath);
@@ -136,6 +125,15 @@ export default function App() {
     };
   }, [locale, routePath]);
 
+  // On the homepage a reader stays where they are when the window crosses a breakpoint, a tablet
+  // is turned or the motion preference changes. A case study keeps its own place (useCaseStudyPlace).
+  useEffect(() => {
+    const home = homeRef.current;
+    if (!home) return;
+    const keeper = keepReadingPlace(home);
+    return () => keeper.stop();
+  }, []);
+
   const fallback = <div className="route-loading" role="status" aria-label={loadingLabels[locale]} />;
 
   if (isQuickCv) {
@@ -163,7 +161,7 @@ export default function App() {
   }
 
   return (
-    <main>
+    <main ref={homeRef}>
       <HeroStory locale={locale} onLocaleChange={changeLocale} />
       <Suspense fallback={fallback}>
         <HomePage locale={locale} />

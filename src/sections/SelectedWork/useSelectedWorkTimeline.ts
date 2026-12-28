@@ -5,7 +5,9 @@ import type { SelectedWorkLayout } from "../../motion/layoutMode";
 import { loadGsap } from "../../motion/loadGsap";
 import { scrollPageTo } from "../../motion/scrollPageTo";
 import { requestScrollRefresh } from "../../motion/scrollRefresh";
-import { heldProgress, heldScrollOffset, stretchProgress } from "../../motion/scrollTrack";
+import {
+  approachedProgress, approachedScrollOffset, playedProgress, stretchProgress, windowedProgress, windowedStretch,
+} from "../../motion/scrollTrack";
 import { activeStoryIndex, storyProgress } from "../../motion/storyProgress";
 import { SCENE_READY_EVENT, registerSceneScrollDriver } from "../../scenes/sceneControllers";
 
@@ -21,9 +23,10 @@ interface UseSelectedWorkTimelineOptions {
   onStageChange: (active: number, leaving: number | null) => void;
   /**
    * Called on every scroll update of the stage with the active project and
-   * how far the reader is through the stretch of scroll its scene plays over
-   * (0 to 1): the travel of the story's held text, or most of the story where
-   * the text is not held. It runs whether or not the active project changed.
+   * how far its scene has played (0 to 1). The scene plays over the stretch
+   * from the moment the stage takes the project up until its held text is let
+   * go, or through most of the story where the text is not held. It runs
+   * whether or not the active project changed.
    */
   onStoryProgress?: (active: number, progress: number) => void;
 }
@@ -34,6 +37,16 @@ const INACTIVE_INDEX_OPACITY = 0.5;
 
 /** Share of the viewport height at which the reading line sits. */
 const READING_LINE = 0.52;
+
+/**
+ * Where a preview plays inside its stretch of scroll, as shares of that
+ * stretch. The stretch begins when the stage takes the project up (its story
+ * reaches the reading line, with its text still coming up to the place it is
+ * held at) and ends where the held text is let go. The preview keeps its first
+ * step while it fades in, plays through the rest, and rests on its result.
+ */
+const PLAY_FROM = 0.08;
+const PLAY_TO = 0.84;
 
 export function useSelectedWorkTimeline({
   sectionRef, layout, reducedMotion, onStageChange, onStoryProgress,
@@ -120,6 +133,9 @@ export function useSelectedWorkTimeline({
         };
 
         const readingLine = () => window.scrollY + window.innerHeight * READING_LINE;
+        // The distance a story's text still has to come up, from the reading line to the place it is held at.
+        // The first story comes up together with the stage: its preview waits until both are in place.
+        const approachOf = (index: number, hold: { holdAt: number }) => (index === 0 ? 0 : Math.max(0, window.innerHeight * READING_LINE - hold.holdAt));
         const resolveActiveIndex = () => activeStoryIndex(readingLine(), storyStarts);
 
         const setAccessibleScene = (nextIndex: number) => {
@@ -199,11 +215,12 @@ export function useSelectedWorkTimeline({
           const line = readingLine();
           const index = activeStoryIndex(line, storyStarts);
           const hold = holds[index];
-          // A held story plays its scene while its text stays in place. One that is not held
-          // plays it through the middle of the story, with the result on screen for the rest.
+          // A held story plays its scene from the moment the stage shows it, while its text comes up and
+          // then stays in place. One that is not held plays it through the middle of the story, with the
+          // result on screen for the rest.
           const progress = hold
-            ? heldProgress({ ...hold, top: storyStarts[index] - window.scrollY })
-            : Math.min(1, Math.max(0, (storyProgress(line, storyStarts[index], storyStarts[index + 1] ?? sequenceEnd) - 0.1) / 0.62));
+            ? windowedProgress(approachedProgress({ ...hold, top: storyStarts[index] - window.scrollY }, approachOf(index, hold)), PLAY_FROM, PLAY_TO)
+            : playedProgress(Math.min(1, Math.max(0, (storyProgress(line, storyStarts[index], storyStarts[index + 1] ?? sequenceEnd) - 0.1) / 0.62)));
           report(index, progress);
         };
 
@@ -211,7 +228,7 @@ export function useSelectedWorkTimeline({
         const storyOffset = (index: number, progress: number) => {
           const hold = holds[index];
           const start = storyStarts[index];
-          if (hold) return heldScrollOffset(start, hold, stretchProgress(progress));
+          if (hold) return approachedScrollOffset(start, hold, approachOf(index, hold), windowedStretch(progress, PLAY_FROM, PLAY_TO));
           const end = storyStarts[index + 1] ?? sequenceEnd;
           return start + (0.1 + 0.62 * stretchProgress(progress)) * (end - start) - window.innerHeight * READING_LINE;
         };

@@ -1,11 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
-import { hashTargetId } from "../../motion/hashTarget";
 import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY } from "../../motion/layoutMode";
+import { stateWithoutPlace } from "../../motion/readingPlace";
 import { watchHeldFocus } from "../../motion/revealHeldFocus";
 import { useMediaQuery } from "../../motion/useMediaQuery";
-import { sceneScrollDriverFor } from "../../scenes/sceneControllers";
 import { SceneExample, loadScene } from "../../scenes/SceneRenderer";
 import { SceneScrollTrack, type TrackMode } from "../../scenes/SceneScrollTrack";
 import { caseStudyChapters, sceneAnchor, sceneCodes, type SceneId } from "../../scenes/scenes.registry";
@@ -15,6 +14,7 @@ import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
 import { CaseStudyNavigation } from "./CaseStudyNavigation";
 import { caseStudyUiCopy, projectCaseStudies } from "./projectCaseStudy.copy";
 import { useCaseStudyMotion } from "./useCaseStudyMotion";
+import { goToTarget, useCaseStudyPlace } from "./useCaseStudyPlace";
 import styles from "./ProjectCaseStudy.module.css";
 
 interface ProjectCaseStudyProps {
@@ -60,17 +60,6 @@ function TextSection({
 /** Loads the drawing a case study opens on, so the page can paint its hero complete the first time. */
 export const loadHeroScene = (slug: ProjectSlug) => loadScene(caseStudyChapters[slug][0]);
 
-/**
- * Takes the page to a section or an example. An example that scroll drives is
- * reached at the start of its own stretch of scroll, where it shows its first
- * step; everything else is scrolled into view.
- */
-function goToTarget(target: HTMLElement, behavior: ScrollBehavior) {
-  const driver = sceneScrollDriverFor(target);
-  if (driver) driver.scrollToProgress(0, behavior);
-  else target.scrollIntoView({ behavior });
-}
-
 export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseStudyProps) {
   const articleRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -89,6 +78,8 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
   }, []);
 
   useCaseStudyMotion({ articleRef });
+  // Opens the page at the part its address names, or where a returning reader was.
+  useCaseStudyPlace(articleRef);
 
   const followChapterLink = (event: MouseEvent<HTMLAnchorElement>, id: SceneId) => {
     // A modified click opens the link elsewhere and is left to the browser.
@@ -96,7 +87,8 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
     const figure = document.getElementById(sceneAnchor(id));
     if (!figure) return;
     event.preventDefault();
-    window.history.pushState(window.history.state, "", `#${sceneAnchor(id)}`);
+    // A new history entry: the place noted in this one stays with this one.
+    window.history.pushState(stateWithoutPlace(window.history.state), "", `#${sceneAnchor(id)}`);
     goToTarget(figure, reducedMotion ? "auto" : "smooth");
     // As with a link the browser follows itself, the keyboard goes on from the example.
     figure.focus({ preventScroll: true });
@@ -108,30 +100,6 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
     const hero = heroRef.current;
     if (!hero) return;
     return watchHeldFocus(hero);
-  }, []);
-
-  // The page is rendered after the document has loaded, so the browser cannot
-  // follow a link to one of its sections or examples by itself.
-  useEffect(() => {
-    const target = document.getElementById(hashTargetId(window.location.hash));
-    const article = articleRef.current;
-    if (!target || !article) return;
-    goToTarget(target, "auto");
-    if (!("ResizeObserver" in window)) return;
-
-    // The examples above the target are still loading and will take their full height.
-    // The target is kept in place until the visitor takes over or the page has settled.
-    const observer = new ResizeObserver(() => goToTarget(target, "auto"));
-    const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
-    const release = () => {
-      observer.disconnect();
-      window.clearTimeout(settled);
-      inputs.forEach((input) => window.removeEventListener(input, release));
-    };
-    const settled = window.setTimeout(release, 4000);
-    inputs.forEach((input) => window.addEventListener(input, release, { passive: true }));
-    observer.observe(article);
-    return release;
   }, []);
 
   return (

@@ -106,15 +106,24 @@ function scrollDriverOf(scene: PlayingScene): SceneScrollDriver | undefined {
 }
 
 /**
+ * Scrolls, at once, to where a scene shows the progress it had. Returns false
+ * when scroll does not drive that scene (it is not on the page, or not bound yet).
+ */
+export function showPlayingScene(scene: PlayingScene): boolean {
+  const driver = scrollDriverOf(scene);
+  if (!driver) return false;
+  driver.scrollToProgress(scene.progress, "auto");
+  return true;
+}
+
+/**
  * Scrolls to where a scene that was playing shows the progress it had. Returns
  * false when it is no longer driven by scroll. A new layout settles over a few
  * frames (a held figure is measured again and its neighbours follow), so the
  * page is kept at that place for as long, unless the visitor moves it.
  */
 export function resumePlayingScene(scene: PlayingScene): boolean {
-  const driver = scrollDriverOf(scene);
-  if (!driver) return false;
-  driver.scrollToProgress(scene.progress, "auto");
+  if (!showPlayingScene(scene)) return false;
 
   let left = RESUME_FRAMES;
   let frame = 0;

@@ -158,10 +158,13 @@ export function useWhatIBuildTimeline({ sectionRef }: UseWhatIBuildTimelineOptio
             .to(desktopRailItems[2], { opacity: 1, duration: 0.12 }, 0.75)
             .to(desktopRailDots[2], { scale: 1, duration: 0.12 }, 0.77);
 
+          // The section's frame is held in the window for a short stretch (see the stylesheet). The last
+          // stage is built in the first half of that hold, and the finished diagram rests for the second:
+          // ending with the hold, it was complete only as the page moved on.
           const trigger = ScrollTrigger.create({
             trigger: section,
             start: "top 82%",
-            end: "bottom bottom",
+            end: () => `top top-=${Math.round(Math.max(0, section.offsetHeight - window.innerHeight) / 2)}`,
             animation: timeline,
             scrub: 0.45,
             refreshPriority: -1,

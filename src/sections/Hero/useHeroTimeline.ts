@@ -2,6 +2,7 @@ import { stateLayouts, mobileOverviewLayouts, type VisualStateKey } from "./hero
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ScrollTrigger as ScrollTriggerInstance } from "gsap/ScrollTrigger";
 import { gsap, loadScrollGsap, ScrollTrigger } from "../../motion/loadGsap";
+import { REDUCED_MOTION_QUERY } from "../../motion/layoutMode";
 import { historyMethodForHash } from "../../motion/scrollMemory";
 import type { HeroNavigationTarget } from "./hero.types";
 
@@ -33,6 +34,12 @@ const layerSelectors = {
 } as const;
 
 const STATE_HOLD = 0.26;
+// The first symbol is on screen before any scroll, so it needs little rest of its own: the first
+// notch of a wheel already moves it. The overview that ends the sequence is what the whole
+// sequence leads to. It rests while the stage is still pinned, long enough for the scrubbed
+// playhead to arrive and for the row to be read before the page lets it go.
+const OPENING_HOLD = 0.1;
+const CLOSING_HOLD = 0.6;
 const HANDOFF_DURATION = 0.78;
 const OVERVIEW_MOVE_DURATION = 0.72;
 const OVERVIEW_ARROW_DURATION = 0.14;
@@ -49,6 +56,10 @@ function commitHash(hash: string) {
     window.history.replaceState(window.history.state, "", nextHash);
   }
 }
+
+// After a resize a visitor inside the sequence stays at the state they were at. One who has left
+// it is kept where they are by the page (see placeKeeper), not brought back to the sequence's end.
+const insideSequence = (progress: number) => progress > 0 && progress < 1;
 
 const scaleTransform = ([x, y]: readonly [number, number], scale: number) =>
   `translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`;
@@ -86,14 +97,36 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
     const activate = () => {
       if (!active) return;
 
+      // Listened to before GSAP's own queries are made, so that it is told first: once GSAP has
+      // taken the sequence apart, its progress can no longer be read.
+      const motionPreference = window.matchMedia(REDUCED_MOTION_QUERY);
       const matchMedia = gsap.matchMedia();
       let preservedResponsiveProgress: number | null = null;
+      let preservedAt = 0;
       let responsiveRestoreFrame: number | undefined;
       const captureResponsiveProgress = () => {
         const trigger = triggerRef.current;
-        if (trigger) preservedResponsiveProgress = trigger.progress;
+        if (!trigger) return;
+        preservedResponsiveProgress = trigger.progress;
+        preservedAt = window.performance.now();
+      };
+      // A resize can have the whole page measured again without this sequence being rebuilt (another
+      // section changed its layout), which leaves the page at its top. The state is put back then too:
+      // only from the top, where that measurement leaves the page, and only just after the resize.
+      // Anywhere else the page has been taken to since (a returning visitor's place, the visitor's own scroll).
+      const restoreAfterRefresh = () => {
+        const trigger = triggerRef.current;
+        const progress = preservedResponsiveProgress;
+        if (!trigger || progress === null || !insideSequence(progress) || window.performance.now() - preservedAt > 1500) return;
+        if (window.scrollY > 1) return;
+        const scroll = trigger.start + progress * (trigger.end - trigger.start);
+        if (!Number.isFinite(scroll) || Math.abs(window.scrollY - scroll) <= 2) return;
+        ScrollTrigger.getScrollFunc(window)(scroll);
+        ScrollTrigger.update();
       };
       window.addEventListener("resize", captureResponsiveProgress, { capture: true });
+      motionPreference.addEventListener("change", captureResponsiveProgress);
+      ScrollTrigger.addEventListener("refresh", restoreAfterRefresh);
       const context = gsap.context(() => {
         const select = gsap.utils.selector(section);
         const stageShell = select("[data-stage-shell]");
@@ -175,6 +208,15 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
             const conditions = mediaContext.conditions;
             if (!conditions || conditions.reduced || conditions.short || saveData) {
               showStaticFinal();
+              // The sequence has become one still picture of a single window's height. A visitor who was
+              // inside it stays with it: at the same offset they would now be sections further down.
+              if (preservedResponsiveProgress !== null && insideSequence(preservedResponsiveProgress)) {
+                if (responsiveRestoreFrame !== undefined) window.cancelAnimationFrame(responsiveRestoreFrame);
+                responsiveRestoreFrame = window.requestAnimationFrame(() => {
+                  if (triggerRef.current === null) window.scrollTo({ top: section.offsetTop, behavior: "auto" });
+                });
+              }
+              preservedResponsiveProgress = null;
               return;
             }
 
@@ -243,8 +285,8 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
               }
             };
 
-            timeline.addLabel("state-01", 0).to({}, { duration: STATE_HOLD }, 0);
-            let cursor = STATE_HOLD;
+            timeline.addLabel("state-01", 0).to({}, { duration: OPENING_HOLD }, 0);
+            let cursor = OPENING_HOLD;
 
             stateLayouts.slice(0, -1).forEach((outgoingState, index) => {
               const incomingState = stateLayouts[index + 1];
@@ -346,7 +388,8 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
               // artwork has reached those anchors, including when scrubbing back.
               .to(layers.arrows, { autoAlpha: isMobile ? 0 : 0.44, duration: OVERVIEW_ARROW_DURATION }, overviewStart + OVERVIEW_MOVE_DURATION)
               .to(layers.mobileArrows, { autoAlpha: isMobile ? 0.5 : 0, duration: OVERVIEW_ARROW_DURATION }, overviewStart + OVERVIEW_MOVE_DURATION)
-              .to(stageShell, { scale: overviewStageScale, duration: OVERVIEW_MOVE_DURATION }, overviewStart);
+              .to(stageShell, { scale: overviewStageScale, duration: OVERVIEW_MOVE_DURATION }, overviewStart)
+              .to({}, { duration: CLOSING_HOLD }, overviewStart + OVERVIEW_MOVE_DURATION + OVERVIEW_ARROW_DURATION);
 
             const trigger = ScrollTrigger.create({
               trigger: section,
@@ -367,8 +410,9 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
               trigger.refresh();
               const restoredScroll = trigger.start
                 + preservedResponsiveProgress * (trigger.end - trigger.start);
+              const inside = insideSequence(preservedResponsiveProgress);
               preservedResponsiveProgress = null;
-              if (Number.isFinite(restoredScroll)) {
+              if (inside && Number.isFinite(restoredScroll)) {
                 if (responsiveRestoreFrame !== undefined) {
                   window.cancelAnimationFrame(responsiveRestoreFrame);
                 }
@@ -401,6 +445,8 @@ export function useHeroTimeline({ sectionRef, viewportRef }: UseHeroTimelineOpti
         triggerRef.current = null;
         if (responsiveRestoreFrame !== undefined) window.cancelAnimationFrame(responsiveRestoreFrame);
         window.removeEventListener("resize", captureResponsiveProgress, { capture: true });
+        motionPreference.removeEventListener("change", captureResponsiveProgress);
+        ScrollTrigger.removeEventListener("refresh", restoreAfterRefresh);
         matchMedia.revert();
         context.revert();
       };

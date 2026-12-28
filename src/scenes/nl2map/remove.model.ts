@@ -1,5 +1,5 @@
 import { polygonPath, type XY } from "../../geometry/polygon.ts";
-import { leg, type SceneModel } from "../progress.ts";
+import { arriving, leaving, leg, type SceneModel } from "../progress.ts";
 
 // 1A. Three houses and one detached garage on an invented street. Nothing here
 // is traced from a real map. The whole map is turned a few degrees, as a street
@@ -56,14 +56,15 @@ export const removeModel: SceneModel = (progress) => {
   const mark = leg(progress, 1);
   const apply = leg(progress, 2);
   return {
-    placeholder: { opacity: 1 - read },
-    prompt: { opacity: read },
+    // The placeholder is gone before the instruction stands in its place.
+    placeholder: { opacity: leaving(read) },
+    prompt: { opacity: arriving(read) },
     operation: { opacity: mark },
     garage: { opacity: 1 - apply },
     target: { opacity: mark * (1 - apply) },
     ghost: { opacity: apply },
-    "count-before": { opacity: 1 - apply },
-    "count-after": { opacity: apply },
+    "count-before": { opacity: leaving(apply) },
+    "count-after": { opacity: arriving(apply) },
     "key-target": { opacity: 0.35 + 0.65 * mark * (1 - apply) },
     "key-removed": { opacity: 0.35 + 0.65 * apply },
   };

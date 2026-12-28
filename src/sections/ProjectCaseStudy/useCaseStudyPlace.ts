@@ -1,0 +1,80 @@
+import { useLayoutEffect } from "react";
+import { hashTargetId } from "../../motion/hashTarget";
+import { goToPlace, keepReadingPlace } from "../../motion/placeKeeper";
+import { openingMove, placeInState, stateWithPlace, type SavedPlace } from "../../motion/readingPlace";
+import { restoresPreviousPosition } from "../../motion/scrollMemory";
+import { sceneScrollDriverFor } from "../../scenes/sceneControllers";
+
+/** Milliseconds for which a page that has just opened is kept at its place while its examples load. */
+const SETTLE_TIME = 4000;
+
+/**
+ * Takes the page to a section or an example. An example that scroll drives is
+ * reached at the start of its own stretch of scroll, where it shows its first
+ * step; everything else is scrolled into view.
+ */
+export function goToTarget(target: HTMLElement, behavior: ScrollBehavior) {
+  const driver = sceneScrollDriverFor(target);
+  if (driver) driver.scrollToProgress(0, behavior);
+  else target.scrollIntoView({ behavior });
+}
+
+function returningVisit(): boolean {
+  const entry = window.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return restoresPreviousPosition(entry?.type);
+}
+
+/** Notes the reader's place in the page's own history entry. */
+function keepInHistory(place: SavedPlace) {
+  try {
+    window.history.replaceState(stateWithPlace(window.history.state, place), "");
+  } catch {
+    // A browser that refuses the note (some limit how often a page may write to its history)
+    // leaves the entry as it was: the visit then resumes at the place noted before.
+  }
+}
+
+/**
+ * Opens a case study where its visitor expects it, and keeps note of where
+ * they are while they read.
+ *
+ * The page is rendered after the document has loaded, so the browser can
+ * neither follow a link to one of its parts nor put a returning reader back:
+ * both are done here. A reload, Back or Forward resumes at the place noted in
+ * that history entry (the text block the reader was on, or the example that
+ * was playing at the progress it had); any other visit goes to the part its
+ * address names, or stays at the top. The examples above that place are still
+ * loading and settle into their heights, so the page is kept there until it
+ * has settled or the visitor moves it: from then on it is theirs.
+ *
+ * The place is noted in the entry's own state once the page has stopped
+ * moving, never while it scrolls, and adds no history entry. It is not noted
+ * again while the page is being left: a page that writes to its history then
+ * loses its place in the browser's back/forward cache, which brings a reader
+ * back faster and more exactly than anything done here.
+ */
+export function useCaseStudyPlace(articleRef: React.RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const article = articleRef.current;
+    if (!article) return;
+
+    const keeper = keepReadingPlace(article, keepInHistory);
+    const place = returningVisit() ? placeInState(window.history.state) : null;
+    const target = document.getElementById(hashTargetId(window.location.hash));
+    const move = openingMove({ place, hasTarget: Boolean(target) });
+
+    if (move === "place" && place) {
+      // The browser's own attempt would run against a page that has not been rendered yet.
+      const restoration = window.history.scrollRestoration;
+      window.history.scrollRestoration = "manual";
+      keeper.settle(() => goToPlace(article, place), SETTLE_TIME, () => {
+        // Later steps through this page's own history entries are the browser's again.
+        window.history.scrollRestoration = restoration;
+      });
+    } else if (move === "target" && target) {
+      keeper.settle(() => goToTarget(target, "auto"), SETTLE_TIME);
+    }
+
+    return () => keeper.stop();
+  }, [articleRef]);
+}

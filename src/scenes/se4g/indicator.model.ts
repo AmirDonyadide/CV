@@ -1,5 +1,5 @@
-import { polylineArrowPath } from "../../geometry/geometry.ts";
-import { drawOffset, leg, type SceneModel } from "../progress.ts";
+import { chevronPath, polylinePath } from "../../geometry/geometry.ts";
+import { arriving, drawOffset, leaving, leg, span, type SceneModel } from "../progress.ts";
 import { municipality, onStage, type ValleyView } from "./valley.geometry.ts";
 
 // 2B. A municipality on the map, an indicator panel beside it, and one row
@@ -26,17 +26,23 @@ export const scenarioCells = (row: { x: number; y: number; height: number }) =>
   [0, 1, 2].map((index) => ({ x: row.x + 16 + index * 26, y: row.y + row.height - 30, size: 16 }));
 
 /** From the municipality's eastern corner to the panel, with one elbow. */
-export const connector = (() => {
+const connectorPoints = (() => {
   const [startX, startY] = onStage(municipality[3], mapView, mapCentre);
   const end = { x: PANEL.x - 6, y: PANEL.y - PANEL_HEADING_GAP - 9 };
   const elbowX = MAP_WINDOW.width + 12;
-  return polylineArrowPath([
+  return [
     { x: Math.round(startX), y: Math.round(startY) },
     { x: elbowX, y: Math.round(startY) },
     { x: elbowX, y: end.y },
     end,
-  ], 7, 4);
+  ];
 })();
+/**
+ * The connector's line and the open arrowhead it ends in. They are two paths:
+ * the line is drawn on, and drawn on as one path the head would start with it.
+ */
+export const connector = polylinePath(connectorPoints);
+export const connectorHead = chevronPath(connectorPoints[2], connectorPoints[3], 7, 4);
 
 /** Progress of the homepage preview: the row and its buildings, linked. */
 export const INDICATOR_PREVIEW_PROGRESS = 1;
@@ -48,10 +54,12 @@ export const indicatorModel: SceneModel = (progress) => {
   const link = leg(progress, 2);
   return {
     selection: { opacity: select },
-    // Both headings stand in the same place above the rows; one gives way to the other.
-    "panel-idle": { opacity: 1 - select },
-    "panel-title": { opacity: select },
+    // Both headings stand in the same place above the rows; one is gone before the other comes.
+    "panel-idle": { opacity: leaving(select) },
+    "panel-title": { opacity: arriving(select) },
     connector: { "stroke-dashoffset": drawOffset(read), opacity: read > 0 ? 1 : 0 },
+    // The arrowhead comes when the line has reached the panel, not before it.
+    "connector-head": { opacity: span(read, 0.8, 1) },
     rows: { opacity: 0.3 + 0.7 * read },
     "row-linked": { opacity: link },
     linked: { opacity: link },

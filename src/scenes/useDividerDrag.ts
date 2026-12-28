@@ -7,11 +7,16 @@ interface DividerDragOptions {
   position: () => number;
   /** Puts the divider at a share of the box's width. */
   moveTo: (position: number) => void;
+  /**
+   * Notes the state the divider is in and returns a function that puts it back, for a touch the
+   * browser takes back. Without it the divider is put back by its position.
+   */
+  remember?: () => () => void;
   /** Called once when a pointer takes the divider. */
   onTake?: () => void;
 }
 
-/** A finger has to move this far sideways before it takes the divider; until then the page may still scroll. */
+/** A finger has to move this far sideways, and further sideways than down, before it takes the divider; until then the page may still scroll. */
 const TOUCH_SLOP = 6;
 
 /**
@@ -23,8 +28,8 @@ const TOUCH_SLOP = 6;
  * moves it from where it stands instead of making it jump to the finger.
  * While the divider is held the element carries `data-dragging`.
  */
-export function useDividerDrag({ box, position, moveTo, onTake }: DividerDragOptions) {
-  const pointer = useRef<{ id: number; startX: number; startPosition: number; dragging: boolean } | null>(null);
+export function useDividerDrag({ box, position, moveTo, remember, onTake }: DividerDragOptions) {
+  const pointer = useRef<{ id: number; startX: number; startY: number; startPosition: number; dragging: boolean; touch: boolean; putBack: () => void } | null>(null);
 
   const under = (clientX: number) => {
     const rect = box();
@@ -34,7 +39,11 @@ export function useDividerDrag({ box, position, moveTo, onTake }: DividerDragOpt
   const onPointerDown = (event: PointerEvent<Element>) => {
     if (event.button !== 0) return;
     const direct = event.pointerType !== "touch";
-    pointer.current = { id: event.pointerId, startX: event.clientX, startPosition: position(), dragging: direct };
+    const startPosition = position();
+    pointer.current = {
+      id: event.pointerId, startX: event.clientX, startY: event.clientY, startPosition, dragging: direct, touch: !direct,
+      putBack: remember?.() ?? (() => moveTo(startPosition)),
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
     if (!direct) return;
     onTake?.();
@@ -46,7 +55,9 @@ export function useDividerDrag({ box, position, moveTo, onTake }: DividerDragOpt
     const state = pointer.current;
     if (!state || state.id !== event.pointerId) return;
     if (!state.dragging) {
-      if (Math.abs(event.clientX - state.startX) < TOUCH_SLOP) return;
+      const across = Math.abs(event.clientX - state.startX);
+      // A finger that moves more down than across is scrolling the page, however far it drifts sideways.
+      if (across < TOUCH_SLOP || across <= Math.abs(event.clientY - state.startY)) return;
       state.dragging = true;
       state.startX = event.clientX;
       onTake?.();
@@ -65,6 +76,12 @@ export function useDividerDrag({ box, position, moveTo, onTake }: DividerDragOpt
     pointer.current = null;
     event.currentTarget.removeAttribute("data-dragging");
   };
+  // The browser takes a touch back when it turns out to scroll the page: the divider returns to where it stood.
+  const cancel = (event: PointerEvent<Element>) => {
+    const state = pointer.current;
+    if (state?.id === event.pointerId && state.touch && state.dragging) state.putBack();
+    end(event);
+  };
 
-  return { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end };
+  return { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: cancel, onLostPointerCapture: end };
 }

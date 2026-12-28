@@ -5,7 +5,7 @@ import { fillSceneCopy, type SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
 import {
-  INDICATOR_PREVIEW_PROGRESS, MAP_WINDOW, PANEL, PANEL_HEADING_GAP, connector, indicatorModel, mapCentre, mapView, panelRows, scenarioCells,
+  INDICATOR_PREVIEW_PROGRESS, MAP_WINDOW, PANEL, PANEL_HEADING_GAP, connector, connectorHead, indicatorModel, mapCentre, mapView, panelRows, scenarioCells,
 } from "./indicator.model";
 import { VENUE_ARM } from "./locate.model";
 import { MarkedBuildings, ValleyBoundaries, ValleyBuildings, ValleyGround, VenueMark } from "./ValleyParts";
@@ -64,6 +64,7 @@ export default function LinkIndicatorScene(props: SceneProps) {
         </g>
         <path className={styles.context} d={`M${MAP_WINDOW.width} 0V${MAP_WINDOW.height}`} />
         <path className={styles.accentLine} d={connector} pathLength="1" strokeDasharray={DRAW_DASH_ARRAY} {...bind("connector")} />
+        <path className={styles.accentLine} d={connectorHead} {...bind("connector-head")} />
         <g {...bind("rows")}>
           {panelRows.map((row) => (
             <g key={row.id}>

@@ -30,6 +30,16 @@ export const leg = (progress: number, index: 0 | 1 | 2) => span(progress, index 
 
 export const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 
+/**
+ * Two texts that stand in the same place, one giving way to the other (a
+ * placeholder and what is typed over it, two headings, two counts). Faded
+ * across each other, both are half there in the middle of the move and neither
+ * can be read. So the first is gone by the middle, and the second comes after
+ * it. `share` is how far the move is, from 0 to 1.
+ */
+export const leaving = (share: number) => Math.min(1, Math.max(0, 1 - 2 * share));
+export const arriving = (share: number) => Math.min(1, Math.max(0, 2 * share - 1));
+
 /** Rounded for SVG attributes: two decimals are below a device pixel at every size the scenes are shown. */
 export const round = (value: number) => Math.round(value * 100) / 100;
 

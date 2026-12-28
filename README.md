@@ -52,6 +52,11 @@ and flagship project case studies.
   through its four steps, and its step buttons scroll to a step instead of
   animating it. Where a figure does not fit the window, and with reduced motion,
   nothing is held and the step buttons work as before.
+- A reader keeps their place. A case study reopens where it was left after a
+  reload, Back or Forward (the place is kept with the page's own history entry,
+  so two visits to one address each have theirs), and every page stays at the
+  text or the example being read when the window crosses a breakpoint, a tablet
+  is turned or the motion preference changes.
 - Additional Work cards can be used anywhere to show their example. Beside the
   list (from 1100 px, in a window tall enough to show an example whole) scroll
   picks the example and plays it, and a card used with the keyboard moves the
@@ -116,6 +121,11 @@ and flagship project case studies.
   `siteHeaderState.ts` and `scrollMemory.ts` hold the tested header visibility,
   current-section, scroll-restoration, and history rules; `readingAnchor.ts` keeps
   the block being read in view when the language changes on a text page.
+  `readingPlace.ts` is the tested description of a reader's place (text block,
+  example and its progress, offset) and of the ways back to it; `placeKeeper.ts`
+  notes that place once the page has stopped moving and returns to it after a
+  change of layout, and `ProjectCaseStudy/useCaseStudyPlace.ts` keeps it in the
+  history entry of a case study.
 - `src/geometry/polygon.ts` and `contours.ts` hold the polygon and contour helpers
   the drawings are computed with.
 - `docs/visual-assets-audit.md` records the asset inventory, the earlier

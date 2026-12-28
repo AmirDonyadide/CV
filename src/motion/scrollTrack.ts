@@ -50,6 +50,27 @@ export function heldScrollOffset(pageTop: number, track: Pick<TrackMetrics, "hei
 }
 
 /**
+ * A track's progress where its stretch of scroll begins before its held part
+ * has reached the place it stays at: `approach` pixels earlier, while that
+ * part is still coming up the window. 0 until then, 1 once the end of the
+ * track takes the held part away. Without an approach it is `heldProgress`.
+ */
+export function approachedProgress(track: TrackMetrics, approach: number): number {
+  const lead = Math.max(0, approach) || 0;
+  const length = trackTravel(track) + lead;
+  if (length === 0) return track.top <= track.holdAt ? 1 : 0;
+  return clamp((track.holdAt + lead - track.top) / length);
+}
+
+/** The page scroll offset at which such a track shows `progress`: the inverse of `approachedProgress`. */
+export function approachedScrollOffset(
+  pageTop: number, track: Pick<TrackMetrics, "height" | "held" | "holdAt">, approach: number, progress: number,
+): number {
+  const lead = Math.max(0, approach) || 0;
+  return pageTop - track.holdAt - lead + clamp(progress) * (Math.max(0, track.height - track.held) + lead);
+}
+
+/**
  * Progress of a figure that is not held: 0 while its top edge is below the
  * line `enter`, 1 once it has risen to the line `leave`. Both lines are
  * measured from the top of the window, and `enter` lies below `leave`.
@@ -85,6 +106,17 @@ export const playedProgress = (stretch: number, share = PLAY_SHARE) => clamp(cla
 
 /** The progress of a stretch at which its scene shows `progress`: the inverse of `playedProgress`. */
 export const stretchProgress = (progress: number, share = PLAY_SHARE) => clamp(progress) * share;
+
+/**
+ * A scene that waits, plays and rests inside its stretch of scroll: it keeps
+ * its first state until the stretch has reached `from`, has its last at `to`,
+ * and rests on it for the remainder. Both are shares of the stretch.
+ */
+export const windowedProgress = (stretch: number, from: number, to: number) =>
+  to > from ? clamp((clamp(stretch) - from) / (to - from)) : clamp(stretch) >= to ? 1 : 0;
+
+/** The progress of a stretch at which such a scene shows `progress`: the inverse of `windowedProgress`. */
+export const windowedStretch = (progress: number, from: number, to: number) => from + clamp(progress) * Math.max(0, to - from);
 
 /**
  * One track shared by several scenes that play one after another. Returns the
