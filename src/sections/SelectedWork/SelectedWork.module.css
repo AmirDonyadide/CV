@@ -333,12 +333,6 @@
     padding: 5.5rem var(--page-gutter) 4.5rem;
   }
 
-  .supporting {
-    margin-top: 1.4rem;
-    font-size: 1rem;
-    line-height: 1.55;
-  }
-
   .projectSequence {
     display: block;
     padding: 0 var(--page-gutter);

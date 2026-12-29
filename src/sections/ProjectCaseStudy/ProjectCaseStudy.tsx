@@ -7,7 +7,7 @@ import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY } from "../../motion/layoutMode
 import { stateWithoutPlace } from "../../motion/readingPlace";
 import { watchHeldFocus } from "../../motion/revealHeldFocus";
 import { useMediaQuery } from "../../motion/useMediaQuery";
-import { SceneExample, loadScene } from "../../scenes/SceneRenderer";
+import { SceneBoundary, SceneExample, loadScene } from "../../scenes/SceneRenderer";
 import { SceneScrollTrack, type TrackMode } from "../../scenes/SceneScrollTrack";
 import { caseStudyChapters, sceneAnchor, sceneCodes, type SceneId } from "../../scenes/scenes.registry";
 import { sceneTitles, sceneUiCopy } from "../../scenes/scenes.titles";
@@ -241,9 +241,11 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             {slug === "nl2map" ? (
               <div className={styles.comparison}>
                 {/* The figure's own box is kept while its drawing loads, so the examples below do not move. */}
-                <Suspense fallback={<div className={styles.comparisonLoading} role="status" aria-label={sceneUi.loading} />}>
-                  <SplitMapFigure locale={locale} heading="h3" />
-                </Suspense>
+                <SceneBoundary fallback={<div className={styles.comparisonLoading}><p>{sceneUi.drawingMissing}</p></div>}>
+                  <Suspense fallback={<div className={styles.comparisonLoading} role="status" aria-label={sceneUi.loading} />}>
+                    <SplitMapFigure locale={locale} heading="h3" />
+                  </Suspense>
+                </SceneBoundary>
               </div>
             ) : null}
 

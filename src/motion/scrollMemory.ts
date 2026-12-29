@@ -25,6 +25,16 @@ export function resolveRestoredScroll({ storedScroll, targetTop, maximumScroll }
 }
 
 /**
+ * The offset to set again when a step through the history also changes the language. The browser puts
+ * the entry's offset back on a page that still has the other language's length. If that page was too
+ * short for it, the offset was cut off at its end: the entry then stood a little further down. One more
+ * window leads to the end of its own page, and not to the end of one whose sections are yet to come.
+ */
+export function entryScroll(restored: number, pageHeight: number, windowHeight: number): number {
+  return restored > 0 && restored >= pageHeight - windowHeight - 1 ? restored + windowHeight : restored;
+}
+
+/**
  * Section jumps add a history entry so Back returns to the previous position
  * instead of leaving the site; repeating the current hash does not stack entries.
  */

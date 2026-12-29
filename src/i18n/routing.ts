@@ -19,17 +19,18 @@ export function localeFromPath(pathname: string): Locale {
   return match ? match[1] as Locale : "en";
 }
 
+/** The route behind an address, without its language, its final slash or the name of the file that is served. */
 export function routePathFromLocalized(pathname: string): string {
-  const withoutLocale = pathname.replace(/^\/(?:de|it)(?=\/|$)/, "");
+  const withoutLocale = pathname.replace(/^\/(?:de|it)(?=\/|$)/, "").replace(/\/index\.html$/, "/");
   if (!withoutLocale || withoutLocale === "/") return "/";
   const withLeadingSlash = withoutLocale.startsWith("/") ? withoutLocale : `/${withoutLocale}`;
   return withLeadingSlash.replace(/\/+$/, "");
 }
 
+/** The address of a route. It ends with a slash: GitHub Pages serves it there, and redirects to it from the address without one. */
 export function localizedPath(routePath: string, locale: Locale): string {
-  const normalizedRoute = routePathFromLocalized(routePath);
-  if (locale === "en") return normalizedRoute;
-  return normalizedRoute === "/" ? `/${locale}/` : `/${locale}${normalizedRoute}`;
+  const route = routePathFromLocalized(routePath);
+  return `${locale === "en" ? "" : `/${locale}`}${route === "/" ? "" : route}/`;
 }
 
 export function localizedHref(href: string, locale: Locale): string {

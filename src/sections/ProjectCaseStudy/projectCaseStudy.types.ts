@@ -4,7 +4,6 @@ import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
 export interface CaseStudyLink {
   label: string;
   href: string;
-  kind: "study" | "repository" | "demo";
 }
 
 export interface CaseStudyDataItem {

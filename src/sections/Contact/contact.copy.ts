@@ -1,7 +1,6 @@
 import type { Locale } from "../Hero/hero.types";
 
 export interface ContactCopy {
-  eyebrow: string;
   question: string;
   heading: string;
   email: string;
@@ -15,7 +14,6 @@ export interface ContactCopy {
 
 export const contactCopy: Record<Locale, ContactCopy> = {
   en: {
-    eyebrow: "08 / Contact",
     question: "Projects · Research · Opportunities",
     heading: "Let’s talk.",
     email: "Email",
@@ -27,7 +25,6 @@ export const contactCopy: Record<Locale, ContactCopy> = {
     footer: "Geospatial Data & Software Engineer",
   },
   de: {
-    eyebrow: "08 / Kontakt",
     question: "Projekte · Forschung · Zusammenarbeit",
     heading: "Sprechen wir.",
     email: "E-Mail",
@@ -39,7 +36,6 @@ export const contactCopy: Record<Locale, ContactCopy> = {
     footer: "Ingenieur für Geodaten und Software",
   },
   it: {
-    eyebrow: "08 / Contatti",
     question: "Progetti · Ricerca · Opportunità",
     heading: "Parliamo.",
     email: "Email",

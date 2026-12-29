@@ -26,19 +26,11 @@
   padding: clamp(5rem, 9vh, 6rem) var(--page-gutter) clamp(1.25rem, 2vw, 2rem);
 }
 
-.eyebrow,
 .storyMeta,
-.detailLabel,
 .pathGraphic text {
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--accent);
-  font-size: 0.78rem;
 }
 
 .sectionHeader h2 {

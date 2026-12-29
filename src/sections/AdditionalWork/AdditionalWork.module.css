@@ -53,15 +53,6 @@
   text-wrap: balance;
 }
 
-.supporting {
-  max-width: 39rem;
-  margin: 0;
-  color: #a7aeb2;
-  font-size: clamp(1.02rem, 1.35vw, 1.36rem);
-  line-height: 1.55;
-  letter-spacing: -0.02em;
-}
-
 .content {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(24rem, 0.95fr);

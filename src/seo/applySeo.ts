@@ -6,7 +6,6 @@ import {
   openGraphLocale,
   robotsForRoute,
   seoPageForRoute,
-  structuredDataForRoute,
 } from "./seo.data";
 
 function setMeta(selector: string, attribute: "content", value: string) {
@@ -58,8 +57,15 @@ export function applySeo(locale: Locale, routePath: string) {
   updateLanguageAlternates(routePath);
   updateOpenGraphLocales(locale);
 
-  const structuredData = document.querySelector<HTMLScriptElement>("#structured-data");
-  if (structuredData) {
-    structuredData.textContent = JSON.stringify(structuredDataForRoute(locale, routePath));
-  }
+  void updateStructuredData(locale, routePath, canonical);
+}
+
+/** The page came with the description of its own address. Only another language needs a new one, and the texts for it. */
+async function updateStructuredData(locale: Locale, routePath: string, canonical: string) {
+  const script = document.querySelector<HTMLScriptElement>("#structured-data");
+  if (!script || script.dataset.page === canonical) return;
+  script.dataset.page = canonical;
+  const loaded = await import("./structuredData").catch(() => null);
+  // The language may have been changed again in the meantime.
+  if (loaded && script.dataset.page === canonical) script.textContent = JSON.stringify(loaded.structuredDataForRoute(locale, routePath) ?? {});
 }

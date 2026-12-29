@@ -21,6 +21,8 @@ export interface SceneUiCopy {
   loading: string;
   /** Shown with the summary when a drawing cannot be loaded. */
   loadFailed: string;
+  /** Shown alone, for a drawing that has no summary to stand in for it. */
+  drawingMissing: string;
   /** Heading of the case-study section that holds the later chapters. */
   howItWorks: string;
   /** Accessible name of the chapter links. */
@@ -36,6 +38,7 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     stepOf: (step, total) => `Step ${step} of ${total}`,
     loading: "Loading the illustration",
     loadFailed: "The drawing could not be loaded. The example in words:",
+    drawingMissing: "The drawing could not be loaded.",
     howItWorks: "How it works",
     chaptersLabel: "Examples on this page",
     dragHint: "Drag to compare",
@@ -46,6 +49,7 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     stepOf: (step, total) => `Schritt ${step} von ${total}`,
     loading: "Darstellung wird geladen",
     loadFailed: "Die Zeichnung konnte nicht geladen werden. Das Beispiel in Worten:",
+    drawingMissing: "Die Zeichnung konnte nicht geladen werden.",
     howItWorks: "So funktioniert es",
     chaptersLabel: "Beispiele auf dieser Seite",
     dragHint: "Zum Vergleichen ziehen",
@@ -56,6 +60,7 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     stepOf: (step, total) => `Passaggio ${step} di ${total}`,
     loading: "Caricamento dell’illustrazione",
     loadFailed: "Non è stato possibile caricare il disegno. L’esempio a parole:",
+    drawingMissing: "Non è stato possibile caricare il disegno.",
     howItWorks: "Come funziona",
     chaptersLabel: "Esempi in questa pagina",
     dragHint: "Trascina per confrontare",

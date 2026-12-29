@@ -41,6 +41,9 @@ and flagship project case studies.
   hash and the reader's place. Numbers in figures follow the page language.
 - Route-specific titles, descriptions, canonicals, OpenGraph/Twitter metadata,
   `hreflang` alternates, JSON-LD, sitemap, and robots output for every localized page.
+- Every address holds its content as plain, localized HTML, made at build time from the
+  same texts as the designed page. It is what a reader without JavaScript gets, and what
+  a page falls back to, with a reload button, when one of its scripts does not arrive.
 - Downloadable CV PDF at `assets/amirhossein-donyadidegan-cv.pdf`.
 - Locally served Geologica and Manrope webfonts.
 - Inline critical global styles, local font preloads, and route-specific chunk
@@ -98,8 +101,9 @@ and flagship project case studies.
 
 ## Files
 
-- `index.html` contains the Vite entry point, SEO metadata, structured data, and
-  a no-script Hero fallback.
+- `index.html` contains the Vite entry point, SEO metadata, the Hero's first paint, and
+  the script that shows the plain page when the app cannot start. The parts between
+  `prepaint` and `development` comments are left out where the build does not need them.
 - `src/sections/Hero/` contains the navigation, the scene and its timeline.
   `hero.model.ts` is the whole story as a pure function of progress (camera,
   timing, phases), `hero.globe.ts` and `hero.coastlines.ts` draw the globe,
@@ -137,6 +141,10 @@ and flagship project case studies.
   `formatNumber.ts` prints figure values with the page language's separators, and
   `localization.test.ts` keeps the three languages and the `index.html` mirrors in step.
 - `src/seo/` contains shared localized metadata, language alternates, and runtime SEO updates.
+  `seo.data.ts` lists every page, `plainPage.ts` writes the plain page of each address,
+  `structuredData.ts` its JSON-LD, and `routeHtml.ts` puts them into the built `index.html`
+  (a template that lost one of its parts stops the build);
+  `src/components/recovery/` brings the plain page back when a script fails.
 - `src/motion/` contains the shared GSAP runtime, deferred activation, and what keeps
   a visitor's place. `sectionRequests.ts` lets a section be asked for before its
   script has arrived: the page goes there once, unless the visitor does something else.

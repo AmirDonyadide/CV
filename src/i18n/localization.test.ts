@@ -25,7 +25,7 @@ test("displayed numbers use the page language's separators and keep their precis
   assert.match(formatNumber(3948, "it"), /^3\.?948$/);
 });
 
-test("each language has one role and tagline in the hero, the metadata and the no-JavaScript fallback", () => {
+test("each language has one role and tagline in the hero, and the metadata", () => {
   for (const locale of supportedLocales) {
     const { role, tagline } = heroCopy[locale];
     assert.equal(seoContent[locale].role, role);
@@ -83,8 +83,8 @@ test("case studies keep the same structure in every language", () => {
 });
 
 test("switching language keeps the route, the query and the hash", () => {
-  assert.equal(localizedHref("/projects/se4g?ref=a#method-title", "de"), "/de/projects/se4g?ref=a#method-title");
-  assert.equal(localizedHref("/de/projects/se4g?ref=a#method-title", "it"), "/it/projects/se4g?ref=a#method-title");
-  assert.equal(localizedHref("/it/cv#quick-cv-projects", "en"), "/cv#quick-cv-projects");
+  assert.equal(localizedHref("/projects/se4g?ref=a#method-title", "de"), "/de/projects/se4g/?ref=a#method-title");
+  assert.equal(localizedHref("/de/projects/se4g/?ref=a#method-title", "it"), "/it/projects/se4g/?ref=a#method-title");
+  assert.equal(localizedHref("/it/cv#quick-cv-projects", "en"), "/cv/#quick-cv-projects");
   assert.equal(localizedHref("/#contact", "it"), "/it/#contact");
 });

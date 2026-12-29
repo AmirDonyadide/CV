@@ -77,7 +77,8 @@ function LoadedScene({ id, ...props }: SceneProps & { id: SceneId }) {
   return <Scene {...props} />;
 }
 
-class SceneBoundary extends Component<{ fallback: ReactNode; onError: () => void; children: ReactNode }, { failed: boolean }> {
+/** Keeps a drawing that fails from taking the page around it down. */
+export class SceneBoundary extends Component<{ fallback: ReactNode; onError?: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -85,7 +86,7 @@ class SceneBoundary extends Component<{ fallback: ReactNode; onError: () => void
   }
 
   componentDidCatch() {
-    this.props.onError();
+    this.props.onError?.();
   }
 
   render() {

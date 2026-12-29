@@ -257,11 +257,6 @@
   stroke: none;
 }
 
-.resultFill {
-  fill: var(--result);
-  stroke: none;
-}
-
 .inkFill {
   fill: var(--ink);
   stroke: none;
@@ -445,10 +440,6 @@
 
 .labelEnd {
   transform: translate(-100%, -50%);
-}
-
-.labelTarget {
-  color: var(--target);
 }
 
 .labelResult {

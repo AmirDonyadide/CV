@@ -24,8 +24,8 @@ const REPEATS = 2;
 /** Milliseconds without a change after which a layout that was switched counts as settled, and the longest it is waited for. */
 const LAYOUT_QUIET = 600;
 const LAYOUT_LIMIT = 4000;
-/** The inputs by which a visitor takes over from a page that is still settling. */
-const TAKEOVER_INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+/** What a visitor takes over with from a page that is still settling. Back and Forward go to a place of their own. */
+const TAKEOVER_INPUTS = ["wheel", "touchstart", "keydown", "pointerdown", "popstate"] as const;
 /** The inputs by which a visitor scrolls on from an example they used. */
 const SCROLL_INPUTS = ["wheel", "touchmove", "keydown"] as const;
 const SCROLL_KEYS: ReadonlySet<string> = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
@@ -421,9 +421,9 @@ export interface PlaceKeeper {
   /**
    * Runs `go` now and again whenever the page changes under it (an example
    * loads, the layout is measured again), for `time` milliseconds or until the
-   * visitor moves the page: from then on it is theirs. `done` runs once at the end.
+   * visitor moves the page: from then on it is theirs.
    */
-  settle(go: () => void, time: number, done?: () => void): void;
+  settle(go: () => void, time: number): void;
   stop(): void;
 }
 
@@ -462,7 +462,7 @@ export function keepReadingPlace(root: HTMLElement, onNote?: (place: SavedPlace)
   let noting = 0;
   let frame = 0;
   let observer: ResizeObserver | null = null;
-  let active: { go: () => void; done?: () => void; limit: number; quiet: number; quietTime: number } | null = null;
+  let active: { go: () => void; limit: number; quiet: number; quietTime: number } | null = null;
 
   // True once the layout has been switched and before anyone was told: the page is laid out anew already.
   // A page zoomed in with two fingers may report the width of the part that is shown: that is no other layout.
@@ -555,7 +555,7 @@ export function keepReadingPlace(root: HTMLElement, onNote?: (place: SavedPlace)
   };
   function release() {
     if (!active) return;
-    const { done, limit, quiet } = active;
+    const { limit, quiet } = active;
     active = null;
     window.clearTimeout(limit);
     window.clearTimeout(quiet);
@@ -566,17 +566,16 @@ export function keepReadingPlace(root: HTMLElement, onNote?: (place: SavedPlace)
     root.removeEventListener(SCENE_BOUND_EVENT, follow);
     ScrollTrigger.removeEventListener("refresh", follow);
     TAKEOVER_INPUTS.forEach((input) => window.removeEventListener(input, release));
-    done?.();
     // Where the page stands now is the reader's place in this layout. If it is not where it was put, they have moved on.
     if (Math.abs(window.scrollY - putTo) > 1) origin = null;
     noteSoon();
   }
-  function hold(move: () => void, time: number, quietTime: number, done?: () => void) {
+  function hold(move: () => void, time: number, quietTime: number) {
     release();
     window.clearTimeout(noting);
     lastMove = 0;
     repeats = 0;
-    active = { go: move, done, quietTime, limit: window.setTimeout(release, time), quiet: quietTime > 0 ? window.setTimeout(release, quietTime) : 0 };
+    active = { go: move, quietTime, limit: window.setTimeout(release, time), quiet: quietTime > 0 ? window.setTimeout(release, quietTime) : 0 };
     go();
     if (!active) return;
     runNextFrame();
@@ -638,7 +637,7 @@ export function keepReadingPlace(root: HTMLElement, onNote?: (place: SavedPlace)
   motion.addEventListener("change", onMotion);
 
   return {
-    settle: (move, time, done) => hold(move, time, 0, done),
+    settle: (move, time) => hold(move, time, 0),
     stop() {
       release();
       window.clearTimeout(noting);

@@ -62,19 +62,28 @@ export function useCaseStudyPlace(articleRef: React.RefObject<HTMLElement | null
     const place = returningVisit() ? placeInState(window.history.state) : null;
     const target = document.getElementById(hashTargetId(window.location.hash));
     const move = openingMove({ place, hasTarget: Boolean(target) });
+    let giveBack = () => {};
 
     if (move === "place" && place) {
       // The browser's own attempt would run against a page that has not been rendered yet.
       const restoration = window.history.scrollRestoration;
       window.history.scrollRestoration = "manual";
-      keeper.settle(() => goToPlace(article, place), SETTLE_TIME, () => {
-        // Later steps through this page's own history entries are the browser's again.
+      keeper.settle(() => goToPlace(article, place), SETTLE_TIME);
+      // Later steps through this page's own history entries are the browser's again. The setting belongs to
+      // the entry it is made in, so it is given back as soon as the browser has stopped trying, and not when
+      // the page has settled: by then the visitor may have stepped to another entry.
+      giveBack = () => window.requestAnimationFrame(() => {
         window.history.scrollRestoration = restoration;
       });
+      if (document.readyState === "complete") giveBack();
+      else window.addEventListener("load", giveBack, { once: true });
     } else if (move === "target" && target) {
       keeper.settle(() => goToTarget(target, "auto"), SETTLE_TIME);
     }
 
-    return () => keeper.stop();
+    return () => {
+      window.removeEventListener("load", giveBack);
+      keeper.stop();
+    };
   }, [articleRef]);
 }

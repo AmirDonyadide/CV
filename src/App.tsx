@@ -1,8 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PageBoundary } from "./components/recovery/PageBoundary";
+import { followEntryLanguage } from "./i18n/entryLanguage";
 import { localeFromPath, localizedPath, routePathFromLocalized } from "./i18n/routing";
 import { loadGsap } from "./motion/loadGsap";
 import { goToPlace, keepReadingPlace, notePlace, returnToPlace } from "./motion/placeKeeper";
 import { LAYOUT_SWITCH_ROUTES, type SavedPlace } from "./motion/readingPlace";
+import { entryScroll } from "./motion/scrollMemory";
 import { playingScene } from "./scenes/sceneControllers";
 import { applySeo } from "./seo/applySeo";
 import { projectSlugFromRoute } from "./seo/seo.data";
@@ -69,6 +72,25 @@ export default function App() {
     setLocale(nextLocale);
   }, [locale]);
 
+  // Back and Forward can lead to an entry in another language. Its scroll position was measured in that
+  // language, so it is kept as a number and set again once that text is laid out.
+  useEffect(() => followEntryLanguage({
+    source: window,
+    locale,
+    path: () => window.location.pathname,
+    onLeave: () => {
+      preservedScrollRef.current = null;
+      placeRef.current = null;
+    },
+    onArrive: (entryLocale) => {
+      // While the page is still loading the browser goes on putting the position back by itself.
+      if (document.readyState === "complete") {
+        preservedScrollRef.current = entryScroll(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
+      }
+      setLocale(entryLocale);
+    },
+  }), [locale]);
+
   // The new text is laid out: the page goes to the reader's place before it is painted. The fonts and
   // the scroll-driven parts may still move it a little, so this is done again once they have settled.
   useLayoutEffect(() => {
@@ -77,7 +99,6 @@ export default function App() {
   }, [locale]);
 
   useEffect(() => {
-    window.localStorage.setItem("portfolio-language", locale);
     applySeo(locale, routePath);
 
     const preservedScroll = preservedScrollRef.current;
@@ -94,7 +115,7 @@ export default function App() {
       ScrollTrigger.refresh();
 
       window.requestAnimationFrame(() => {
-        if (!active) return;
+        if (!active || preservedScrollRef.current === null) return;
         const maximumScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         window.scrollTo({ top: Math.min(preservedScroll, maximumScroll), behavior: "auto" });
         preservedScrollRef.current = null;
@@ -125,33 +146,41 @@ export default function App() {
 
   if (isQuickCv) {
     return (
-      <Suspense fallback={fallback}>
-        <QuickCV locale={locale} onLocaleChange={changeLocale} />
-      </Suspense>
+      <PageBoundary locale={locale} part="page">
+        <Suspense fallback={fallback}>
+          <QuickCV locale={locale} onLocaleChange={changeLocale} />
+        </Suspense>
+      </PageBoundary>
     );
   }
 
   if (projectSlug) {
     return (
-      <Suspense fallback={fallback}>
-        <ProjectCaseStudy locale={locale} onLocaleChange={changeLocale} slug={projectSlug} />
-      </Suspense>
+      <PageBoundary locale={locale} part="page">
+        <Suspense fallback={fallback}>
+          <ProjectCaseStudy locale={locale} onLocaleChange={changeLocale} slug={projectSlug} />
+        </Suspense>
+      </PageBoundary>
     );
   }
 
   if (routePath !== "/") {
     return (
-      <Suspense fallback={fallback}>
-        <NotFound locale={locale} onLocaleChange={changeLocale} />
-      </Suspense>
+      <PageBoundary locale={locale} part="page">
+        <Suspense fallback={fallback}>
+          <NotFound locale={locale} onLocaleChange={changeLocale} />
+        </Suspense>
+      </PageBoundary>
     );
   }
 
   return (
     <HeroStory locale={locale} onLocaleChange={changeLocale} mainRef={homeRef}>
-      <Suspense fallback={fallback}>
-        <HomePage locale={locale} />
-      </Suspense>
+      <PageBoundary locale={locale} part="sections">
+        <Suspense fallback={fallback}>
+          <HomePage locale={locale} />
+        </Suspense>
+      </PageBoundary>
     </HeroStory>
   );
 }

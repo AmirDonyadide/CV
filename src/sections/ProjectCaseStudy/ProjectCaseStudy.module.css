@@ -332,6 +332,11 @@
   border-bottom: 1px solid var(--hairline);
 }
 
+.comparisonLoading p {
+  margin: 1.25rem 0;
+  color: var(--muted);
+}
+
 /* Of the two examples held side by side, the one that is not in play recedes:
    its drawing dims. Its text keeps its full contrast, so it can be read at any time. */
 .examplesGrid figure[data-scroll-bound] [data-scene-stage] {

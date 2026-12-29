@@ -1,8 +1,9 @@
-import { localeLanguageTags, localeOpenGraphTags, localizedPath, supportedLocales } from "../i18n/routing.ts";
+import { localeLanguageTags, localeOpenGraphTags, localizedPath, routePathFromLocalized, supportedLocales } from "../i18n/routing.ts";
 import type { Locale } from "../sections/Hero/hero.types.ts";
 import type { ProjectSlug } from "../sections/SelectedWork/selectedWork.types.ts";
 
 export const siteOrigin = "https://amirdonyadide.com";
+export const personName = "Amirhossein Donyadidegan";
 
 export interface SeoPageContent {
   description: string;
@@ -138,9 +139,14 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
   },
 };
 
+const projectSlugs = Object.keys(seoContent.en.projects) as ProjectSlug[];
+
+/** Every page of the site, without its language. The build, the metadata and the route matching all read this list. */
+export const pageRoutes: readonly string[] = ["/", "/cv", ...projectSlugs.map((slug) => `/projects/${slug}`)];
+
 export function projectSlugFromRoute(routePath: string): ProjectSlug | null {
-  const match = routePath.match(/^\/projects\/(nl2map|se4g|landslide)\/?$/);
-  return match ? match[1] as ProjectSlug : null;
+  const slug = routePath.match(/^\/projects\/([^/]+)\/?$/)?.[1];
+  return projectSlugs.find((item) => item === slug) ?? null;
 }
 
 export function seoPageForRoute(locale: Locale, routePath: string): SeoPageContent {
@@ -152,7 +158,7 @@ export function seoPageForRoute(locale: Locale, routePath: string): SeoPageConte
 }
 
 export function isKnownPortfolioRoute(routePath: string): boolean {
-  return routePath === "/" || /^\/cv\/?$/.test(routePath) || projectSlugFromRoute(routePath) !== null;
+  return pageRoutes.includes(routePathFromLocalized(routePath));
 }
 
 export function robotsForRoute(routePath: string): string {
@@ -173,56 +179,6 @@ export function languageAlternates(routePath: string) {
     })),
     { href: absoluteLocalizedUrl(routePath, "en"), hrefLang: "x-default" },
   ];
-}
-
-export function structuredDataForRoute(locale: Locale, routePath: string) {
-  const canonical = absoluteLocalizedUrl(routePath, locale);
-  const projectSlug = projectSlugFromRoute(routePath);
-
-  if (projectSlug) {
-    const page = seoContent[locale].projects[projectSlug];
-    const person = {
-      "@id": `${siteOrigin}/#person`,
-      "@type": "Person",
-      name: "Amirhossein Donyadidegan",
-    };
-    return {
-      "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      name: page.entityName,
-      description: page.description,
-      url: canonical,
-      inLanguage: localeLanguageTags[locale],
-      ...(projectSlug === "nl2map" ? { author: person } : { contributor: person }),
-    };
-  }
-
-  if (!isKnownPortfolioRoute(routePath)) {
-    const page = seoContent[locale].notFound;
-    return {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: page.entityName,
-      description: page.description,
-      url: canonical,
-      inLanguage: localeLanguageTags[locale],
-    };
-  }
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": `${siteOrigin}/#person`,
-    name: "Amirhossein Donyadidegan",
-    url: `${siteOrigin}/`,
-    mainEntityOfPage: canonical,
-    jobTitle: seoContent[locale].role,
-    email: "mailto:donyadideganamir@gmail.com",
-    sameAs: [
-      "https://github.com/AmirDonyadide",
-      "https://www.linkedin.com/in/amirhossein-donyadidegan/",
-    ],
-  };
 }
 
 export function openGraphLocale(locale: Locale): string {

@@ -1,134 +1,12 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { localeOpenGraphTags, localizedPath, supportedLocales } from "./src/i18n/routing.ts";
+import { localizedPath, supportedLocales } from "./src/i18n/routing.ts";
 import { caseStudyChapters, sceneModules } from "./src/scenes/scenes.registry.ts";
-import type { Locale } from "./src/sections/Hero/hero.types.ts";
-import {
-  absoluteLocalizedUrl,
-  languageAlternates,
-  seoContent,
-  seoPageForRoute,
-  robotsForRoute,
-  structuredDataForRoute,
-} from "./src/seo/seo.data.ts";
-
-const pageRoutes = [
-  "/",
-  "/cv",
-  "/projects/nl2map",
-  "/projects/se4g",
-  "/projects/landslide",
-] as const;
-
-function escapeAttribute(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-}
-
-function localizedRouteHtml(
-  indexHtml: string,
-  routePath: string,
-  locale: Locale,
-  routeResources = "",
-): string {
-  const metadata = seoPageForRoute(locale, routePath);
-  const canonical = absoluteLocalizedUrl(routePath, locale);
-  const alternates = languageAlternates(routePath)
-    .map(({ href, hrefLang }) => `    <link rel="alternate" hreflang="${hrefLang}" href="${href}" />`)
-    .join("\n");
-  const openGraphAlternates = supportedLocales
-    .filter((item) => item !== locale)
-    .map((item) => `    <meta property="og:locale:alternate" content="${localeOpenGraphTags[item]}" />`)
-    .join("\n");
-  const localizedQuickCv = localizedPath("/cv", locale);
-  const localeCopy = seoContent[locale];
-
-  return indexHtml
-    .replace("</head>", `${routeResources}  </head>`)
-    .replace(/<html\s+lang="[^"]*">/, `<html lang="${locale}">`)
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttribute(metadata.title)}</title>`)
-    .replace(
-      /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/,
-      `<meta name="description" content="${escapeAttribute(metadata.description)}" />`,
-    )
-    .replace(
-      /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/>/,
-      `<meta name="robots" content="${robotsForRoute(routePath)}" />`,
-    )
-    .replace(
-      /<meta\s+property="og:title"\s+content="[\s\S]*?"\s*\/>/,
-      `<meta property="og:title" content="${escapeAttribute(metadata.title)}" />`,
-    )
-    .replace(
-      /<meta\s+property="og:description"\s+content="[\s\S]*?"\s*\/>/,
-      `<meta property="og:description" content="${escapeAttribute(metadata.description)}" />`,
-    )
-    .replace(
-      /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/>/,
-      `<meta property="og:url" content="${canonical}" />`,
-    )
-    .replace(/\s*<meta\s+property="og:locale(?::alternate)?"\s+content="[\s\S]*?"\s*\/>/g, "")
-    .replace(
-      /(<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/>)/,
-      `$1\n    <meta property="og:locale" content="${localeOpenGraphTags[locale]}" />\n${openGraphAlternates}`,
-    )
-    .replace(
-      /<meta\s+name="twitter:title"\s+content="[\s\S]*?"\s*\/>/,
-      `<meta name="twitter:title" content="${escapeAttribute(metadata.title)}" />`,
-    )
-    .replace(
-      /<meta\s+name="twitter:description"\s+content="[\s\S]*?"\s*\/>/,
-      `<meta name="twitter:description" content="${escapeAttribute(metadata.description)}" />`,
-    )
-    .replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]+"\s+href="[^"]+"\s*\/>/g, "")
-    .replace(
-      /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/>/,
-      `${alternates}\n    <link rel="canonical" href="${canonical}" />`,
-    )
-    .replace(
-      /<script\s+id="structured-data"\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script id="structured-data" type="application/ld+json">${JSON.stringify(structuredDataForRoute(locale, routePath))}</script>`,
-    )
-    .replace(
-      /(<p\s+data-noscript-role[^>]*>)[\s\S]*?(<\/p>)/,
-      `$1${escapeAttribute(localeCopy.role)}$2`,
-    )
-    .replace(
-      /(<p\s+data-noscript-tagline[^>]*>)[\s\S]*?(<\/p>)/,
-      `$1${escapeAttribute(localeCopy.tagline)}$2`,
-    )
-    .replace(
-      /(<a\s+data-noscript-download[^>]*>)[\s\S]*?(<\/a>)/,
-      `$1${escapeAttribute(localeCopy.downloadCv)}$2`,
-    )
-    .replace(
-      /(<a\s+data-noscript-quick-cv\s+href=")[^"]*("[^>]*>)[\s\S]*?(<\/a>)/,
-      `$1${localizedQuickCv}$2${escapeAttribute(localeCopy.quickCvLabel)}$3`,
-    );
-}
-
-// GitHub Pages serves one 404.html for every language, so its no-JavaScript
-// fallback names the missing page and the ways back in all three.
-function multilingualNotFoundHtml(notFoundHtml: string): string {
-  const lines = supportedLocales.map((locale) => {
-    const localeCopy = seoContent[locale];
-    const links = [
-      [localizedPath("/", locale), "Portfolio"],
-      [localizedPath("/cv", locale), localeCopy.quickCvLabel],
-    ].map(([href, label]) => `<a href="${href}" style="color:#45bfe6">${escapeAttribute(label)}</a>`);
-    return `        <p lang="${locale}">${escapeAttribute(localeCopy.notFound.entityName)} · ${links.join(" · ")}</p>`;
-  });
-
-  return notFoundHtml.replace(
-    /(<noscript>[\s\S]*?<\/h1>)[\s\S]*?(\s*<\/main>\s*<\/noscript>)/,
-    `$1\n${lines.join("\n")}$2`,
-  );
-}
+import { localizedRouteHtml } from "./src/seo/routeHtml.ts";
+import { absoluteLocalizedUrl, languageAlternates, pageRoutes, projectSlugFromRoute } from "./src/seo/seo.data.ts";
+import { replaceParts } from "./src/seo/template.ts";
 
 /** What the build wrote for one chunk: its source module, the chunks it imports at once, and its stylesheets. */
 interface BuiltChunk {
@@ -142,10 +20,10 @@ interface BuiltChunk {
 /** The modules a route needs before it can paint, beyond the entry script every page loads. */
 function routeModules(routePath: string): string[] {
   if (routePath === "/") return [];
-  if (/^\/cv\/?$/.test(routePath)) return ["src/sections/QuickCV/QuickCV.tsx"];
-  const slug = routePath.split("/").pop() as keyof typeof caseStudyChapters;
+  if (routePath === "/cv") return ["src/sections/QuickCV/QuickCV.tsx"];
+  const slug = projectSlugFromRoute(routePath);
   // A case study opens on its first chapter's illustration, so that drawing is fetched with the page.
-  const hero = caseStudyChapters[slug]?.[0];
+  const hero = slug ? caseStudyChapters[slug][0] : undefined;
   return [
     "src/sections/ProjectCaseStudy/ProjectCaseStudy.tsx",
     ...(hero ? [`src/scenes/${sceneModules[hero]}.tsx`] : []),
@@ -179,14 +57,6 @@ function routeResourceLinks(chunks: readonly BuiltChunk[], routePath: string): s
   ].join("\n").concat("\n");
 }
 
-function outputFileForRoute(routePath: string, locale: Locale): string {
-  const localized = localizedPath(routePath, locale);
-  if (localized === "/") return resolve("dist/index.html");
-  const routeDirectory = resolve("dist", localized.replace(/^\/+|\/+$/g, ""));
-  mkdirSync(routeDirectory, { recursive: true });
-  return resolve(routeDirectory, "index.html");
-}
-
 function createSitemap(): string {
   const urlEntries = pageRoutes.flatMap((routePath) => {
     const alternates = languageAlternates(routePath)
@@ -210,58 +80,50 @@ function createSitemap(): string {
   ].join("\n");
 }
 
-function copyPortfolioFiles(): Plugin {
-  let chunks: BuiltChunk[] = [];
+/** The files of the site that are not made by Vite: a page for every address, and what GitHub Pages and crawlers read. */
+function portfolioPages(indexHtml: string, chunks: readonly BuiltChunk[]): Map<string, string> {
+  const pages = new Map(pageRoutes.flatMap((routePath) => supportedLocales.map((locale) => [
+    `${localizedPath(routePath, locale)}index.html`.slice(1),
+    localizedRouteHtml(indexHtml, routePath, locale, routeResourceLinks(chunks, routePath)),
+  ] as const)));
+  // GitHub Pages serves one 404.html for every language.
+  pages.set("404.html", localizedRouteHtml(indexHtml, "/404", "en"));
+  pages.set("sitemap.xml", createSitemap());
+  pages.set("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://amirdonyadide.com/sitemap.xml\n");
+  pages.set(".nojekyll", "");
+  return pages;
+}
+
+function writePortfolioFiles(): Plugin {
   return {
-    name: "copy-portfolio-files",
-    generateBundle(_options, bundle) {
-      chunks = Object.values(bundle).flatMap((item) => item.type === "chunk" ? [{
+    name: "write-portfolio-files",
+    // The development server has no output, and must leave the one of the last build alone.
+    apply: "build",
+    // Called once Vite's own files are written, and not at all if the build has failed.
+    writeBundle({ dir }, bundle) {
+      if (!dir) throw new Error("The site is built into a folder.");
+      const chunks = Object.values(bundle).flatMap((item): BuiltChunk[] => item.type === "chunk" ? [{
         fileName: item.fileName,
         source: item.facadeModuleId,
         isEntry: item.isEntry,
         imports: item.imports,
         css: [...((item as { viteMetadata?: { importedCss?: Iterable<string> } }).viteMetadata?.importedCss ?? [])],
       }] : []);
-    },
-    closeBundle() {
-      const outputAssets = resolve("dist/assets");
-      mkdirSync(outputAssets, { recursive: true });
+      // All pages are made before the first is written: a mistake stops the build with none of them.
+      const pages = portfolioPages(readFileSync(resolve(dir, "index.html"), "utf8"), chunks);
+      for (const [fileName, content] of pages) {
+        mkdirSync(dirname(resolve(dir, fileName)), { recursive: true });
+        writeFileSync(resolve(dir, fileName), content);
+      }
+
       // The CV and the fonts' licence are the only files copied as they are; the fonts themselves are
       // written by Vite, under the one address that the page's styles and preloads share. The projects'
       // source imagery stays in the checkout and is never published;
       // src/geometry/published-media.test.ts and the media check after the build guard that.
-      mkdirSync(resolve(outputAssets, "fonts"), { recursive: true });
-      copyFileSync(resolve("assets/fonts/OFL-Geologica.txt"), resolve(outputAssets, "fonts/OFL-Geologica.txt"));
-      copyFileSync(
-        resolve("assets/amirhossein-donyadidegan-cv.pdf"),
-        resolve(outputAssets, "amirhossein-donyadidegan-cv.pdf"),
-      );
-      copyFileSync(resolve("CNAME"), resolve("dist/CNAME"));
-      writeFileSync(resolve("dist/.nojekyll"), "");
-
-      const indexHtml = readFileSync(resolve("dist/index.html"), "utf8");
-      pageRoutes.forEach((routePath) => {
-        const routeResources = routeResourceLinks(chunks, routePath);
-        supportedLocales.forEach((locale) => {
-          writeFileSync(
-            outputFileForRoute(routePath, locale),
-            localizedRouteHtml(indexHtml, routePath, locale, routeResources),
-          );
-        });
-      });
-
-      const notFoundHtml = multilingualNotFoundHtml(localizedRouteHtml(
-        indexHtml,
-        "/404",
-        "en",
-        routeResourceLinks(chunks, "/"),
-      ));
-      writeFileSync(resolve("dist/404.html"), notFoundHtml);
-      writeFileSync(resolve("dist/sitemap.xml"), createSitemap());
-      writeFileSync(
-        resolve("dist/robots.txt"),
-        `User-agent: *\nAllow: /\n\nSitemap: https://amirdonyadide.com/sitemap.xml\n`,
-      );
+      mkdirSync(resolve(dir, "assets/fonts"), { recursive: true });
+      copyFileSync(resolve("assets/fonts/OFL-Geologica.txt"), resolve(dir, "assets/fonts/OFL-Geologica.txt"));
+      copyFileSync(resolve("assets/amirhossein-donyadidegan-cv.pdf"), resolve(dir, "assets/amirhossein-donyadidegan-cv.pdf"));
+      copyFileSync(resolve("CNAME"), resolve(dir, "CNAME"));
     },
   };
 }
@@ -275,14 +137,14 @@ function inlineCriticalStyles(): Plugin {
       order: "pre",
       handler(html) {
         const globalStyles = readFileSync(resolve("src/styles/global.css"), "utf8");
-        return html.replace("</head>", `    <style data-critical>${globalStyles}</style>\n  </head>`);
+        return replaceParts(html, /<\/head>/g, () => `    <style data-critical>${globalStyles}</style>\n  </head>`);
       },
     },
   };
 }
 
 export default defineConfig({
-  plugins: [inlineCriticalStyles(), react(), copyPortfolioFiles()],
+  plugins: [inlineCriticalStyles(), react(), writePortfolioFiles()],
   publicDir: false,
   build: {
     target: "es2022",

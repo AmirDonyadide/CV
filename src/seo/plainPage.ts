@@ -1,0 +1,143 @@
+import { contactDetails } from "../data/contact.ts";
+import { localeLanguageTags, localizedHref, supportedLocales } from "../i18n/routing.ts";
+import { additionalWorkCopy } from "../sections/AdditionalWork/additionalWork.copy.ts";
+import { contactCopy } from "../sections/Contact/contact.copy.ts";
+import { experienceCopy } from "../sections/Experience/experience.copy.ts";
+import type { ExperienceRole } from "../sections/Experience/experience.types.ts";
+import { heroCopy } from "../sections/Hero/hero.copy.ts";
+import type { Locale } from "../sections/Hero/hero.types.ts";
+import { journeyCopy } from "../sections/Journey/journey.copy.ts";
+import { caseStudyUiCopy, projectCaseStudies } from "../sections/ProjectCaseStudy/projectCaseStudy.copy.ts";
+import { quickCvCopy } from "../sections/QuickCV/quickCv.copy.ts";
+import { selectedWorkCopy } from "../sections/SelectedWork/selectedWork.copy.ts";
+import type { ProjectSlug } from "../sections/SelectedWork/selectedWork.types.ts";
+import { technicalStackCopy } from "../sections/TechnicalStack/technicalStack.copy.ts";
+import { whatIBuildCopy } from "../sections/WhatIBuild/whatIBuild.copy.ts";
+import { recoveryCopy } from "./recovery.copy.ts";
+import { personName, projectSlugFromRoute, seoContent } from "./seo.data.ts";
+import { replaceParts } from "./template.ts";
+
+// The plain page: what an address says before any script has run, as HTML. The build writes it into
+// #root, from the texts the designed page is made of. It is read where scripts do not run, React
+// replaces it with the designed page, and it comes back if a script fails (see PageBoundary.tsx).
+// Only the build and the tests import this file, so none of it weighs on the scripts.
+
+const text = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const link = (href: string, label: string, attributes = "") => `<a href="${text(href)}"${attributes}>${text(label)}</a>`;
+const paragraphs = (values: readonly string[]) => values.map((value) => `<p>${text(value)}</p>`).join("");
+const list = (items: readonly string[], tag: "ul" | "ol" = "ul") => `<${tag}>${items.map((item) => `<li>${item}</li>`).join("")}</${tag}>`;
+const section = (heading: string, content: string, id?: string) => `<section${id ? ` id="${id}"` : ""}><h2>${text(heading)}</h2>${content}</section>`;
+const cvLink = (locale: Locale) => link(contactDetails.cv.href, seoContent[locale].downloadCv);
+
+/** The way to the other pages, and to this page in the other languages. */
+function navigation(locale: Locale, routePath: string): string {
+  const ui = caseStudyUiCopy[locale];
+  const pages = [
+    ...(routePath === "/" ? [] : [link(localizedHref("/", locale), quickCvCopy[locale].storyMode)]),
+    link(localizedHref("/#projects", locale), ui.allWork),
+    ...(routePath === "/cv" ? [] : [link(localizedHref("/cv", locale), ui.quickCv)]),
+    link(localizedHref("/#contact", locale), ui.contact),
+  ];
+  const languages = supportedLocales.filter((item) => item !== locale)
+    .map((item) => link(localizedHref(routePath, item), item.toUpperCase(), ` hreflang="${localeLanguageTags[item]}" lang="${localeLanguageTags[item]}"`));
+  return `<nav>${[...pages, ...languages].join(" ")}</nav>`;
+}
+
+const role = ({ date, role: title, organization, location }: ExperienceRole, detail: readonly string[]) =>
+  `<h3>${text(title)}</h3><p>${text([organization, location, date].filter(Boolean).join(" · "))}</p>${paragraphs(detail)}`;
+
+const education = (locale: Locale) => list([
+  ...[...journeyCopy[locale].degrees].reverse().map((degree) => `<strong>${text(degree.title)}</strong><br>${text(`${degree.institution} · ${degree.date}`)}<br>${text(`${journeyCopy[locale].thesisLabel}: ${degree.thesis}`)}`),
+  ...journeyCopy[locale].exchanges.map((exchange) => `<strong>${text(exchange.institution)}</strong><br>${text(`${exchange.description} · ${exchange.date}`)}`),
+]);
+const skills = (locale: Locale) => list(technicalStackCopy[locale].groups.map((group) => `<strong>${text(group.title)}</strong>: ${text(group.skills.join(", "))}`));
+// The phone number stands on the designed Quick CV only, by the owner's choice: any crawler can read this text.
+const contact = (locale: Locale) => list([
+  link(contactDetails.email.href, contactDetails.email.display),
+  link(contactDetails.linkedIn.href, contactCopy[locale].linkedIn),
+  link(contactDetails.github.href, contactCopy[locale].github),
+  cvLink(locale),
+]);
+const introduction = (locale: Locale) => `<h1>${personName}</h1><p>${text(heroCopy[locale].role)}</p><p>${text(heroCopy[locale].tagline)}</p>`;
+
+/** The homepage. Its sections carry the ids that the page's own links and other sites point at. */
+function home(locale: Locale): string {
+  const [build, work, more, experience] = [whatIBuildCopy[locale], selectedWorkCopy[locale], additionalWorkCopy[locale], experienceCopy[locale]];
+  return introduction(locale)
+    + section(build.heading, `<p>${text(build.supporting)}</p>${list(build.stages.map(({ name, detail }) => `<strong>${text(name)}</strong>: ${text(detail)}`))}`, "work")
+    + section(work.heading, work.projects.map((project) => (
+      `<h3>${link(localizedHref(`/projects/${project.slug}`, locale), project.title)}</h3><p>${text(project.context)}</p><p>${text(project.summary)}</p><p>${text(`${work.fields.role}: ${project.role}`)}</p>`
+    )).join(""), "projects")
+    + section(more.heading, list(more.projects.map((project) => `<strong>${project.href ? link(project.href, project.title) : text(project.title)}</strong>: ${text(project.description)}`)), "additional-work")
+    + section(experience.heading, experience.roles.map((item) => role(item, item.responsibilities)).join(""), "experience")
+    + section(journeyCopy[locale].heading, education(locale), "journey")
+    + section(technicalStackCopy[locale].heading, skills(locale), "technical-stack")
+    + section(caseStudyUiCopy[locale].contact, contact(locale), "contact");
+}
+
+function caseStudy(locale: Locale, slug: ProjectSlug): string {
+  const [ui, project] = [caseStudyUiCopy[locale], projectCaseStudies[locale][slug]];
+  return `<h1>${text(project.title)}</h1><p>${text(project.context)}</p><p>${text(project.summary)}</p>`
+    + section(ui.problem, paragraphs(project.problem))
+    + section(ui.contribution, paragraphs(project.contribution))
+    + section(ui.method, list(project.method.map(({ title, detail }) => `<strong>${text(title)}</strong>: ${text(detail)}`), "ol"))
+    + section(ui.results, list(project.outputs.map(text)))
+    + section(ui.technology, `<p>${text(project.technologies.join(", "))}</p>`)
+    + section(ui.projectLinks, list(project.links.map(({ href, label }) => link(href, label))))
+    + `<p>${text(ui.nextProject)}: ${link(localizedHref(`/projects/${project.nextSlug}`, locale), projectCaseStudies[locale][project.nextSlug].title)}</p>`;
+}
+
+function quickCv(locale: Locale): string {
+  const [ui, work, { roles }] = [quickCvCopy[locale], selectedWorkCopy[locale], experienceCopy[locale]];
+  return introduction(locale)
+    + section(ui.contact, contact(locale))
+    + section(ui.currentExperience, roles.map((item) => role(item, item.current ? item.responsibilities.slice(0, 1) : [])).join(""))
+    + section(ui.education, education(locale))
+    + section(ui.coreTechnologies, skills(locale))
+    + section(ui.selectedProjects, list(work.projects.map((project) => `${link(localizedHref(`/projects/${project.slug}`, locale), project.title)}<br>${text(project.context)}`)));
+}
+
+/** GitHub Pages serves one 404.html for every language, so the missing page is named in all three. */
+function notFound(): string {
+  return `<h1>404</h1>${supportedLocales.map((locale) => (
+    `<p lang="${localeLanguageTags[locale]}">${text(seoContent[locale].notFound.entityName)}: ${link(localizedHref("/", locale), quickCvCopy[locale].storyMode)} · ${link(localizedHref("/cv", locale), seoContent[locale].quickCvLabel)}</p>`
+  )).join("")}`;
+}
+
+function contentFor(locale: Locale, routePath: string | null): string {
+  if (routePath === null) return notFound();
+  if (routePath === "/") return home(locale);
+  if (routePath === "/cv") return quickCv(locale);
+  const slug = projectSlugFromRoute(routePath);
+  if (slug) return caseStudy(locale, slug);
+  throw new Error(`${routePath} has no plain page yet.`);
+}
+
+/** The plain page of a route. `null` stands for the missing page. */
+export function plainPage(locale: Locale, routePath: string | null): string {
+  const content = contentFor(locale, routePath);
+  const { message, reload } = recoveryCopy[locale];
+  // The two texts are for a visitor whose browser does not get the page's script: index.html makes a note of them.
+  return `<div class="plain" data-from-html data-message="${text(message)}" data-reload="${text(reload)}" lang="${localeLanguageTags[locale]}"${routePath === null ? " data-every-language" : ""}>`
+    + `${routePath === null ? "" : `<header>${navigation(locale, routePath)}</header>`}<main>${content}</main></div>`;
+}
+
+/** The first screen in index.html is written in English: here it takes the page's language. */
+export function localizedPrepaint(html: string, locale: Locale): string {
+  const copy = heroCopy[locale];
+  const upper = (label: string) => label.toLocaleUpperCase(locale);
+  const labels: Record<string, string> = {
+    work: upper(copy.work), experience: upper(copy.experience), education: upper(copy.journey), skills: upper(copy.stack), contact: upper(copy.contact),
+    skip: copy.skipIntro, quickCv: upper(copy.quickCv), role: copy.role, tagline: copy.tagline, explore: copy.exploreWork,
+    download: copy.downloadCv, downloadDetail: contactCopy[locale].downloadDetail, phase: copy.phases[0],
+  };
+  const page = replaceParts(
+    replaceParts(html, /class="hero-prepaint-active-language" data-prepaint-language="en"/g, () => 'data-prepaint-language="en"'),
+    new RegExp(`data-prepaint-language="${locale}"`, "g"),
+    () => `class="hero-prepaint-active-language" data-prepaint-language="${locale}"`,
+  );
+  return Object.entries(labels).reduce(
+    (labelled, [key, label]) => replaceParts(labelled, new RegExp(`(data-prepaint-key="${key}">)[^<]*`, "g"), (_, start) => `${start}${text(label)}`),
+    page,
+  );
+}

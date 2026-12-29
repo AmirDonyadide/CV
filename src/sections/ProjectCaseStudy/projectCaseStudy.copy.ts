@@ -37,8 +37,8 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     technologies: ["Python", "Scikit-learn", "GeoPandas", "Shapely", "JavaScript", "GeoJSON"],
     examplesIntro: "First, one invented group of buildings before and after three kinds of change; the divider can be dragged to compare the two. Then two more examples of the kind of change the thesis is about: a written prompt, an operation, and geometry that changes. Like the example at the top of this page, each starts from its own small drawing.",
     links: [
-      { label: "Open study", href: "https://amirdonyadide.github.io/Thesis_UserStudy/", kind: "study" },
-      { label: "Study source code", href: "https://github.com/AmirDonyadide/Thesis_UserStudy", kind: "repository" }
+      { label: "Open study", href: "https://amirdonyadide.github.io/Thesis_UserStudy/" },
+      { label: "Study source code", href: "https://github.com/AmirDonyadide/Thesis_UserStudy" }
     ],
     nextSlug: "se4g",
     nextTitle: "SE4G"
@@ -77,7 +77,7 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     technologies: ["Python", "Dash", "Flask", "Plotly", "Folium", "GeoPandas", "PostgreSQL", "PostGIS"],
     examplesIntro: "The invented valley from the top of this page, seen two more ways. The dashboard itself runs on a local machine, so these drawings explain how its map, its layers, and its indicators relate.",
     links: [
-      { label: "Source code", href: "https://github.com/AmirDonyadide/SE4G", kind: "repository" }
+      { label: "Source code", href: "https://github.com/AmirDonyadide/SE4G" }
     ],
     nextSlug: "landslide",
     nextTitle: "Landslide mapping"
@@ -119,8 +119,8 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
     technologies: ["QGIS", "Dzetsaka", "Random Forest", "Python", "Remote sensing", "OpenLayers", "WebGIS"],
     examplesIntro: "The synthetic terrain from the top of this page, in two more views: the inputs brought into register, and what the result is used for. The measured results are listed above.",
     links: [
-      { label: "Open WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/", kind: "demo" },
-      { label: "Source code", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024", kind: "repository" }
+      { label: "Open WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
+      { label: "Source code", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024" }
     ],
     nextSlug: "nl2map",
     nextTitle: "NL2MAP"
