@@ -7,6 +7,10 @@
 // published. This check runs after every build (npm run check) and fails when
 // any of them, or any other raster image or video, is in the output.
 //
+// The owner allowed one exception on 2026-12-29: the three pictures that stand
+// beside a shared link. They must be there, be what they should be, and be
+// named in the pages' sharing metadata and nowhere else in the HTML and CSS.
+//
 //   node scripts/check-published-media.mjs [dist]
 //
 // Exit 0: clean. Exit 1: something was found. Exit 2: the check could not run.
@@ -27,8 +31,17 @@ const mediaExtensions = new Set([
   ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".bmp", ".tif", ".tiff", ".ico", ".heic",
   ".mp4", ".webm", ".mov", ".m4v", ".ogv", ".geojson", ".gpkg", ".shp",
 ]);
-/** Paths inside the build that may be media, relative to its root. */
-const allowed = new Set([]);
+/**
+ * Files inside the build that may be media: the link previews of src/seo/socialPreview.ts, by path and
+ * SHA-256. No other picture can take their place. A picture that is drawn anew gets a new name and a new entry.
+ */
+const allowed = new Map([
+  ["assets/social/amir-donyadide-v1-en.png", "cb5716c9099eb8e17ed118b96e1091f7ee8a0e7309dba60ed9ef849459a8e13b"],
+  ["assets/social/amir-donyadide-v1-de.png", "83d31333cd65621333feb6b68e9d872d075f2363359d5e9bb08b7b72b59f3783"],
+  ["assets/social/amir-donyadide-v1-it.png", "d054dd64ed378021cb0ed7f821425c892962c8071c0746396409dbaba2b0b0b6"],
+]);
+/** The tags that may name a preview. */
+const previewTag = /<meta (?:property="og:image"|name="twitter:image") content="https:\/\/amirdonyadide\.com\/([^"]+)" ?\/?>/g;
 
 const textExtensions = new Set([".html", ".js", ".mjs", ".css", ".json", ".xml", ".txt", ".svg", ".webmanifest", ".map"]);
 
@@ -76,6 +89,7 @@ function main() {
 
   const findings = [];
   const files = walk(dist);
+  for (const name of allowed.keys()) if (!existsSync(join(dist, name))) findings.push(`${name}: the link preview is missing`);
   let textFiles = 0;
   for (const path of files) {
     const name = unix(relative(dist, path));
@@ -84,12 +98,19 @@ function main() {
 
     if (name.startsWith("assets/projects/")) findings.push(`${name}: published from the source folders`);
     if (mediaExtensions.has(extension) && !allowed.has(name)) findings.push(`${name}: a ${extension} file is published`);
+    if (allowed.has(name) && allowed.get(name) !== digest(bytes)) findings.push(`${name}: not the approved link preview`);
     const copyOf = sourceByDigest.get(digest(bytes));
     if (copyOf) findings.push(`${name}: a copy of ${copyOf}`);
 
     if (!textExtensions.has(extension)) continue;
     textFiles += 1;
     const text = bytes.toString("utf8");
+    // Scripts are left out here: they hold the addresses for the metadata, and texts that speak of file formats.
+    if (![".js", ".mjs", ".map"].includes(extension)) {
+      const rest = text.replace(previewTag, (tag, path) => (allowed.has(path) ? "" : tag));
+      const reference = rest.match(/[\w./:-]*\.(?:png|jpe?g|webp|avif|gif)\b/i);
+      if (reference) findings.push(`${name}: refers to an image outside the sharing metadata ("${reference[0].slice(0, 60)}")`);
+    }
     for (const [what, pattern] of needles) {
       const match = text.match(pattern);
       if (match) findings.push(`${name}: ${what} ("${match[0].slice(0, 60)}")`);
@@ -104,7 +125,7 @@ function main() {
   console.log(`Compared with ${sources.length} retained source files, ${sourceNames.length} names and ${fingerprints.length} path-data samples.`);
   if (sources.length === 0) console.log("NOTE no retained source files were found, so only names of formats and folders were checked.");
   if (findings.length === 0) {
-    console.log("Clean: no retired project media and no raster or video file in the build.");
+    console.log(`Clean: no retired project media, and no raster or video file but the ${allowed.size} link previews.`);
     return 0;
   }
   console.log(`${findings.length} finding(s):`);

@@ -1,7 +1,8 @@
 import { localeOpenGraphTags, supportedLocales } from "../i18n/routing.ts";
 import type { Locale } from "../sections/Hero/hero.types.ts";
 import { localizedPrepaint, plainPage } from "./plainPage.ts";
-import { absoluteLocalizedUrl, languageAlternates, robotsForRoute, seoPageForRoute } from "./seo.data.ts";
+import { absoluteLocalizedUrl, languageAlternates, robotsForRoute, seoPageForRoute, siteOrigin } from "./seo.data.ts";
+import { socialPreviewTags } from "./socialPreview.ts";
 import { structuredDataForRoute } from "./structuredData.ts";
 import { replaceParts, type Replacement } from "./template.ts";
 
@@ -31,6 +32,7 @@ export function localizedRouteHtml(
     .join("\n");
   const structuredData = structuredDataForRoute(locale, routePath);
   const isMissing = structuredData === null;
+  const preview = socialPreviewTags(locale, siteOrigin).map(([attribute, key, content]) => `<meta ${attribute}="${key}" content="${escapeAttribute(content)}" />`).join("\n    ");
 
   // The order matters: later steps work on what earlier ones wrote.
   const steps: readonly Replacement[] = [
@@ -46,6 +48,8 @@ export function localizedRouteHtml(
       /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/>/g,
       () => `<meta property="og:url" content="${canonical}" />\n    <meta property="og:locale" content="${localeOpenGraphTags[locale]}" />\n${openGraphAlternates}`,
     ],
+    // The picture for shared links, with the kind of card that shows it. A missing page is nothing to share.
+    [/<meta\s+name="twitter:card"\s+content="summary"\s*\/>/g, (card) => isMissing ? card : preview],
     [/<meta\s+name="twitter:title"\s+content="[\s\S]*?"\s*\/>/g, () => `<meta name="twitter:title" content="${escapeAttribute(metadata.title)}" />`],
     [/<meta\s+name="twitter:description"\s+content="[\s\S]*?"\s*\/>/g, () => `<meta name="twitter:description" content="${escapeAttribute(metadata.description)}" />`],
     [/\s*<link\s+rel="alternate"\s+hreflang="[^"]+"\s+href="[^"]+"\s*\/>/g, () => "", supportedLocales.length + 1],

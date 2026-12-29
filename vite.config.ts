@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import { localizedPath, supportedLocales } from "./src/i18n/routing.ts";
 import { caseStudyChapters, sceneModules } from "./src/scenes/scenes.registry.ts";
 import { localizedRouteHtml } from "./src/seo/routeHtml.ts";
+import { socialPreviewFiles } from "./src/seo/socialPreview.ts";
 import { absoluteLocalizedUrl, languageAlternates, pageRoutes, projectSlugFromRoute } from "./src/seo/seo.data.ts";
 import { replaceParts } from "./src/seo/template.ts";
 
@@ -116,7 +117,7 @@ function writePortfolioFiles(): Plugin {
         writeFileSync(resolve(dir, fileName), content);
       }
 
-      // The CV and the fonts' licence are the only files copied as they are; the fonts themselves are
+      // The CV, the fonts' licence and the link previews are the only files copied as they are; the fonts themselves are
       // written by Vite, under the one address that the page's styles and preloads share. The projects'
       // source imagery stays in the checkout and is never published;
       // src/geometry/published-media.test.ts and the media check after the build guard that.
@@ -124,6 +125,9 @@ function writePortfolioFiles(): Plugin {
       copyFileSync(resolve("assets/fonts/OFL-Geologica.txt"), resolve(dir, "assets/fonts/OFL-Geologica.txt"));
       copyFileSync(resolve("assets/amirhossein-donyadidegan-cv.pdf"), resolve(dir, "assets/amirhossein-donyadidegan-cv.pdf"));
       copyFileSync(resolve("CNAME"), resolve(dir, "CNAME"));
+      // The pictures for shared links, by name: the only raster images there are. The folder is never copied as a whole.
+      mkdirSync(resolve(dir, "assets/social"), { recursive: true });
+      for (const file of Object.values(socialPreviewFiles)) copyFileSync(resolve(file), resolve(dir, file));
     },
   };
 }

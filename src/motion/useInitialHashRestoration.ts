@@ -6,8 +6,9 @@ import { sectionRequests } from "./sectionRequests";
 
 const STORAGE_PREFIX = "portfolio:hash-scroll:";
 
+/** Where an offset is kept. The short plain page (see PageBoundary.tsx) has places of its own: they mean nothing in the designed one. */
 function storageKey(locationKey: string) {
-  return `${STORAGE_PREFIX}${window.location.pathname}${locationKey}`;
+  return `${STORAGE_PREFIX}${document.querySelector("main .plain") ? "plain:" : ""}${window.location.pathname}${locationKey}`;
 }
 
 function readStoredScroll(locationKey: string) {

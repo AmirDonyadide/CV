@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { PageBoundary } from "./components/recovery/PageBoundary";
 import { followEntryLanguage } from "./i18n/entryLanguage";
 import { localeFromPath, localizedPath, routePathFromLocalized } from "./i18n/routing";
+import { hashTargetId } from "./motion/hashTarget";
 import { loadGsap } from "./motion/loadGsap";
 import { goToPlace, keepReadingPlace, notePlace, returnToPlace } from "./motion/placeKeeper";
 import { LAYOUT_SWITCH_ROUTES, type SavedPlace } from "./motion/readingPlace";
@@ -46,7 +47,8 @@ const loadingLabels: Record<Locale, string> = {
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => localeFromPath(window.location.pathname));
-  const preservedScrollRef = useRef<number | null>(null);
+  /** Where the page goes once a change of language is laid out: to an offset, or to a section wherever it is then. */
+  const preservedScrollRef = useRef<number | HTMLElement | null>(null);
   const placeRef = useRef<SavedPlace | null>(null);
   const homeRef = useRef<HTMLElement>(null);
   const routePath = routePathFromLocalized(window.location.pathname);
@@ -85,7 +87,12 @@ export default function App() {
     onArrive: (entryLocale) => {
       // While the page is still loading the browser goes on putting the position back by itself.
       if (document.readyState === "complete") {
-        preservedScrollRef.current = entryScroll(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
+        // For an entry that was opened at a section the browser can go to the section itself, in the language
+        // that is still on the page. In its own language the section begins at another offset.
+        const section = document.getElementById(hashTargetId(window.location.hash));
+        preservedScrollRef.current = section && Math.abs(section.getBoundingClientRect().top) <= 1
+          ? section
+          : entryScroll(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
       }
       setLocale(entryLocale);
     },
@@ -117,7 +124,8 @@ export default function App() {
       window.requestAnimationFrame(() => {
         if (!active || preservedScrollRef.current === null) return;
         const maximumScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        window.scrollTo({ top: Math.min(preservedScroll, maximumScroll), behavior: "auto" });
+        const top = typeof preservedScroll === "number" ? preservedScroll : preservedScroll.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.min(top, maximumScroll), behavior: "auto" });
         preservedScrollRef.current = null;
 
         const place = placeRef.current;

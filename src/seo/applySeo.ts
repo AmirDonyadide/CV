@@ -6,7 +6,9 @@ import {
   openGraphLocale,
   robotsForRoute,
   seoPageForRoute,
+  siteOrigin,
 } from "./seo.data";
+import { socialPreviewTags } from "./socialPreview";
 
 function setMeta(selector: string, attribute: "content", value: string) {
   document.querySelector<HTMLMetaElement>(selector)?.setAttribute(attribute, value);
@@ -53,6 +55,10 @@ export function applySeo(locale: Locale, routePath: string) {
   setMeta('meta[property="og:url"]', "content", canonical);
   setMeta('meta[name="twitter:title"]', "content", page.title);
   setMeta('meta[name="twitter:description"]', "content", page.description);
+  // Only where the build has written them: a missing page has no picture.
+  if (document.querySelector('meta[property="og:image"]')) {
+    socialPreviewTags(locale, siteOrigin).forEach(([attribute, key, content]) => setMeta(`meta[${attribute}="${key}"]`, "content", content));
+  }
   document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute("href", canonical);
   updateLanguageAlternates(routePath);
   updateOpenGraphLocales(locale);

@@ -144,6 +144,10 @@ and flagship project case studies.
   `seo.data.ts` lists every page, `plainPage.ts` writes the plain page of each address,
   `structuredData.ts` its JSON-LD, and `routeHtml.ts` puts them into the built `index.html`
   (a template that lost one of its parts stops the build);
+  `socialPreview.ts` names the picture that stands beside a shared link, one per language.
+  `scripts/render-social-previews.mjs` draws these three files in `assets/social/` from the
+  Hero's own geometry. They are the only raster images of the site and appear in its
+  metadata alone; `npm run check` fails on any other;
   `src/components/recovery/` brings the plain page back when a script fails.
 - `src/motion/` contains the shared GSAP runtime, deferred activation, and what keeps
   a visitor's place. `sectionRequests.ts` lets a section be asked for before its
