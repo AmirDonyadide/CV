@@ -1,5 +1,8 @@
 import type { Locale } from "../Hero/hero.types";
 
+/** The degrees shown beside the jobs, named by their city as in Education. */
+export type StudyId = "milan" | "tehran";
+
 export interface ExperienceRole {
   id: "safe" | "iip" | "nova" | "fartak";
   date: string;
@@ -9,15 +12,15 @@ export interface ExperienceRole {
   responsibilities: string[];
   focus: string[];
   current?: boolean;
-  pathLabel: string;
+  /** Short name on the time axis. */
+  axisLabel: string;
 }
 
 export interface ExperienceCopy {
   heading: string;
-  timelineLabel: string;
-  pathCurrentLabel: string;
-  pathOriginLabel: string;
-  currentRole: string;
+  /** What the time axis shows, for a reader who cannot see it. */
+  axisLabel: string;
+  studies: Record<StudyId, string>;
   roles: ExperienceRole[];
 }
 

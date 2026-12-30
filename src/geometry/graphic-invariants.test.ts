@@ -4,120 +4,38 @@ const near = (actual: number, expected: number) =>
   assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
 
 // Consumer invariants: catch unrelated coordinate edits that disconnect diagrams.
-import {
-  buildModelNodes,
-  buildModelConnections,
-  tableInput,
-  tableOutput,
-  systemInput,
-  spatialOutput,
-} from "../sections/WhatIBuild/build.geometry.ts";
-import { experienceNodes } from "../sections/Experience/experience.geometry.ts";
+import { experienceCopy } from "../sections/Experience/experience.copy.ts";
+import { axisYears, jobPeriods, periodOnAxis, studyPeriods, type Period } from "../sections/Experience/experience.geometry.ts";
+import { journeyCopy } from "../sections/Journey/journey.copy.ts";
 import { journeyNodes } from "../sections/Journey/journey.geometry.ts";
 
-test("capability workflow anchors share one horizontal axis", () => {
-  for (const anchor of [
-    tableInput,
-    tableOutput,
-    systemInput,
-    buildModelNodes["0"].point,
-    buildModelNodes["3"].point,
-    buildModelNodes["5"].point,
-  ])
-    near(anchor.y, spatialOutput.y);
-});
-// The classifier and PoliYoga drawings these tests once covered were replaced by the
-// illustrated examples; their invariants are in scene-geometry.test.ts.
-test("capability actual edges retain node identity and terminate on both node boundaries", () => {
-  for (const edge of buildModelConnections) {
-    const nodes: unknown[] = Object.values(buildModelNodes);
-    assert.ok(nodes.includes(edge.from));
-    assert.ok(nodes.includes(edge.to));
-    assert.ok(edge.segment);
-    near(
-      Math.hypot(edge.segment.start.x - edge.from.point.x, edge.segment.start.y - edge.from.point.y),
-      edge.from.radius,
-    );
-    near(Math.hypot(edge.segment.end.x - edge.to.point.x, edge.segment.end.y - edge.to.point.y), edge.to.radius);
+test("the time axis beside the jobs is to scale and says what the dates in the text say", () => {
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const written = ({ from, to }: Period) => [from, to].map((month) => (month ? `${months[month[1] - 1]} ${month[0]}` : "Present")).join(" – ");
+  for (const { id, date } of experienceCopy.en.roles) assert.equal(written(jobPeriods[id]), date, id);
+  for (const { id, date } of journeyCopy.en.degrees) assert.equal(written(studyPeriods[id]), date, id);
+
+  const year = axisYears[1].top - axisYears[0].top;
+  near(periodOnAxis(jobPeriods.iip).height, (9 / 12) * year);
+  near(periodOnAxis(jobPeriods.fartak).height, (5 / 12) * year);
+  near(periodOnAxis(studyPeriods.milan).height, (31 / 12) * year);
+  // The post that goes on reaches the end of the axis, and nothing stands outside it.
+  assert.equal(periodOnAxis(jobPeriods.safe).top, 0);
+  for (const period of [...Object.values(jobPeriods), ...Object.values(studyPeriods)]) {
+    const { top, height } = periodOnAxis(period);
+    assert.ok(top >= 0 && height > 0 && top + height <= 1);
   }
 });
-test("straight timeline events share their path axis", () => {
-  near(experienceNodes.safe.point.x, experienceNodes.iip.point.x);
-  near(experienceNodes.safe.point.x, experienceNodes.nova.point.x);
+test("straight route legs share their axis", () => {
   near(journeyNodes.tehran.point.y, journeyNodes.milan.point.y);
   near(journeyNodes.karlsruhe.point.x, journeyNodes.bonn.point.x);
 });
 
-// --- Phase 05 invariants ------------------------------------------------------
-import {
-  SYSTEM_AXIS_ROW,
-  SYSTEM_ROW_SIZE,
-  SYSTEM_SIDEBAR,
-  middlePlane,
-  mobileSystemFrame,
-  mobileSystemPane,
-  mobileSystemRows,
-  mobileModelConnections,
-  mobileModelNodes,
-  mobilePlanes,
-  mobileSpatialRoute,
-  spatialRoute,
-  systemFrame,
-  systemPane,
-  systemRows,
-} from "../sections/WhatIBuild/build.geometry.ts";
 import { journeyArc } from "../sections/Journey/journey.geometry.ts";
 
 type XY = { x: number; y: number };
 const span = (a: XY, b: XY) => Math.hypot(b.x - a.x, b.y - a.y);
-/** Distance from a point to the nearest edge of a convex quadrilateral, negative outside it. */
-function insetWithin(point: XY, quad: readonly XY[]): number {
-  const centre = { x: quad.reduce((sum, q) => sum + q.x, 0) / 4, y: quad.reduce((sum, q) => sum + q.y, 0) / 4 };
-  return Math.min(
-    ...quad.map((a, index) => {
-      const b = quad[(index + 1) % quad.length];
-      const side = (q: XY) => ((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)) / span(a, b);
-      return side(point) * Math.sign(side(centre));
-    }),
-  );
-}
 
-test("sidebar rows stay inside their sidebar in both sizes of the system window", () => {
-  for (const row of systemRows) {
-    assert.ok(systemFrame.x + 31 + row.left.line <= systemPane.x - 6);
-    assert.ok(systemFrame.x + systemFrame.width - SYSTEM_SIDEBAR + 31 + row.right.line <= systemFrame.x + systemFrame.width - 6);
-  }
-  // Rows are spread over the pane, not bunched at its top.
-  const last = systemRows[systemRows.length - 1];
-  assert.ok(systemPane.y + systemPane.height - (last.y + SYSTEM_ROW_SIZE) <= 40);
-  assert.ok(systemRows[0].y - systemPane.y >= 16);
-  for (const row of mobileSystemRows) {
-    assert.ok(mobileSystemFrame.x + 23 + row.line <= mobileSystemPane.x - 4);
-    assert.ok(mobileSystemPane.x + mobileSystemPane.width + 23 + row.line <= mobileSystemFrame.x + mobileSystemFrame.width - 4);
-  }
-});
-test("the workflow arrow points at the selected row of the system window", () => {
-  const row = systemRows[SYSTEM_AXIS_ROW];
-  near(row.y + SYSTEM_ROW_SIZE / 2, spatialOutput.y);
-  assert.ok(row.left.selected);
-  assert.equal(systemRows.filter((item) => item.left.selected).length, 1);
-});
-test("the capability system window is centred on the workflow axis at its drawn size", () => {
-  near(systemFrame.y + systemFrame.height / 2, spatialOutput.y);
-  near(systemPane.width, systemFrame.width - SYSTEM_SIDEBAR * 2);
-});
-test("route nodes sit inside their plane, clear of its edge", () => {
-  for (const node of spatialRoute) assert.ok(insetWithin(node, middlePlane) >= 12, `desktop node ${node.x},${node.y}`);
-  for (const node of mobileSpatialRoute) assert.ok(insetWithin(node, mobilePlanes[1]) >= 6, `phone node ${node.x},${node.y}`);
-});
-test("phone capability edges terminate on both node boundaries", () => {
-  for (const edge of mobileModelConnections) {
-    assert.ok(edge.segment);
-    near(span(edge.segment.start, edge.from.point), edge.from.radius);
-    near(span(edge.segment.end, edge.to.point), edge.to.radius);
-  }
-  for (const id of ["0", "3", "5"]) near(mobileModelNodes[id].point.y, mobileModelNodes["0"].point.y);
-});
 test("the education arc leaves and reaches its two cities alike", () => {
   const [startX, startY, c1x, c1y, c2x, c2y, endX, endY] = (journeyArc.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
   const { tehran, milan } = journeyNodes;

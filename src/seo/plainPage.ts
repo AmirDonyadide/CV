@@ -8,6 +8,7 @@ import { heroCopy } from "../sections/Hero/hero.copy.ts";
 import type { Locale } from "../sections/Hero/hero.types.ts";
 import { journeyCopy } from "../sections/Journey/journey.copy.ts";
 import { caseStudyUiCopy, projectCaseStudies } from "../sections/ProjectCaseStudy/projectCaseStudy.copy.ts";
+import type { CaseStudyFinding } from "../sections/ProjectCaseStudy/projectCaseStudy.types.ts";
 import { quickCvCopy } from "../sections/QuickCV/quickCv.copy.ts";
 import { selectedWorkCopy } from "../sections/SelectedWork/selectedWork.copy.ts";
 import type { ProjectSlug } from "../sections/SelectedWork/selectedWork.types.ts";
@@ -51,6 +52,10 @@ const education = (locale: Locale) => list([
   ...journeyCopy[locale].exchanges.map((exchange) => `<strong>${text(exchange.institution)}</strong><br>${text(`${exchange.description} · ${exchange.date}`)}`),
 ]);
 const skills = (locale: Locale) => list(technicalStackCopy[locale].groups.map((group) => `<strong>${text(group.title)}</strong>: ${text(group.skills.join(", "))}`));
+/** The homepage's index: every tool with the projects that use it. */
+const skillIndex = (locale: Locale) => technicalStackCopy[locale].groups.map((group) => (
+  `<h3>${text(group.title)}</h3>${list(group.lines.map(({ tools, usedIn }) => text(`${tools.join(", ")}${usedIn.length > 0 ? `: ${usedIn.join(", ")}` : ""}`)))}`
+)).join("");
 // The phone number stands on the designed Quick CV only, by the owner's choice: any crawler can read this text.
 const contact = (locale: Locale) => list([
   link(contactDetails.email.href, contactDetails.email.display),
@@ -64,25 +69,31 @@ const introduction = (locale: Locale) => `<h1>${personName}</h1><p>${text(heroCo
 function home(locale: Locale): string {
   const [build, work, more, experience] = [whatIBuildCopy[locale], selectedWorkCopy[locale], additionalWorkCopy[locale], experienceCopy[locale]];
   return introduction(locale)
-    + section(build.heading, `<p>${text(build.supporting)}</p>${list(build.stages.map(({ name, detail }) => `<strong>${text(name)}</strong>: ${text(detail)}`))}`, "work")
+    + section(build.heading, `<p>${text(build.question)}</p><p>${text(build.supporting)}</p>${list(build.stages.map(({ name, detail }) => `<strong>${text(name)}</strong>: ${text(detail)}`), "ol")}`, "work")
     + section(work.heading, work.projects.map((project) => (
-      `<h3>${link(localizedHref(`/projects/${project.slug}`, locale), project.title)}</h3><p>${text(project.context)}</p><p>${text(project.summary)}</p><p>${text(`${work.fields.role}: ${project.role}`)}</p>`
+      `<h3>${link(localizedHref(`/projects/${project.slug}`, locale), project.title)}</h3><p>${text(project.context)}</p><p>${text(project.summary)}</p><p>${text(project.finding)}</p><p>${text(`${work.fields.role}: ${project.role}`)}</p>`
     )).join(""), "projects")
     + section(more.heading, list(more.projects.map((project) => `<strong>${project.href ? link(project.href, project.title) : text(project.title)}</strong>: ${text(project.description)}`)), "additional-work")
     + section(experience.heading, experience.roles.map((item) => role(item, item.responsibilities)).join(""), "experience")
     + section(journeyCopy[locale].heading, education(locale), "journey")
-    + section(technicalStackCopy[locale].heading, skills(locale), "technical-stack")
-    + section(caseStudyUiCopy[locale].contact, contact(locale), "contact");
+    + section(technicalStackCopy[locale].heading, `<p>${text(technicalStackCopy[locale].intro)}</p>${skillIndex(locale)}`, "technical-stack")
+    + section(contactCopy[locale].heading, `<p>${text(contactCopy[locale].invitation)}</p>${contact(locale)}`, "contact");
 }
+
+/** What the results open with, its counts written out. */
+const finding = ({ statement, question, counts, split, note }: CaseStudyFinding) => `<p><strong>${text(statement)}</strong></p>`
+  + (question ? `<blockquote lang="en">${text(question)}</blockquote>` : "")
+  + (counts ?? split ? list((counts ?? split ?? []).map(({ label, value }) => text(`${label}: ${value}`))) : "")
+  + `<p>${text(note)}</p>`;
 
 function caseStudy(locale: Locale, slug: ProjectSlug): string {
   const [ui, project] = [caseStudyUiCopy[locale], projectCaseStudies[locale][slug]];
   return `<h1>${text(project.title)}</h1><p>${text(project.context)}</p><p>${text(project.summary)}</p>`
+    + section(ui.results, finding(project.finding) + list(project.outputs.map(text)))
     + section(ui.problem, paragraphs(project.problem))
     + section(ui.contribution, paragraphs(project.contribution))
-    + section(ui.method, list(project.method.map(({ title, detail }) => `<strong>${text(title)}</strong>: ${text(detail)}`), "ol"))
-    + section(ui.results, list(project.outputs.map(text)))
     + section(ui.technology, `<p>${text(project.technologies.join(", "))}</p>`)
+    + section(ui.method, list(project.method.map(({ title, detail }) => `<strong>${text(title)}</strong>: ${text(detail)}`), "ol"))
     + section(ui.projectLinks, list(project.links.map(({ href, label }) => link(href, label))))
     + `<p>${text(ui.nextProject)}: ${link(localizedHref(`/projects/${project.nextSlug}`, locale), projectCaseStudies[locale][project.nextSlug].title)}</p>`;
 }

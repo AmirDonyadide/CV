@@ -41,7 +41,6 @@
   text-transform: none;
 }
 
-.code,
 .tag,
 .key,
 .readout,
@@ -53,12 +52,6 @@
   font-size: var(--label-size);
   letter-spacing: 0.075em;
   text-transform: uppercase;
-}
-
-.code {
-  flex: none;
-  color: var(--accent);
-  font-weight: 400;
 }
 
 .tag {

@@ -26,7 +26,7 @@ export function TimelineRail({ selector, accentSelector, className, terminalSele
       const unit = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const bounds = container.getBoundingClientRect();
       const nodes = rows.map((row) => ({
-        id: row.dataset.journeyEntry ?? row.dataset.experienceStory ?? row.id,
+        id: row.dataset.journeyEntry ?? row.id,
         y: row.getBoundingClientRect().top - bounds.top + 0.55 * unit,
         accent: row.matches(accentSelector),
         terminal: Boolean(terminalSelector && row.matches(terminalSelector)),

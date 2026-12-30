@@ -130,8 +130,7 @@ test("arrows that mean different things do not share an outline", () => {
 });
 
 test("glyphs are centred on the grid to within one unit", () => {
-  // Asymmetric subjects (an overlay, a pipeline) are placed by eye; these are the symmetric ones.
-  for (const name of ["arrow-right", "arrow-down", "chevron-down", "menu", "close", "cartography", "code", "machine-learning"] as const) {
+  for (const name of ["arrow-right", "arrow-down", "chevron-down", "menu", "close", "machine-learning"] as const) {
     const glyph: Glyph = glyphs[name];
     const points = [
       ...subpaths(glyph.d).flat(),

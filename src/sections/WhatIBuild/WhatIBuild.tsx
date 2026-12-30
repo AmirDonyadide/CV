@@ -1,64 +1,71 @@
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Locale } from "../Hero/hero.types";
-import { WhatIBuildResponsiveVisual, WhatIBuildVisual } from "./WhatIBuildVisual";
+import { ValleyMap, type ValleyMapHandle } from "./ValleyMap";
+import { useValleyStory } from "./useValleyStory";
+import { stepAt, stepShare, type StepIndex } from "./valley.camera";
 import { whatIBuildCopy } from "./whatIBuild.copy";
-import { useWhatIBuildTimeline } from "./useWhatIBuildTimeline";
 import styles from "./WhatIBuild.module.css";
 
 interface WhatIBuildProps {
   locale: Locale;
 }
 
+const STEP_KEYS = ["data", "analysis", "map"] as const;
+const MAP_STEP = 2;
+
+/** What I do, told on one project: a cell of ground is followed from the relief to its class to a map. */
 export function WhatIBuild({ locale }: WhatIBuildProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const mapRef = useRef<ValleyMapHandle>(null);
+  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [step, setStep] = useState<StepIndex>(0);
   const copy = whatIBuildCopy[locale];
-  useWhatIBuildTimeline({ sectionRef });
+
+  const show = useCallback((progress: number) => {
+    mapRef.current?.show(progress);
+    setStep(stepAt(progress));
+    stepRefs.current.forEach((item, index) => item?.style.setProperty("--share", String(Math.round(stepShare(progress, index as StepIndex) * 1000) / 1000)));
+  }, []);
+  const { mode, goTo } = useValleyStory({ sectionRef, show, layoutKey: locale });
+
+  const openMap = useCallback(() => goTo(MAP_STEP), [goTo]);
+  const leaveMap = useCallback(() => stepRefs.current[MAP_STEP]?.querySelector("button")?.focus({ preventScroll: true }), []);
 
   return (
-    <section id="work" ref={sectionRef} className={styles.section} aria-labelledby="what-i-build-title">
-      <div className={styles.stickyFrame}>
-        <div className={styles.inner}>
-          <header className={styles.header} data-build-header data-lit>
+    <section id="work" ref={sectionRef} className={styles.section} data-story={mode} aria-labelledby="what-i-build-title">
+      <div className={styles.frameTrack}>
+        <div className={styles.frame} data-story-held="frame">
+          <header className={styles.intro}>
             <h2 id="what-i-build-title" tabIndex={-1}>{copy.heading}</h2>
-            <p>{copy.supporting}</p>
+            <p className={styles.question}>{copy.question}</p>
+            <p className={styles.supporting}>{copy.supporting}</p>
           </header>
 
-          <div className={styles.pipeline}>
-            <WhatIBuildVisual />
-            <ol className={`${styles.capabilityRail} ${styles.desktopRail}`}>
-              {copy.stages.map((stage) => (
-                <li key={stage.name} data-build-desktop-rail-item data-lit>
-                  <span className={styles.railDot} data-build-desktop-rail-dot aria-hidden="true" />
-                  <h3>{stage.name}</h3>
-                  <p>{stage.detail}</p>
-                </li>
-              ))}
-            </ol>
+          <div className={styles.storyTrack}>
+            <div className={styles.story} data-story-held="story">
+              <ol className={styles.steps}>
+                {copy.stages.map((stage, index) => (
+                  <li
+                    key={STEP_KEYS[index]}
+                    ref={(item) => {
+                      stepRefs.current[index] = item;
+                    }}
+                    className={styles.step}
+                    data-current={index === step ? "" : undefined}
+                  >
+                    <h3>
+                      <button type="button" aria-current={index === step ? "step" : undefined} onClick={() => goTo(index as StepIndex)}>{stage.name}</button>
+                    </h3>
+                    <p>{stage.invitation ? `${stage.detail} ${stage.invitation}` : stage.detail}</p>
+                  </li>
+                ))}
+              </ol>
 
-            <ol className={styles.responsiveStages}>
-              {copy.stages.map((stage, index) => (
-                <li className={styles.responsiveStage} data-build-responsive-stage key={stage.name}>
-                  <div className={styles.responsiveArtwork} data-build-responsive-visual aria-hidden="true">
-                    <WhatIBuildResponsiveVisual stage={index as 0 | 1 | 2} />
-                  </div>
-                  <div className={styles.responsiveCapability} data-build-responsive-capability data-lit>
-                    <span className={styles.responsiveDot} aria-hidden="true" />
-                    <h3>{stage.name}</h3>
-                    <p>{stage.detail}</p>
-                  </div>
-                  {index < copy.stages.length - 1 ? (
-                    <div className={styles.responsiveConnector} aria-hidden="true">
-                      <span />
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
+              <ValleyMap ref={mapRef} copy={copy.map} onOpenMap={openMap} onLeaveMap={leaveMap} />
+            </div>
           </div>
         </div>
       </div>
-
-      <div className={styles.projectsBoundary} aria-hidden="true" />
     </section>
   );
 }

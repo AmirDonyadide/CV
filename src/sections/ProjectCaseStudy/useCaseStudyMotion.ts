@@ -6,6 +6,7 @@ interface UseCaseStudyMotionOptions {
   articleRef: React.RefObject<HTMLElement | null>;
 }
 
+/** Draws how far the page has been read. The text itself does not move: only the examples answer the scroll. */
 export function useCaseStudyMotion({ articleRef }: UseCaseStudyMotionOptions) {
   useEffect(() => {
     const article = articleRef.current;
@@ -18,31 +19,7 @@ export function useCaseStudyMotion({ articleRef }: UseCaseStudyMotionOptions) {
       if (!active) return;
 
       const media = gsap.matchMedia();
-      const context = gsap.context(() => {
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const reveals = gsap.utils.toArray<HTMLElement>("[data-case-reveal]", article);
-
-        reveals.forEach((element) => {
-          if (element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
-          // Opacity only: a block that has not faded in yet stays in the tab order and in the
-          // accessibility tree, so its links and step buttons can be reached before it is scrolled to.
-          gsap.fromTo(
-            element,
-            { opacity: 0, y: 22 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.75,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: element,
-                start: "top 88%",
-                once: true,
-              },
-            },
-          );
-        });
-
         const progressTrigger = ScrollTrigger.create({
           trigger: article,
           start: "top top",
@@ -54,12 +31,8 @@ export function useCaseStudyMotion({ articleRef }: UseCaseStudyMotionOptions) {
 
         return () => progressTrigger.kill();
       });
-      }, article);
 
-      disposeAnimation = () => {
-        media.revert();
-        context.revert();
-      };
+      disposeAnimation = () => media.revert();
     };
 
     const cancelActivation = deferUntilNearViewport(article, () => {

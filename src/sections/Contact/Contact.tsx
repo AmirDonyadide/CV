@@ -9,87 +9,37 @@ interface ContactProps {
   locale: Locale;
 }
 
-interface ContactLinkProps {
-  detail: string;
-  download?: boolean;
-  external?: boolean;
-  href: string;
-  label: string;
-  locale: Locale;
-  variant?: "default" | "download" | "email";
-}
-
-function ContactLink({
-  detail,
-  download,
-  external,
-  href,
-  label,
-  locale,
-  variant = "default",
-}: ContactLinkProps) {
-  const className = [
-    styles.contactLink,
-    variant === "email" ? styles.emailLink : "",
-    variant === "download" ? styles.downloadLink : "",
-  ].filter(Boolean).join(" ");
-
-  return (
-    <a
-      className={className}
-      href={href}
-      download={download || undefined}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noreferrer" : undefined}
-    >
-      <span className={styles.linkLabel}>{label}</span>
-      <span className={styles.linkDetail}>{detail}{external ? <NewTabNote locale={locale} /> : null}</span>
-      {/* Every row here leaves the page: a mail application, another site, or a file. */}
-      <Icon className={styles.arrow} name={download ? "download" : "arrow-up-right"} />
-    </a>
-  );
-}
-
+/** The address itself is the largest thing here: it is what a visitor came down for, to press or to copy. */
 export function Contact({ locale }: ContactProps) {
   const copy = contactCopy[locale];
 
   return (
     <section className={styles.section} id="contact" aria-labelledby="contact-heading">
-      <div className={styles.intro}>
-        <p className={styles.question}>{copy.question}</p>
-        <h2 className={styles.heading} id="contact-heading">{copy.heading}</h2>
-      </div>
+      <h2 className={styles.heading} id="contact-heading">{copy.heading}</h2>
+      <p className={styles.invitation}>{copy.invitation}</p>
 
-      <nav className={styles.links} aria-label={copy.navigationLabel}>
-        <ContactLink
-          locale={locale}
-          label={copy.email}
-          detail={contactDetails.email.display}
-          href={contactDetails.email.href}
-          variant="email"
-        />
-        <ContactLink
-          locale={locale}
-          label={copy.linkedIn}
-          detail={contactDetails.linkedIn.display}
-          href={contactDetails.linkedIn.href}
-          external
-        />
-        <ContactLink
-          locale={locale}
-          label={copy.github}
-          detail={contactDetails.github.display}
-          href={contactDetails.github.href}
-          external
-        />
-        <ContactLink
-          locale={locale}
-          label={copy.downloadCv}
-          detail={copy.downloadDetail}
-          href={contactDetails.cv.href}
-          download
-          variant="download"
-        />
+      <nav aria-label={copy.navigationLabel}>
+        <a className={styles.email} href={contactDetails.email.href}>{contactDetails.email.display}</a>
+        <ul className={styles.links}>
+          <li>
+            <a href={contactDetails.linkedIn.href} target="_blank" rel="noreferrer">
+              <span>{copy.linkedIn}<NewTabNote locale={locale} /></span>
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={contactDetails.github.href} target="_blank" rel="noreferrer">
+              <span>{copy.github}<NewTabNote locale={locale} /></span>
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={contactDetails.cv.href} download>
+              <span>{copy.downloadCv} <small>{copy.downloadDetail}</small></span>
+              <Icon name="download" />
+            </a>
+          </li>
+        </ul>
       </nav>
 
       <footer className={styles.footer}>

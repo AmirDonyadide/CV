@@ -1,21 +1,6 @@
 .pageShell {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 72% 8%, rgba(69, 191, 230, 0.065), transparent 25rem),
-    var(--graphite);
-}
-
-.pageShell::before {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(124, 140, 149, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(124, 140, 149, 0.028) 1px, transparent 1px);
-  background-size: 5rem 5rem;
-  mask-image: linear-gradient(to bottom, black, transparent 78%);
-  content: "";
+  background: var(--graphite);
 }
 
 .siteHeader {
@@ -161,10 +146,11 @@
 
 .caseMeta,
 .context,
-.sectionHeading,
+.sectionTitle,
 .dataList dt,
-.methodList > li > span,
-.chapterLinks,
+.findingCounts dt,
+.findingSplit dt,
+.chapterLinks > p,
 .linksSection > div > h2,
 .nextProject > span,
 .caseFooter {
@@ -174,22 +160,9 @@
 }
 
 .caseMeta {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
   margin: 0 0 1.45rem;
-  color: var(--muted);
-  font-size: var(--label-size);
-}
-
-.caseMeta span:first-child {
   color: var(--accent);
-}
-
-.caseMeta span:first-child::after {
-  margin-left: 1rem;
-  color: #4c565c;
-  content: "/";
+  font-size: 0.82rem;
 }
 
 .caseHero h1 {
@@ -351,39 +324,176 @@
   border-top: 1px solid var(--hairline);
 }
 
-.overviewGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 0 var(--page-gutter);
-}
-
-.textSection {
-  min-width: 0;
-  padding: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 3vw, 3.75rem) clamp(3rem, 5vw, 5rem) 0;
-}
-
-.textSection + .textSection {
-  padding-left: clamp(1.5rem, 3vw, 3.75rem);
-  border-left: 1px solid var(--hairline);
-}
-
-.sectionHeading {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-}
-
-.sectionHeading > span {
-  color: var(--accent);
-  font-size: var(--label-size);
-}
-
-.sectionHeading h2 {
+.sectionTitle {
   margin: 0;
   color: #e8ebec;
   font-size: clamp(0.8rem, 0.95vw, 1rem);
   font-weight: 510;
-  letter-spacing: 0.075em;
+}
+
+/* The results take the page's full width and open with one fact, set as large as the page's second title. */
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(2rem, 3vw, 3rem) clamp(3rem, 7vw, 8rem);
+  align-items: end;
+  padding: clamp(4rem, 6.5vw, 7rem) var(--page-gutter);
+}
+
+.results > .sectionTitle {
+  grid-column: 1 / -1;
+}
+
+.findingStatement {
+  max-width: 24ch;
+  margin: 0;
+  color: var(--paper);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.75rem, 3.1vw, 3.25rem);
+  font-weight: 380;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* The study's own question: the largest words on the page after its title. */
+.findingStatement:has(+ .findingQuestion) {
+  max-width: none;
+  color: #bcc3c6;
+  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  letter-spacing: -0.015em;
+}
+
+.findingQuestion {
+  margin: 1.1rem 0 0;
+}
+
+.findingQuestion p {
+  max-width: 23ch;
+  margin: 0;
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.75rem, 3.1vw, 3.25rem);
+  font-weight: 380;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  text-indent: -0.42em;
+  text-wrap: pretty;
+}
+
+.findingQuestion p::before {
+  content: "“";
+}
+
+.findingQuestion p::after {
+  content: "”";
+}
+
+.findingCounts,
+.findingSplit {
+  margin: clamp(1.75rem, 2.5vw, 2.5rem) 0 0;
+}
+
+.findingCounts dt,
+.findingSplit dt {
+  color: #a7aeb2;
+  font-size: 0.75rem;
+}
+
+.findingCounts dd,
+.findingSplit dd {
+  margin: 0;
+  color: var(--paper);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* Three counts from one zero line. The bar ends where its count stands. */
+.findingCounts > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  padding: 0.35rem 0;
+}
+
+.findingCounts dd {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.findingCounts dd::before {
+  flex: none;
+  width: calc((100% - 4rem) * var(--share));
+  height: 0.85rem;
+  background: var(--accent);
+  content: "";
+}
+
+/* Two counts that fill one whole: what the map found is solid, what it missed is an empty outline. */
+.findingSplit {
+  display: flex;
+  gap: 3px;
+}
+
+.findingSplit > div {
+  display: flex;
+  flex: 0 1 calc(100% * var(--share));
+  min-width: 0;
+  flex-direction: column;
+}
+
+.findingSplit > div::before {
+  box-sizing: border-box;
+  height: 2.25rem;
+  margin-bottom: 0.75rem;
+  background: var(--accent);
+  content: "";
+}
+
+.findingSplit > div + div::before {
+  border: 1px dashed #7c888e;
+  background: none;
+}
+
+.findingSplit dt {
+  order: 1;
+}
+
+.findingNote {
+  max-width: 54ch;
+  margin: clamp(1.4rem, 2vw, 2rem) 0 0;
+  color: #a7aeb2;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.outputList {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #bdc4c7;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.overview,
+.dataMethod {
+  display: grid;
+  gap: clamp(3rem, 5vw, 4rem) clamp(3rem, 7vw, 8rem);
+  border-top: 1px solid var(--hairline);
+  padding: clamp(4rem, 5.5vw, 6rem) var(--page-gutter);
+}
+
+.overview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dataMethod {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 }
 
 .prose {
@@ -406,40 +516,22 @@
   margin-top: 1.2rem;
 }
 
-.dataMethodSection,
-.outputSection {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  border-top: 1px solid var(--hairline);
-  padding: 0 var(--page-gutter);
+.stack {
+  margin-top: 2.75rem;
 }
 
-.dataColumn,
-.methodColumn,
-.outputColumn,
-.techColumn {
-  padding-top: clamp(3rem, 5vw, 5rem);
-  padding-bottom: clamp(3rem, 5vw, 5rem);
-}
-
-.dataColumn,
-.outputColumn {
-  padding-right: clamp(2rem, 4.5vw, 5rem);
-}
-
-.methodColumn,
-.techColumn {
-  padding-left: clamp(2rem, 4.5vw, 5rem);
-  border-left: 1px solid var(--hairline);
+.stack p {
+  max-width: 50ch;
+  margin: 0.9rem 0 0;
+  color: #d5dadc;
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
 .dataList {
-  margin: 3rem 0 0;
-}
-
-.dataList > div {
-  padding: 1.25rem 0;
-  border-top: 1px solid rgba(41, 49, 55, 0.84);
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.75rem 0 0;
 }
 
 .dataList dt {
@@ -448,29 +540,35 @@
 }
 
 .dataList dd {
-  margin: 0.6rem 0 0;
+  margin: 0.45rem 0 0;
   color: #c1c7ca;
   font-size: 0.9375rem;
   line-height: 1.65;
 }
 
+/* The steps follow one another, so these numbers count something. */
 .methodList {
-  margin: 2.3rem 0 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .methodList li {
   display: grid;
-  grid-template-columns: 2.4rem 1fr;
-  gap: 1.2rem;
-  padding: 1.35rem 0;
+  grid-template-columns: 1.5rem minmax(8.5rem, 0.3fr) minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: baseline;
+  padding: 0.85rem 0;
+}
+
+.methodList li + li {
   border-top: 1px solid rgba(41, 49, 55, 0.84);
 }
 
-.methodList > li > span {
+.methodList li > span {
   color: var(--accent);
-  font-size: var(--label-size);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: 1.05rem;
 }
 
 .methodList h3 {
@@ -484,96 +582,47 @@
 
 .methodList p {
   max-width: 46rem;
-  margin: 0.55rem 0 0;
+  margin: 0;
   color: #aeb6ba;
   font-size: 0.9375rem;
   line-height: 1.65;
 }
 
-.outputList {
-  margin: 3rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.outputList li {
-  position: relative;
-  padding: 1rem 0 1rem 1.35rem;
-  border-top: 1px solid rgba(41, 49, 55, 0.84);
-  color: #bdc4c7;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-.outputList li::before {
-  position: absolute;
-  top: 1.55rem;
-  left: 0;
-  width: 0.35rem;
-  height: 0.35rem;
-  background: var(--accent);
-  content: "";
-}
-
-.technologyList {
+/* Links to the examples further down: one line under the hero's two columns. */
+.chapterLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
-  margin: 3rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.technologyList li {
-  color: #e0e4e5;
-  font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(1.55rem, 2.5vw, 3rem);
-  font-weight: 390;
-  line-height: 1.35;
-  letter-spacing: -0.038em;
-}
-
-.technologyList li:not(:last-child)::after {
-  margin: 0 0.55rem;
-  color: var(--accent);
-  content: "·";
-  /* A separator for the eye: with an empty alternative it is not read out between the words. */
-  content: "·" / "";
-}
-
-/* Links to the three illustrated examples of a case study: one row under the hero's two columns. */
-.chapterLinks {
   grid-column: 1 / -1;
+  align-items: baseline;
+  gap: 0.25rem clamp(1.5rem, 2.5vw, 2.5rem);
+}
+
+.chapterLinks > p {
+  margin: 0;
+  color: var(--muted);
   font-size: var(--label-size);
 }
 
 .chapterLinks ol {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(1.5rem, 3vw, 3rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.5rem, 2.5vw, 2.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .chapterLinks a {
-  display: flex;
+  --icon-size: 0.9rem;
+  display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.35rem 0;
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
+  gap: 0.55rem;
+  color: #d5dadc;
+  font-size: 0.9375rem;
   line-height: 1.35;
-  color: #c4cbce;
   text-decoration: none;
   transition: color 160ms ease;
-}
-
-.chapterLinks a > span {
-  flex: none;
-  width: 1.6rem;
-  color: var(--accent);
 }
 
 .chapterLinks a:hover,
@@ -808,45 +857,33 @@
     margin-top: 2.5rem;
   }
 
+  .chapterLinks,
   .chapterLinks ol {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results,
+  .overview,
+  .dataMethod {
     grid-template-columns: minmax(0, 1fr);
+    padding-block: 3.5rem;
   }
 
-  .chapterLinks li + li > a {
-    border-top: 0;
+  .methodList li {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
   }
 
+  .methodList p {
+    grid-column: 2;
+  }
 
-  .overviewGrid,
-  .dataMethodSection,
-  .outputSection,
   .examplesHeading,
   .linksSection {
     display: block;
     padding-right: var(--page-gutter);
     padding-left: var(--page-gutter);
-  }
-
-  .textSection,
-  .textSection + .textSection,
-  .dataColumn,
-  .methodColumn,
-  .outputColumn,
-  .techColumn {
-    padding: 2.5rem 0;
-    border-left: 0;
-  }
-
-  .textSection + .textSection,
-  .methodColumn,
-  .techColumn {
-    border-top: 1px solid var(--hairline);
-  }
-
-  .prose,
-  .dataList,
-  .technologyList {
-    margin-top: 2.2rem;
   }
 
   .examplesSection {
@@ -897,5 +934,4 @@
   .progress {
     display: none;
   }
-
 }

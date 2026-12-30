@@ -8,6 +8,7 @@ import {
   LAYOUT_SWITCH_ROUTES, isMidPlay, nearestOffsets, placeRoutes, scrollThatPuts, windowOffset, type PlaceRoute, type SavedPlace,
 } from "./readingPlace";
 import { scrollsWithPage } from "./scrollsWithPage";
+import { heldScrollOffset, stuckProgress } from "./scrollTrack";
 import { smallViewportHeight } from "./viewportHeight";
 
 /**
@@ -107,6 +108,22 @@ function sideOf(element: HTMLElement): HoldSide | undefined {
   return Math.abs(layoutTop(held) - releasedTop(held, around)) < 2 ? "after" : "before";
 }
 
+/** The part of a section that is held while the page tells its story, in the layout of now. Null where nothing is held. */
+const storyHold = (section: HTMLElement) =>
+  Array.from(section.querySelectorAll<HTMLElement>("[data-story-held]")).find((held) => getComputedStyle(held).position === "sticky") ?? null;
+
+/** The story the page is in the middle of. Before and after its hold the text around it marks the place. */
+function storyAt(root: HTMLElement): SavedPlace["story"] {
+  for (const section of root.querySelectorAll<HTMLElement>("section[id][data-story]")) {
+    const held = storyHold(section);
+    const around = held?.parentElement?.getBoundingClientRect();
+    if (!held || !around) continue;
+    const share = stuckProgress(around.top, around.height, held.getBoundingClientRect().top, held.offsetHeight);
+    if (share > 0 && share < 1) return { id: section.id, share };
+  }
+  return undefined;
+}
+
 /**
  * Where the reader is now: the text block at the reading line, the example
  * scroll is playing, the example the reader is at, and the plain offset. The
@@ -143,6 +160,7 @@ export function notePlace(root: HTMLElement, used: HTMLElement | null = null): S
   // An example that stands at its first or last state is not in the middle of anything.
   const scene = playing && isMidPlay(playing.progress) && (!usedExample || usedExample.dataset.sceneId === playing.id) ? playing : null;
   const section = sectionAt(root, line);
+  const story = storyAt(root);
   const side = anchor ? sideOf(blocks[anchor.index]) : undefined;
   return {
     y: Math.round(window.scrollY),
@@ -151,6 +169,7 @@ export function notePlace(root: HTMLElement, used: HTMLElement | null = null): S
     ...(anchor ? { anchor: { index: anchor.index, top: Math.round(anchor.top + line), ...(side ? { side } : {}) } } : {}),
     ...(held ? { held: { index: held.index, top: Math.round(held.top + line) } } : {}),
     ...(scene ? { scene } : {}),
+    ...(story ? { story } : {}),
     ...(figure ? { figure } : {}),
     ...(section ? { section } : {}),
   };
@@ -345,6 +364,15 @@ export function goToPlace(
     if (route === "scene") {
       const { scene } = place;
       if (scene && isSceneId(scene.id) && showPlayingScene({ ...scene, id: scene.id })) return true;
+    } else if (route === "story") {
+      const section = place.story ? root.querySelector<HTMLElement>(`#${CSS.escape(place.story.id)}`) : null;
+      const held = section ? storyHold(section) : null;
+      if (place.story && held?.parentElement) {
+        const { top, height: length } = held.parentElement.getBoundingClientRect();
+        const track = { height: length, held: held.offsetHeight, holdAt: Number.parseFloat(getComputedStyle(held).top) || 0 };
+        bringTo(heldScrollOffset(top, track, place.story.share), 0, maximumScroll);
+        return true;
+      }
     } else if (route === "figure") {
       if (place.figure && showFigure(root, place, windowOffset(place.figure.top, place.height, height), height, maximumScroll)) return true;
     } else if (route === "held" || route === "anchor") {

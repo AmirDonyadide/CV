@@ -67,7 +67,6 @@ function ProjectRow({
   return (
     <li className={styles.projectItem} data-active={expanded ? "true" : undefined} data-example-track={project.id}>
       <article className={styles.projectRow} data-example-row>
-        <span className={styles.number}>{project.number}</span>
         <div className={styles.rowTitle}>
           <h3>{project.title}</h3>
           <p>{project.description}</p>
@@ -100,7 +99,6 @@ function ProjectRow({
             aria-label={`${exampleLabel}: ${project.title}`}
           >
             <span>{exampleLabel}</span>
-            <Icon className={styles.workflowGlyph} name="data-pipeline" />
             <Icon className={styles.disclosureGlyph} name="chevron-down" />
           </button>
           {project.href ? (
@@ -139,10 +137,7 @@ function ProjectRow({
             ) : null}
           </div>
         </div>
-      ) : (
-        // Beside the list: the stretch of scroll this project's example plays over (see the stylesheet).
-        <div className={styles.rowTravel} aria-hidden="true" />
-      )}
+      ) : null}
     </li>
   );
 }
@@ -393,11 +388,8 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
                       data-leaving={leaving ? "" : undefined}
                       inert={leaving}
                     >
-                      <div className={styles.previewHeader}>
-                        <span>{project.type}</span>
-                        <strong>{project.title}</strong>
-                        <small>{project.context}</small>
-                      </div>
+                      {/* Hidden where the whole list is held beside the rail: it says itself whose example this is. */}
+                      <p className={styles.previewName}>{project.title}</p>
                       {/* The rail follows the last project in the document, so its title is not a heading under that project. */}
                       <SceneExample id={additionalScenes[project.id]} locale={locale} heading="p" />
                     </div>
@@ -405,6 +397,13 @@ export function AdditionalWork({ locale }: AdditionalWorkProps) {
                 })}
               </SceneStartContext>
             </div>
+          </div>
+        ) : null}
+
+        {/* The stretches of scroll the examples play over, one under the other, while the list and the rail are held. */}
+        {scrolled ? (
+          <div className={styles.stretches} aria-hidden="true" data-example-stretches>
+            {copy.projects.map((project) => <div key={project.id} data-example-stretch={project.id} />)}
           </div>
         ) : null}
       </div>

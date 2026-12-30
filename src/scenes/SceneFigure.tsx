@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "
 import type { Locale } from "../sections/Hero/hero.types";
 import type { StopIndex } from "./progress";
 import type { SceneCopy, SceneHeading, SceneProps, SceneVariant } from "./scene.types";
-import { sceneAnchor, sceneCodes, sceneSizes, type SceneId } from "./scenes.registry";
+import { sceneAnchor, sceneSizes, type SceneId } from "./scenes.registry";
 import { sceneTitles, sceneUiCopy } from "./scenes.titles";
 import type { SceneHandle } from "./useScene";
 import styles from "./Scene.module.css";
@@ -17,10 +17,7 @@ function SceneHeader({ id, locale, heading: Heading, titleId }: {
 }) {
   return (
     <div className={styles.header}>
-      <Heading id={titleId} className={styles.title}>
-        <span className={styles.code} aria-hidden="true">{sceneCodes[id]}</span>
-        {sceneTitles[locale][id].title}
-      </Heading>
+      <Heading id={titleId} className={styles.title}>{sceneTitles[locale][id].title}</Heading>
       <span className={styles.tag}>{sceneUiCopy[locale].illustrative}</span>
     </div>
   );

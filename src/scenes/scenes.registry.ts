@@ -23,23 +23,6 @@ export const sceneIds = [
 
 export type SceneId = (typeof sceneIds)[number];
 
-/** Short code shown beside a scene title. */
-export const sceneCodes: Record<SceneId, string> = {
-  "nl2map-remove": "1A",
-  "nl2map-simplify": "1B",
-  "nl2map-aggregate": "1C",
-  "se4g-locate": "2A",
-  "se4g-compare": "2C",
-  "se4g-indicator": "2B",
-  "landslide-profile": "3B",
-  "landslide-layers": "3A",
-  "landslide-exposure": "3C",
-  "landsat-ndvi": "04",
-  "layeralterator-mask": "05",
-  "poliyoga-reflow": "06",
-  "classifier-sort": "07",
-};
-
 /** Chapter order of each case study. The first chapter is the page's hero. */
 export const caseStudyChapters: Record<ProjectSlug, readonly [SceneId, SceneId, SceneId]> = {
   nl2map: ["nl2map-remove", "nl2map-simplify", "nl2map-aggregate"],

@@ -18,7 +18,7 @@ import { splitCounts } from "../scenes/nl2map/split.model.ts";
 import { followedCell, followedIndex } from "../scenes/additional/ndvi.model.ts";
 import { fillSceneCopy, type LocalizedSceneCopy, type SceneCopy } from "../scenes/scene.types.ts";
 import {
-  additionalScenes, caseStudyChapters, homePreviews, sceneAnchor, sceneCodes, sceneIds, type SceneId,
+  additionalScenes, caseStudyChapters, homePreviews, sceneAnchor, sceneIds, type SceneId,
 } from "../scenes/scenes.registry.ts";
 import { sceneTitles, sceneUiCopy } from "../scenes/scenes.titles.ts";
 import { additionalWorkCopy } from "../sections/AdditionalWork/additionalWork.copy.ts";
@@ -71,10 +71,9 @@ const sameMembers = (actual: readonly string[], expected: readonly string[], mes
   assert.deepEqual(new Set(actual), new Set(expected), message);
 };
 
-test("thirteen scenes have unique ids, codes and anchors", () => {
+test("thirteen scenes have unique ids and anchors", () => {
   assert.equal(sceneIds.length, 13);
   assert.equal(new Set(sceneIds).size, 13);
-  assert.equal(new Set(sceneIds.map((id) => sceneCodes[id])).size, 13);
   assert.equal(new Set(sceneIds.map(sceneAnchor)).size, 13);
   for (const id of sceneIds) assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)+$/, "ids are plain, language-independent slugs");
   sameMembers(Object.keys(copies), sceneIds, "scenes with copy");
@@ -86,19 +85,17 @@ test("chapters are in the approved order and every scene is placed once", () => 
     se4g: ["se4g-locate", "se4g-compare", "se4g-indicator"],
     landslide: ["landslide-profile", "landslide-layers", "landslide-exposure"],
   });
-  assert.deepEqual(slugs.map((slug) => caseStudyChapters[slug].map((id) => sceneCodes[id])), [["1A", "1B", "1C"], ["2A", "2C", "2B"], ["3B", "3A", "3C"]]);
   assert.deepEqual(additionalScenes, {
     landsat: "landsat-ndvi",
     layeralterator: "layeralterator-mask",
     poliyoga: "poliyoga-reflow",
     classifier: "classifier-sort",
   });
-  assert.deepEqual(Object.values(additionalScenes).map((id) => sceneCodes[id]), ["04", "05", "06", "07"]);
   // Nine chapters and four additional scenes are the thirteen, each once.
   const placed = [...slugs.flatMap((slug) => caseStudyChapters[slug]), ...Object.values(additionalScenes)];
   sameMembers(placed, sceneIds, "scenes placed on a page");
-  // The homepage shows one scene per project: 1A, 2B and 3A, each a chapter of its own case study.
-  assert.deepEqual(slugs.map((slug) => sceneCodes[homePreviews[slug]]), ["1A", "2B", "3A"]);
+  // The homepage shows one scene per project, each a chapter of its own case study.
+  assert.deepEqual(slugs.map((slug) => homePreviews[slug]), ["nl2map-remove", "se4g-indicator", "landslide-layers"]);
   for (const slug of slugs) assert.ok(caseStudyChapters[slug].includes(homePreviews[slug]));
   // The scene and project lists do not depend on the page language.
   for (const locale of supportedLocales) {
@@ -221,10 +218,13 @@ test("SE4G never adds up its three scenario counts or shows them as shares", () 
     const everything = JSON.stringify([projectCaseStudies[locale].se4g, selectedWorkCopy[locale], seoContent[locale], sceneTitles[locale], locateCopy[locale], compareCopy[locale], indicatorCopy[locale]]);
     assert.ok(!everything.includes("850"), `${locale} adds 778, 36 and 36`);
     assert.ok(!/91[.,]5|4[.,]2\d? ?%/.test(everything), `${locale} shows the counts as shares`);
-    // The documented counts are quoted once, in the results, with the note that the scenarios can overlap.
-    const outputs = projectCaseStudies[locale].se4g.outputs.join(" ");
-    assert.match(outputs, /778/);
-    assert.match(outputs, /overlap|überschneiden|sovrappor/);
+    // The documented counts are quoted once, as what the results open with: beside each other, never as
+    // parts of a whole, and with the note that the scenarios can overlap.
+    const { counts, split, note } = projectCaseStudies[locale].se4g.finding;
+    assert.deepEqual(counts?.map(({ value }) => value), [778, 36, 36]);
+    assert.equal(split, undefined);
+    assert.match(note, /overlap|überschneiden|sovrappor/);
+    assert.ok(!everything.replace(JSON.stringify(counts), "").includes("778"), `${locale} quotes the counts twice`);
     // The indicator example shows a panel without values: its text holds no figure but the building count.
     const indicatorText = strings(indicatorCopy[locale]).join(" ").replaceAll("{n}", "");
     assert.ok(!/\d/.test(indicatorText), `${locale} indicator example shows a number: ${indicatorText.match(/\S*\d\S*/)?.[0]}`);
@@ -256,6 +256,13 @@ test("Landslide keeps susceptibility, exposure, hazard and risk apart", () => {
       assert.doesNotMatch(text, term.hazard);
       assert.doesNotMatch(text, term.risk);
     }
+  }
+  // The test points found and missed make up all the landslide points, and the text names the same counts.
+  for (const locale of supportedLocales) {
+    const { split, counts, statement } = projectCaseStudies[locale].landslide.finding;
+    assert.deepEqual(split?.map(({ value }) => value), [118, 195 - 118]);
+    assert.equal(counts, undefined);
+    for (const text of [statement, selectedWorkCopy[locale].projects[2].finding]) assert.match(text, /\b118\b.*\b195\b/);
   }
   // The score is an uncalibrated classifier output, not the probability of an event.
   const notProbability: Record<Locale, RegExp> = {

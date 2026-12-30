@@ -1,33 +1,58 @@
+/*
+ * The section is a little longer than the window, and one part of it is held while the page scrolls through
+ * the difference: that scroll tells the story (useValleyStory). In a wide window the whole frame is held, in
+ * a narrow one the drawing with its steps, once the text above it has gone by. With `data-story="still"`
+ * nothing is held, and the steps are chosen with their buttons.
+ */
 .section {
+  --edge-top: 3.5rem;
+  --edge-bottom: 2rem;
   position: relative;
-  min-height: 138svh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--edge-top) var(--page-gutter) var(--edge-bottom);
+  background: var(--graphite);
   border-top: 1px solid var(--hairline);
-  background:
-    radial-gradient(circle at 51% 42%, rgba(27, 34, 39, 0.22), transparent 40%),
-    var(--graphite);
+  border-bottom: 1px solid var(--hairline);
 }
 
-.stickyFrame {
-  position: sticky;
-  top: 0;
+/* However low the window, there are 20rem of scroll to tell the story in. */
+.section[data-story="scroll"] {
+  --story-length: 138svh;
+  min-height: max(var(--story-length), var(--held-height, 0px) + var(--edge-top) + var(--edge-bottom) + 20rem);
+}
+
+.frameTrack {
+  flex: 1;
+}
+
+.frame {
   display: grid;
-  min-height: 100svh;
-  align-items: start;
-  overflow: clip;
+  grid-template-areas:
+    "intro figure"
+    "steps figure";
+  grid-template-columns: minmax(20rem, 0.56fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: clamp(1.25rem, 3svh, 2.25rem) clamp(2.5rem, 4.5vw, 5rem);
 }
 
-.inner {
-  width: 100%;
-  padding: clamp(6.25rem, 10vh, 7.25rem) var(--page-gutter) clamp(3.5rem, 6vh, 5.5rem);
+.section[data-story="scroll"] .frame {
+  position: sticky;
+  top: max(0.5rem, calc((100svh - var(--held-height, 100svh)) / 2));
 }
 
-.header {
-  max-width: 60rem;
+/* Side by side the drawing and the steps are parts of the frame's own grid. */
+.storyTrack,
+.story {
+  display: contents;
 }
 
-.header h2 {
+.intro {
+  grid-area: intro;
+}
+
+.intro h2 {
   margin: 0;
-  color: var(--lit-lead, var(--paper));
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: var(--section-title-size);
   font-weight: 410;
@@ -37,373 +62,439 @@
   text-wrap: balance;
 }
 
-.header p {
-  margin: clamp(1rem, 2vh, 1.5rem) 0 0;
-  color: var(--lit-text, #a7aeb2);
-  font-size: clamp(1.1rem, 1.45vw, 1.55rem);
-  letter-spacing: -0.02em;
+.question {
+  margin: clamp(1.25rem, 3.4svh, 2.25rem) 0 0;
+  color: var(--paper);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.35rem, 1.85vw, 1.9rem);
+  font-weight: 380;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.pipeline {
-  margin-top: clamp(2rem, 3vh, 3rem);
-  margin-right: -1.5rem;
-  margin-left: -1.5rem;
+.supporting {
+  max-width: 46ch;
+  margin: 0.8rem 0 0;
+  color: #a7aeb2;
+  font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  line-height: 1.55;
 }
 
-.desktopVisual {
-  width: 100%;
-  max-height: 32rem;
-}
+/* --- The three steps ----------------------------------------------------------------------- */
 
-.desktopVisual svg,
-.responsiveArtwork svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.desktopVisual path,
-.desktopVisual rect,
-.desktopVisual circle,
-.responsiveArtwork path,
-.responsiveArtwork rect,
-.responsiveArtwork circle {
-  fill: none;
-  stroke: #899299;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.spatialLayerTop,
-.spatialLayerBottom {
-  opacity: 0.68;
-}
-
-.spatialLayerTop [data-spatial-content] path {
-  stroke: #535c62;
-  stroke-width: 0.7;
-}
-
-.cellFill {
-  fill: rgba(221, 225, 227, 0.48) !important;
-  stroke: none !important;
-}
-
-.accentPath,
-.accentNode {
-  stroke: var(--accent) !important;
-}
-
-.accentNode {
-  fill: var(--graphite) !important;
-  stroke-width: 1.8 !important;
-}
-
-.accentFill {
-  fill: var(--accent) !important;
-  stroke: var(--accent) !important;
-}
-
-.accentSelection {
-  fill: rgba(69, 191, 230, 0.2) !important;
-  stroke: var(--accent) !important;
-}
-
-.connector {
-  color: var(--accent);
-}
-
-.connector path,
-.systemArrow {
-  stroke: var(--accent) !important;
-}
-
-.dataFrame,
-.systemOuter {
-  stroke: #b5bcc0 !important;
-  stroke-width: 1.2 !important;
-}
-
-.streams path:nth-child(odd) {
-  stroke: #667078;
-}
-
-.streams {
-  opacity: 0.76;
-}
-
-.streams .accentPath {
-  stroke: rgba(69, 191, 230, 0.76) !important;
-}
-
-.capabilityRail {
-  position: relative;
-  display: grid;
-  --rail-padding: 2rem;
-  grid-template-columns: 3fr 4fr 3fr;
-  gap: 1rem;
-  margin: 0.65rem 0 0;
-  padding: var(--rail-padding) 0 0;
+.steps {
+  grid-area: steps;
+  align-self: end;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
-.capabilityRail::before {
-  transform: translateY(-50%);
+/* The rule over a step fills while the page goes through it. */
+.step {
+  position: relative;
+  padding: clamp(0.6rem, 1.5svh, 0.95rem) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.step::before {
   position: absolute;
-  top: 0;
+  top: -1px;
   right: 0;
   left: 0;
   height: 1px;
-  background: #4a5359;
+  background: var(--accent);
+  transform: scaleX(var(--share, 0));
+  transform-origin: 0 50%;
   content: "";
 }
 
-.capabilityRail li {
-  position: relative;
-  text-align: center;
-}
-
-.railDot {
-  position: absolute;
-  top: calc(-1 * var(--rail-padding));
-  left: 50%;
-  width: 0.62rem;
-  height: 0.62rem;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--graphite);
-  transform: translate(-50%, -50%);
-}
-
-.capabilityRail h3,
-.responsiveCapability h3 {
+.step h3 {
   margin: 0;
-  color: var(--lit-accent, var(--accent));
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
-  font-size: clamp(0.9rem, 1.25vw, 1.25rem);
+  font-size: 0.75rem;
   font-weight: 500;
+}
+
+.step button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: 0.07em;
+  text-align: left;
+  text-transform: uppercase;
+  transition: color 180ms ease;
+}
+
+/* The whole step can be pressed. */
+.step button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.step p {
+  max-width: 52ch;
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: clamp(0.875rem, 0.98vw, 0.9875rem);
+  line-height: 1.5;
+  transition: color 180ms ease;
+}
+
+.step[data-current] p {
+  color: #d5dadc;
+}
+
+.step[data-current] button,
+.step button:hover,
+.step button:focus-visible {
+  color: var(--accent);
+}
+
+/* --- The drawing --------------------------------------------------------------------------- */
+
+.figure {
+  grid-area: figure;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+}
+
+.figureHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.key,
+.tag {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: var(--label-size);
   letter-spacing: 0.06em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
-.capabilityRail li,
-.responsiveCapability {
-  --lit-text-full: #9ba3a8;
-  --lit-text-rest: var(--faded);
+.tag {
+  flex: none;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--hairline);
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-.capabilityRail p,
-.responsiveCapability p {
-  margin: 0.8rem 0 0;
-  color: var(--lit-text, #9ba3a8);
-  font-size: clamp(0.92rem, 1.05vw, 1.08rem);
+/* The key says what is drawn: the relief first, then its classes. Both lie in one place. */
+.key,
+.hint {
+  display: grid;
 }
 
-.responsiveStages {
-  display: none;
+.key {
+  color: #a7aeb2;
 }
 
-.projectsBoundary {
+.key > span,
+.hint > span {
+  grid-area: 1 / 1;
+  align-self: center;
+  transition: opacity 260ms ease;
+}
+
+.key:not([data-classed]) > :last-child,
+.key[data-classed] > :first-child {
+  opacity: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+}
+
+.classes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.classes i {
+  width: 1.5rem;
+  height: 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+}
+
+.classes i:first-of-type {
+  margin-left: 0.5rem;
+}
+
+.classes i:last-of-type {
+  margin-right: 0.5rem;
+}
+
+.stage {
+  --stage-height: clamp(13rem, 100svh - 13.5rem, 46rem);
+  position: relative;
+  height: var(--stage-height);
+  /* A finger that moves up or down scrolls the page, also on the map. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.figure[data-open] .stage {
+  cursor: crosshair;
+}
+
+/* It reaches 14px past the picture on every side (BLEED in valley.paint.ts). */
+.canvas {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  top: -14px;
+  left: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+}
+
+/* Unseen, over the picture: the pointer goes through to it, the keyboard and a screen reader find the sliders. */
+.slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.figure[data-focus="keyboard"] .stage {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The name of the marked cell, on a stem that stands on it. */
+.cellLabel {
+  position: absolute;
+  top: 0;
   left: 0;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid #8fb4be;
+  background: var(--graphite);
+  color: var(--paper);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  pointer-events: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cellLabel::after {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: calc(var(--stem, 50%) - 1px);
+  width: 1px;
+  height: calc(var(--stem-length, 26px) - 1px);
+  background: #d9f3f9;
+  content: "";
+}
+
+.cellLabel[data-below]::after {
+  top: auto;
+  bottom: calc(100% + 1px);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 2rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.caption p {
+  margin: 0;
+}
+
+.hint {
+  color: #c5cdd0;
+}
+
+.figure:not([data-open]) .hint > span,
+.figure:not([data-focus]) .hint > :last-child,
+.figure[data-focus] .hint > :first-child {
+  opacity: 0;
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
   height: 1px;
-  background: var(--hairline);
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-@media (max-width: 74.99875em) {
-  .section {
-    min-height: 125svh;
-  }
-
-  .inner {
-    padding-right: 2rem;
-    padding-left: 2rem;
-  }
-
-  /* The artwork keeps the wider measure; the heading stays on the page edge. */
-  .header {
-    padding-left: calc(var(--page-gutter) - 2rem);
-  }
-
-  .pipeline {
-    margin-top: 2.5rem;
+@media (min-width: 68.75em) and (max-width: 74.99875em) {
+  .section[data-story="scroll"] {
+    --story-length: 125svh;
   }
 }
 
-@media (min-width: 68.75em) and (max-height: 45.06125em) {
-  .inner {
-    padding-top: clamp(1.75rem, 4vh, 2.25rem);
-    padding-bottom: 1.5rem;
-  }
-
-  .header p {
-    margin-top: 0.75rem;
-  }
-
-  .pipeline {
-    margin-top: 1.25rem;
-  }
-}
-
+/* --- One column: the exact complement of the width from which the frame is held (layoutMode.ts) -- */
 @media (max-width: 68.74875em) {
   .section {
-    min-height: auto;
+    --edge-top: 5rem;
+    --edge-bottom: 2.5rem;
   }
 
-  .stickyFrame {
-    position: relative;
-    min-height: auto;
-    overflow: hidden;
+  .section[data-story="scroll"] {
+    min-height: min(100svh + 46rem, 90rem);
   }
 
-  .inner {
-    padding: clamp(4.75rem, 8vw, 6rem) var(--page-gutter) clamp(5.5rem, 9vw, 7rem);
+  .frameTrack,
+  .frame,
+  .storyTrack {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
   }
 
-  .header {
-    padding-left: 0;
+  .frame {
+    gap: 2rem;
   }
 
-  .pipeline {
-    margin: clamp(2.75rem, 5vw, 3.5rem) 0 0;
+  .section[data-story="scroll"] .frame {
+    position: static;
   }
 
-  .desktopVisual,
-  .desktopRail {
-    display: none;
+  .storyTrack {
+    display: block;
   }
 
-  .responsiveStages {
+  /* The drawing stands over its steps. In the document it follows them, since they lead to it. */
+  .story {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .figure {
+    order: -1;
+    align-self: stretch;
+  }
+
+  .section[data-story="scroll"] .story {
+    position: sticky;
+    top: max(0.5rem, calc((100svh - var(--held-height, 100svh)) / 2));
+  }
+
+  .question {
+    margin-top: 1.5rem;
+    font-size: clamp(1.35rem, 3.4vw, 1.9rem);
+  }
+
+  .supporting {
+    max-width: 58ch;
+    font-size: 1rem;
+  }
+
+  .stage {
+    --stage-height: clamp(13rem, min(68vw, 100svh - 19rem), 34rem);
+  }
+
+  .caption {
+    flex-direction: column;
+    font-size: 0.75rem;
+  }
+
+  /* The names stand in a row. Under it lie the three texts in one place, and the current one shows. */
+  .steps {
     display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-self: stretch;
+    gap: 0 0.75rem;
+    margin-top: 1.25rem;
   }
 
-  .responsiveStage {
-    display: grid;
-    justify-items: center;
-    min-width: 0;
+  .step {
+    display: contents;
   }
 
-  .responsiveArtwork {
-    width: clamp(20rem, 52vw, 31rem);
-    max-width: 100%;
-  }
-
-  .responsiveCapability {
+  .step h3 {
     position: relative;
-    width: min(100%, 28rem);
-    margin-top: clamp(0.9rem, 2vw, 1.25rem);
-    padding-left: 1.35rem;
-    text-align: left;
+    border-top: 1px solid var(--hairline);
   }
 
-  .responsiveDot {
+  .step::before {
+    content: none;
+  }
+
+  .step h3::before {
     position: absolute;
-    top: 0.34rem;
+    top: -1px;
+    right: 0;
     left: 0;
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
+    height: 1px;
     background: var(--accent);
-    box-shadow: 0 0 0 4px var(--graphite);
-  }
-
-  .responsiveCapability h3 {
-    font-size: clamp(0.92rem, 1.9vw, 1.05rem);
-  }
-
-  .responsiveCapability p {
-    margin-top: 0.5rem;
-    font-size: clamp(0.95rem, 1.8vw, 1.05rem);
-  }
-
-  .responsiveConnector {
-    display: grid;
-    height: clamp(4.5rem, 9vw, 5.5rem);
-    place-items: center;
-  }
-
-  .responsiveConnector span {
-    position: relative;
-    width: 1px;
-    height: clamp(3.25rem, 6.5vw, 4.1rem);
-    background: var(--accent);
-  }
-
-  .responsiveConnector span::after {
-    position: absolute;
-    bottom: -1px;
-    left: 50%;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-right: 1px solid var(--accent);
-    border-bottom: 1px solid var(--accent);
+    transform: scaleX(var(--share, 0));
+    transform-origin: 0 50%;
     content: "";
-    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .step button {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .step p {
+    max-width: 60ch;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+  }
+
+  .step:not([data-current]) p {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
+/* The label "Illustrative example" and the key do not fit beside each other in German. */
 @media (max-width: 43.74875em) {
-  .inner {
-    padding: 5rem var(--page-gutter) 6rem;
+  .figureHeader {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.6rem;
   }
 
-  .header p {
-    max-width: 31rem;
-    margin-top: 1.15rem;
-    font-size: 1rem;
-    line-height: 1.55;
-  }
-
-  .pipeline {
-    margin-top: 3rem;
-  }
-
-  .responsiveArtwork {
-    width: min(100%, 22rem);
-  }
-
-  .responsiveCapability {
-    width: min(calc(100% - 2rem), 20rem);
-    margin-top: 0.8rem;
-    padding-left: 1.25rem;
-  }
-
-  .responsiveCapability h3 {
-    font-size: 0.9rem;
-  }
-
-  .responsiveCapability p {
-    margin-top: 0.45rem;
-    font-size: 0.92rem;
-  }
-
-  .responsiveConnector {
-    height: 4rem;
-  }
-
-  .responsiveConnector span {
-    height: 3rem;
+  .classes i {
+    width: 1.1rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .section {
-    min-height: auto;
-  }
-
-  .stickyFrame {
-    position: relative;
+  .key > span,
+  .hint > span,
+  .step button,
+  .step p {
+    transition: none;
   }
 }
-
-.desktopVisual .routePoint,
-.responsiveArtwork .routePoint { fill: var(--graphite); }
-
-.responsiveArtwork .planeDetail { stroke: #535c62; stroke-width: 0.7; }
-.responsiveArtwork .planeDot { fill: #899299; stroke: none; }

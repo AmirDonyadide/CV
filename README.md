@@ -3,8 +3,8 @@
 Personal CV and portfolio website for Amirhossein Donyadidegan, positioned as a
 Geospatial Data & Software Engineer. The current implementation slice contains
 the approved cinematic Hero, navigation, “What I Build” workflow, Selected Work,
-an editorial Additional Work index, an evidence-led career and education trajectory,
-a verified Technical Stack, a calm Contact finale, a recruiter-first Quick CV,
+an editorial Additional Work index, the jobs beside a time axis drawn to scale, an education
+route, an index of tools and the projects that use them, a Contact section led by the address, a recruiter-first Quick CV,
 and flagship project case studies.
 
 ## Features
@@ -15,15 +15,17 @@ and flagship project case studies.
   takes the bridge. It is a schematic, invented place, runs backwards as it runs
   forwards, and shows its finished picture where nothing should move (reduced
   motion, saved data, very low windows).
-- Continuous “What I Build” workflow connecting spatial information, data and
-  intelligence, and software systems without a card grid.
+- “What I Build” follows one cell of an invented valley: from the relief to its
+  susceptibility class to a map on which any cell can be selected. The page tells
+  it while a part of the section is held; with reduced motion its three steps are
+  chosen with buttons.
 - Scroll-driven Selected Work sequence with one illustrated example and a technical
   summary each for NL2MAP, SE4G, and landslide susceptibility mapping. The text of
   the project in view is held beside the stage while scroll plays its illustration.
 - Dedicated case studies at `/projects/nl2map`, `/projects/se4g`, and
   `/projects/landslide`, with route-specific metadata and direct static-host entry pages.
-- Scroll-linked Experience timeline with a semantic mobile fallback and SAFE as
-  the newest/current role.
+- Experience beside a time axis drawn to scale: each job is as long as it lasted, jobs held
+  together stand side by side, and the degrees they fell into stand next to them.
 - Geographic Journey section connecting verified education in Tehran and Milan
   with MSc exchange study in Karlsruhe and Bonn—without campus photography.
 - Editorial Additional Work index for LandsatToolkit, LayerAlterator, PoliYoga,
@@ -110,14 +112,16 @@ and flagship project case studies.
   `hero.valley.ts` holds the land, its relief with hidden lines removed, the
   river, the bridge and the route. `HeroStage.tsx` renders the SVG once;
   `useHeroTimeline.ts` pins the hero and writes only the values that change.
-- `src/sections/WhatIBuild/` contains the semantic capability workflow,
-  responsive SVG compositions, and lighter scroll timeline.
+- `src/sections/WhatIBuild/` contains that story. `valley.geometry.ts` is the ground,
+  its cells, classes and lines, `valley.camera.ts` the story as a function of one
+  value, and `valley.paint.ts` paints a moment of it on a canvas. `useValleyStory.ts`
+  reads that value from the scroll position, `ValleyMap.tsx` holds the map's controls.
 - `src/sections/SelectedWork/` contains the flagship homepage sequence.
 - `src/sections/ProjectCaseStudy/` contains localized, data-driven case-study pages,
-  their three illustrated examples with chapter links, the scroll tracks that hold
-  them, and restrained reveal motion.
-- `src/sections/Experience/` contains the localized experience data, SVG career
-  trajectory, and responsive GSAP timeline.
+  the checked fact each page's results open with (`finding`), their three illustrated
+  examples with chapter links, and the scroll tracks that hold them.
+- `src/sections/Experience/` contains the localized experience data and the time axis;
+  `experience.geometry.ts` holds the months, and a test compares them with the written dates.
 - `src/sections/Journey/` contains the localized education data, abstract SVG
   route, and lightweight responsive journey motion.
 - `src/sections/AdditionalWork/` contains localized secondary-project data, the
@@ -133,7 +137,7 @@ and flagship project case studies.
   `SceneScrollTrack.tsx` binds the scenes inside it to the scroll position and
   holds them in view; `nl2map/SplitMapFigure.tsx` is the before-and-after figure
   and `useDividerDrag.ts` the pointer handling it shares with the layer comparison.
-- `src/sections/TechnicalStack/` contains the localized, evidence-led skill index.
+- `src/sections/TechnicalStack/` contains the skill index: which project uses which tool.
 - `src/sections/Contact/` contains the calm final contact composition.
 - `src/sections/QuickCV/` contains the no-animation, recruiter-focused CV route.
 - `src/data/contact.ts` is the canonical source for public contact and CV links.

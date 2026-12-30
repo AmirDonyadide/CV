@@ -3,10 +3,8 @@ import type { ExperienceCopyByLocale } from "./experience.types";
 export const experienceCopy: ExperienceCopyByLocale = {
   en: {
     heading: "Experience",
-    timelineLabel: "Career trajectory from 2021 to the current role",
-    pathCurrentLabel: "CURRENT",
-    pathOriginLabel: "ORIGIN · 2021",
-    currentRole: "Current role",
+    axisLabel: "Time axis from 2018 to today, drawn to scale. The internship in 2021 fell into the BSc in Tehran. The two posts at KIT began together in July 2025, during the MSc in Milan. The post at SAFE began in August 2026.",
+    studies: { milan: "MSc, Milan", tehran: "BSc, Tehran" },
     roles: [
       {
         id: "safe",
@@ -21,7 +19,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         ],
         focus: ["Python", "Geospatial data engineering", "Environmental data", "Research computing"],
         current: true,
-        pathLabel: "SAFE · Frankfurt",
+        axisLabel: "SAFE, Frankfurt",
       },
       {
         id: "iip",
@@ -35,7 +33,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
           "Built research dashboards with integrated maps."
         ],
         focus: ["Python", "Spatial analysis", "Energy and mobility data", "Dashboards"],
-        pathLabel: "IIP · KIT",
+        axisLabel: "IIP, KIT",
       },
       {
         id: "nova",
@@ -45,7 +43,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Karlsruhe, Germany",
         responsibilities: ["Contributed to web applications, usability, and geospatial visualizations.", "Supported VR/AR projects."],
         focus: ["Web applications", "VR/AR", "Geovisualization", "Digital maps"],
-        pathLabel: "KIT nova",
+        axisLabel: "KIT nova",
       },
       {
         id: "fartak",
@@ -57,16 +55,14 @@ export const experienceCopy: ExperienceCopyByLocale = {
           "Created and processed geodata with AutoCAD and GIS tools."
         ],
         focus: ["Surveying", "Photogrammetry", "AutoCAD", "GIS"],
-        pathLabel: "Fartak Co.",
+        axisLabel: "Fartak Co.",
       },
     ],
   },
   de: {
     heading: "Erfahrung",
-    timelineLabel: "Beruflicher Werdegang von 2021 bis zur aktuellen Position",
-    pathCurrentLabel: "AKTUELL",
-    pathOriginLabel: "ANFANG · 2021",
-    currentRole: "Aktuelle Position",
+    axisLabel: "Maßstäbliche Zeitachse von 2018 bis heute. Das Praktikum 2021 fiel in das Bachelorstudium in Teheran. Die beiden Stellen am KIT begannen gemeinsam im Juli 2025, während des Masterstudiums in Mailand. Die Stelle bei SAFE begann im August 2026.",
+    studies: { milan: "MSc, Mailand", tehran: "BSc, Teheran" },
     roles: [
       {
         id: "safe",
@@ -81,7 +77,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         ],
         focus: ["Python", "Geodaten-Engineering", "Umweltdaten", "Research Computing"],
         current: true,
-        pathLabel: "SAFE · Frankfurt",
+        axisLabel: "SAFE, Frankfurt",
       },
       {
         id: "iip",
@@ -95,7 +91,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
           "Forschungsdashboards mit integrierten Karten entwickelt."
         ],
         focus: ["Python", "Räumliche Analyse", "Energie- und Mobilitätsdaten", "Dashboards"],
-        pathLabel: "IIP · KIT",
+        axisLabel: "IIP, KIT",
       },
       {
         id: "nova",
@@ -105,7 +101,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Karlsruhe, Deutschland",
         responsibilities: ["An Webanwendungen, Benutzerfreundlichkeit und Geovisualisierungen mitgearbeitet.", "VR/AR-Projekte unterstützt."],
         focus: ["Webanwendungen", "VR/AR", "Geovisualisierung", "Digitale Karten"],
-        pathLabel: "KIT nova",
+        axisLabel: "KIT nova",
       },
       {
         id: "fartak",
@@ -117,16 +113,14 @@ export const experienceCopy: ExperienceCopyByLocale = {
           "Geodaten mit AutoCAD und GIS-Werkzeugen erstellt und verarbeitet."
         ],
         focus: ["Vermessung", "Photogrammetrie", "AutoCAD", "GIS"],
-        pathLabel: "Fartak Co.",
+        axisLabel: "Fartak Co.",
       },
     ],
   },
   it: {
     heading: "Esperienza",
-    timelineLabel: "Percorso professionale dal 2021 alla posizione attuale",
-    pathCurrentLabel: "ATTUALE",
-    pathOriginLabel: "INIZIO · 2021",
-    currentRole: "Posizione attuale",
+    axisLabel: "Asse temporale in scala dal 2018 a oggi. Il tirocinio del 2021 si è svolto durante la laurea triennale a Teheran. I due incarichi al KIT sono iniziati insieme nel luglio 2025, durante la laurea magistrale a Milano. L’incarico presso SAFE è iniziato nell’agosto 2026.",
+    studies: { milan: "MSc, Milano", tehran: "BSc, Teheran" },
     roles: [
       {
         id: "safe",
@@ -141,7 +135,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         ],
         focus: ["Python", "Data engineering geospaziale", "Dati ambientali", "Research computing"],
         current: true,
-        pathLabel: "SAFE · Francoforte",
+        axisLabel: "SAFE, Francoforte",
       },
       {
         id: "iip",
@@ -155,7 +149,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
           "Ho sviluppato dashboard per la ricerca con mappe integrate."
         ],
         focus: ["Python", "Analisi spaziale", "Dati energia e mobilità", "Dashboard"],
-        pathLabel: "IIP · KIT",
+        axisLabel: "IIP, KIT",
       },
       {
         id: "nova",
@@ -165,7 +159,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Karlsruhe, Germania",
         responsibilities: ["Ho contribuito ad applicazioni web, usabilità e visualizzazioni geospaziali.", "Ho supportato progetti VR/AR."],
         focus: ["Applicazioni web", "VR/AR", "Geovisualizzazione", "Mappe digitali"],
-        pathLabel: "KIT nova",
+        axisLabel: "KIT nova",
       },
       {
         id: "fartak",
@@ -177,7 +171,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
           "Ho creato ed elaborato dati geospaziali con AutoCAD e strumenti GIS."
         ],
         focus: ["Rilievo", "Fotogrammetria", "AutoCAD", "GIS"],
-        pathLabel: "Fartak Co.",
+        axisLabel: "Fartak Co.",
       },
     ],
   },

@@ -7,6 +7,10 @@ interface UseExperienceTimelineOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
 }
 
+/**
+ * Beside the time axis the job that is being read leads, and its stretch of the axis is filled in. Where the
+ * axis is not shown there is nothing for the scroll to point at, and the jobs simply stand there.
+ */
 export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptions) {
   useEffect(() => {
     const section = sectionRef.current;
@@ -18,112 +22,44 @@ export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptio
       const { gsap, ScrollTrigger } = await loadGsap();
       if (!active) return;
 
-      const media = gsap.matchMedia();
-      const context = gsap.context(() => {
-      const select = gsap.utils.selector(section);
-      const path = select<SVGPathElement>("[data-experience-path]")[0];
-      const nodes = select<SVGGElement>("[data-experience-node]");
-      const stories = select<HTMLElement>("[data-experience-story]");
+      const media = gsap.matchMedia(section);
+      media.add("(min-width: 68.75em) and (prefers-reduced-motion: no-preference)", () => {
+        const nodes = Array.from(section.querySelectorAll<HTMLElement>("[data-experience-node]"));
+        const stories = Array.from(section.querySelectorAll<HTMLElement>("[data-experience-story]"));
+        const mark = (activeIndex: number) => nodes.forEach((node, index) => node.toggleAttribute("data-read", index === activeIndex));
 
-      const setStaticState = () => {
-        section.dataset.motionMode = "static";
-        if (path) gsap.set(path, { clearProps: "all" });
-        gsap.set(stories, { clearProps: "all" });
-        nodes.forEach((node) => node.removeAttribute("data-reached"));
-      };
+        // The other jobs step back in colour (see global.css): they are read as well, wherever the page comes to rest.
+        gsap.set(stories, { "--lit": (index: number) => (index === 0 ? 1 : 0) });
+        mark(0);
 
-      media.add(
-        {
-          reduced: "(prefers-reduced-motion: reduce)",
-          desktop: "(min-width: 68.75em) and (prefers-reduced-motion: no-preference)",
-          mobile: "(max-width: 68.74875em) and (prefers-reduced-motion: no-preference)",
-        },
-        (mediaContext) => {
-          const conditions = mediaContext.conditions;
-          if (!conditions || conditions.reduced) {
-            setStaticState();
-            return;
-          }
-
-          if (conditions.desktop) {
-            section.dataset.motionMode = "desktop";
-            const pathLength = path?.getTotalLength() ?? 0;
-            if (path && pathLength) {
-              gsap.set(path, {
-                strokeDasharray: pathLength,
-                strokeDashoffset: pathLength,
-              });
-              gsap.to(path, {
-                strokeDashoffset: 0,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: section.querySelector("[data-experience-timeline]"),
-                  start: "top 72%",
-                  end: "bottom 36%",
-                  scrub: 0.45,
-                  invalidateOnRefresh: true,
-                },
-              });
-            }
-
-            // The job in the middle of the window leads. The others step back in colour (see global.css):
-            // they are read as well, wherever the page comes to rest.
-            const reach = (activeIndex: number) => nodes.forEach((node, index) => node.setAttribute("data-reached", String(index <= activeIndex)));
-            gsap.set(stories, { "--lit": (index: number) => (index === 0 ? 1 : 0) });
-            reach(0);
-
-            const activateStory = (activeIndex: number) => {
-              gsap.to(stories, {
-                "--lit": (index: number) => (index === activeIndex ? 1 : 0),
-                duration: 0.28,
-                overwrite: "auto",
-              });
-              reach(activeIndex);
-            };
-
-            stories.forEach((story, index) => {
-              ScrollTrigger.create({
-                trigger: story,
-                start: "top 58%",
-                end: "bottom 42%",
-                onEnter: () => activateStory(index),
-                onEnterBack: () => activateStory(index),
-              });
-            });
-
-            return () => nodes.forEach((node) => node.removeAttribute("data-reached"));
-          }
-
-          section.dataset.motionMode = "mobile";
-          stories.forEach((story) => {
-            gsap.fromTo(
-              story,
-              { "--lit": 0 },
-              {
-                "--lit": 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: story,
-                  start: "top 90%",
-                  end: "top 72%",
-                  scrub: 0.25,
-                },
-              },
-            );
+        const activateStory = (activeIndex: number) => {
+          gsap.to(stories, {
+            "--lit": (index: number) => (index === activeIndex ? 1 : 0),
+            duration: 0.28,
+            overwrite: "auto",
           });
-        },
-      );
-      }, section);
+          mark(activeIndex);
+        };
+
+        stories.forEach((story, index) => {
+          ScrollTrigger.create({
+            trigger: story,
+            start: "top 50%",
+            end: "bottom 50%",
+            onEnter: () => activateStory(index),
+            onEnterBack: () => activateStory(index),
+          });
+        });
+
+        return () => nodes.forEach((node) => node.removeAttribute("data-read"));
+      });
 
       // The section is bound when the page comes near it, often in mid-scroll: the measurement waits for the scroll to end.
       document.fonts.ready.then(() => {
         if (active) requestScrollRefresh();
       });
 
-      disposeAnimation = () => {
-        media.revert();
-        context.revert();
-      };
+      disposeAnimation = () => media.revert();
     };
 
     const cancelActivation = deferUntilNearViewport(section, () => {

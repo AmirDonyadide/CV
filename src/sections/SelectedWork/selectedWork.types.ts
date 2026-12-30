@@ -7,14 +7,14 @@ export interface ProjectEvidenceLink {
 
 export interface FlagshipProject {
   slug: ProjectSlug;
-  number: string;
   shortTitle: string;
   title: string;
   context: string;
   summary: string;
   role: string;
   technologies: string[];
-  output: string;
+  /** The one checked fact of the project that a reader should not miss. */
+  finding: string;
   evidenceLinks: ProjectEvidenceLink[];
 }
 
@@ -26,7 +26,6 @@ export interface SelectedWorkCopy {
   fields: {
     role: string;
     technologies: string;
-    output: string;
   };
   projects: FlagshipProject[];
 }

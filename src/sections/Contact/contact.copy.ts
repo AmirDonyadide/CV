@@ -1,9 +1,8 @@
 import type { Locale } from "../Hero/hero.types";
 
 export interface ContactCopy {
-  question: string;
   heading: string;
-  email: string;
+  invitation: string;
   linkedIn: string;
   github: string;
   downloadCv: string;
@@ -14,9 +13,8 @@ export interface ContactCopy {
 
 export const contactCopy: Record<Locale, ContactCopy> = {
   en: {
-    question: "Projects · Research · Opportunities",
-    heading: "Let’s talk.",
-    email: "Email",
+    heading: "Contact",
+    invitation: "If you have spatial data that needs a pipeline, a model or a map, or a question about one of these projects, write to me.",
     linkedIn: "LinkedIn",
     github: "GitHub",
     downloadCv: "Download CV",
@@ -25,9 +23,8 @@ export const contactCopy: Record<Locale, ContactCopy> = {
     footer: "Geospatial Data & Software Engineer",
   },
   de: {
-    question: "Projekte · Forschung · Zusammenarbeit",
-    heading: "Sprechen wir.",
-    email: "E-Mail",
+    heading: "Kontakt",
+    invitation: "Sie haben Geodaten, die eine Pipeline, ein Modell oder eine Karte brauchen, oder eine Frage zu einem dieser Projekte? Schreiben Sie mir.",
     linkedIn: "LinkedIn",
     github: "GitHub",
     downloadCv: "Lebenslauf herunterladen",
@@ -36,9 +33,8 @@ export const contactCopy: Record<Locale, ContactCopy> = {
     footer: "Ingenieur für Geodaten und Software",
   },
   it: {
-    question: "Progetti · Ricerca · Opportunità",
-    heading: "Parliamo.",
-    email: "Email",
+    heading: "Contatti",
+    invitation: "Hai dati spaziali che richiedono una pipeline, un modello o una mappa, oppure una domanda su uno di questi progetti? Scrivimi.",
     linkedIn: "LinkedIn",
     github: "GitHub",
     downloadCv: "Scarica il CV",

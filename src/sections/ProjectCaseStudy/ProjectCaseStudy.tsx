@@ -9,10 +9,11 @@ import { watchHeldFocus } from "../../motion/revealHeldFocus";
 import { useMediaQuery } from "../../motion/useMediaQuery";
 import { SceneBoundary, SceneExample, loadScene } from "../../scenes/SceneRenderer";
 import { SceneScrollTrack, type TrackMode } from "../../scenes/SceneScrollTrack";
-import { caseStudyChapters, sceneAnchor, sceneCodes, type SceneId } from "../../scenes/scenes.registry";
+import { caseStudyChapters, sceneAnchor, type SceneId } from "../../scenes/scenes.registry";
 import { sceneTitles, sceneUiCopy } from "../../scenes/scenes.titles";
 import type { Locale } from "../Hero/hero.types";
 import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
+import type { CaseStudyFinding } from "./projectCaseStudy.types";
 import { CaseStudyNavigation } from "./CaseStudyNavigation";
 import { caseStudyUiCopy, projectCaseStudies } from "./projectCaseStudy.copy";
 import { useCaseStudyMotion } from "./useCaseStudyMotion";
@@ -35,27 +36,48 @@ const SplitMapFigure = lazy(() => import("../../scenes/nl2map/SplitMapFigure"));
 // on a narrow screen; the stylesheet sizes those titles from the link instead.
 const hasLongWord = (text: string) => text.split(/[\s-]+/).some((word) => word.length > 20);
 
-function TextSection({
-  id,
-  number,
-  title,
-  paragraphs,
-}: {
-  id: string;
-  number: string;
-  title: string;
-  paragraphs: string[];
-}) {
+function TextSection({ id, title, paragraphs }: { id: string; title: string; paragraphs: string[] }) {
   return (
-    <section id={id} className={styles.textSection} data-case-reveal aria-labelledby={`${id}-title`}>
-      <div className={styles.sectionHeading}>
-        <span>{number}</span>
-        <h2 id={`${id}-title`}>{title}</h2>
-      </div>
+    <section id={id} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className={styles.sectionTitle}>{title}</h2>
       <div className={styles.prose}>
         {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       </div>
     </section>
+  );
+}
+
+const share = (value: number, whole: number) => ({ "--share": value / whole }) as CSSProperties;
+
+/** The fact a case study's results open with. Its counts are drawn to scale, and every count is also written out. */
+function Finding({ finding: { statement, question, counts, split, note } }: { finding: CaseStudyFinding }) {
+  const highest = Math.max(...(counts ?? []).map(({ value }) => value));
+  return (
+    <div className={styles.finding}>
+      <p className={styles.findingStatement}>{statement}</p>
+      {question ? <blockquote className={styles.findingQuestion} lang="en"><p>{question}</p></blockquote> : null}
+      {counts ? (
+        <dl className={styles.findingCounts}>
+          {counts.map(({ label, value }) => (
+            <div key={label} style={share(value, highest)}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {split ? (
+        <dl className={styles.findingSplit}>
+          {split.map(({ label, value }) => (
+            <div key={label} style={share(value, split[0].value + split[1].value)}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      <p className={styles.findingNote}>{note}</p>
+    </div>
   );
 }
 
@@ -121,11 +143,8 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
           {/* A held block may be held as far as the box around it. The column gives it the row it shares with the
               example, so the title is let go with the example and does not run over the links below. */}
           <div className={styles.heroColumn}>
-            <div className={styles.heroCopy} data-case-reveal>
-              <p className={styles.caseMeta}>
-                <span>{project.number}</span>
-                <span>{project.shortTitle}</span>
-              </p>
+            <div className={styles.heroCopy}>
+              <p className={styles.caseMeta}>{project.shortTitle}</p>
               <h1 id="project-title" tabIndex={-1} itemProp="name">{project.title}</h1>
               <p className={styles.context}>{project.context}</p>
               <p className={styles.summary} itemProp="abstract">{project.summary}</p>
@@ -146,20 +165,21 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             </div>
           </div>
 
-          <div className={styles.heroMediaWrap} data-case-reveal>
+          <div className={styles.heroMediaWrap}>
             <SceneScrollTrack scenes={[heroScene]} onMeasure={measureHero}>
               <SceneExample id={heroScene} locale={locale} heading="h2" />
             </SceneScrollTrack>
           </div>
 
           {/* After the first example, so the drawing is the first thing under the title on a phone. */}
-          <nav className={styles.chapterLinks} data-case-reveal aria-label={sceneUi.chaptersLabel}>
+          <nav className={styles.chapterLinks} aria-labelledby="chapter-links-title">
+            <p id="chapter-links-title">{sceneUi.chaptersLabel}</p>
             <ol>
-              {caseStudyChapters[slug].map((id) => (
+              {laterScenes.map((id) => (
                 <li key={id}>
                   <a href={`#${sceneAnchor(id)}`} onClick={(event) => followChapterLink(event, id)}>
-                    <span aria-hidden="true">{sceneCodes[id]}</span>
                     {sceneTitles[locale][id].title}
+                    <Icon name="arrow-down" />
                   </a>
                 </li>
               ))}
@@ -168,17 +188,29 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
         </header>
 
         <div className={styles.caseBody}>
-          <div className={styles.overviewGrid}>
-            <TextSection id="problem" number="01" title={ui.problem} paragraphs={project.problem} />
-            <TextSection id="contribution" number="02" title={ui.contribution} paragraphs={project.contribution} />
+          {/* What came out stands first, with its limits beside it: the rest of the page says how it came about. */}
+          <section className={styles.results} aria-labelledby="output-title">
+            <h2 id="output-title" className={styles.sectionTitle}>{ui.results}</h2>
+            <Finding finding={project.finding} />
+            <ul className={styles.outputList}>
+              {project.outputs.map((output) => <li key={output}>{output}</li>)}
+            </ul>
+          </section>
+
+          <div className={styles.overview}>
+            <TextSection id="problem" title={ui.problem} paragraphs={project.problem} />
+            <div>
+              <TextSection id="contribution" title={ui.contribution} paragraphs={project.contribution} />
+              <section className={styles.stack} aria-labelledby="technology-title">
+                <h2 id="technology-title" className={styles.sectionTitle}>{ui.technology}</h2>
+                <p>{project.technologies.join(", ")}</p>
+              </section>
+            </div>
           </div>
 
-          <div className={styles.dataMethodSection} data-case-reveal>
-            <section className={styles.dataColumn} aria-labelledby="data-title">
-              <div className={styles.sectionHeading}>
-                <span>03</span>
-                <h2 id="data-title">{ui.data}</h2>
-              </div>
+          <div className={styles.dataMethod}>
+            <section aria-labelledby="data-title">
+              <h2 id="data-title" className={styles.sectionTitle}>{ui.data}</h2>
               <dl className={styles.dataList}>
                 {project.data.map((item) => (
                   <div key={item.label}>
@@ -189,52 +221,23 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               </dl>
             </section>
 
-            <section className={styles.methodColumn} aria-labelledby="method-title">
-              <div className={styles.sectionHeading}>
-                <span>04</span>
-                <h2 id="method-title">{ui.method}</h2>
-              </div>
+            <section aria-labelledby="method-title">
+              <h2 id="method-title" className={styles.sectionTitle}>{ui.method}</h2>
               <ol className={styles.methodList}>
                 {project.method.map((step, index) => (
                   <li key={step.title}>
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.detail}</p>
-                    </div>
+                    <span>{index + 1}</span>
+                    <h3>{step.title}</h3>
+                    <p>{step.detail}</p>
                   </li>
                 ))}
               </ol>
             </section>
           </div>
 
-          <div className={styles.outputSection} data-case-reveal>
-            <section className={styles.outputColumn} aria-labelledby="output-title">
-              <div className={styles.sectionHeading}>
-                <span>05</span>
-                <h2 id="output-title">{ui.results}</h2>
-              </div>
-              <ul className={styles.outputList}>
-                {project.outputs.map((output) => <li key={output}>{output}</li>)}
-              </ul>
-            </section>
-            <section className={styles.techColumn} aria-labelledby="technology-title">
-              <div className={styles.sectionHeading}>
-                <span>06</span>
-                <h2 id="technology-title">{ui.technology}</h2>
-              </div>
-              <ul className={styles.technologyList}>
-                {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
-              </ul>
-            </section>
-          </div>
-
-          <section id="how-it-works" className={styles.examplesSection} data-case-reveal aria-labelledby="how-it-works-title">
+          <section id="how-it-works" className={styles.examplesSection} aria-labelledby="how-it-works-title">
             <div className={styles.examplesHeading}>
-              <div className={styles.sectionHeading}>
-                <span>07</span>
-                <h2 id="how-it-works-title">{sceneUi.howItWorks}</h2>
-              </div>
+              <h2 id="how-it-works-title" className={styles.sectionTitle}>{sceneUi.howItWorks}</h2>
               <p>{project.examplesIntro}</p>
             </div>
 
@@ -264,7 +267,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             </SceneScrollTrack>
           </section>
 
-          <section className={styles.linksSection} data-case-reveal aria-labelledby="project-links-title">
+          <section className={styles.linksSection} aria-labelledby="project-links-title">
             <div>
               <h2 id="project-links-title">{ui.projectLinks}</h2>
               {project.links.map((link) => (

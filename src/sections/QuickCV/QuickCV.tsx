@@ -153,10 +153,8 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
           <div className={styles.projectList}>
             {selectedWork.projects.map((project) => (
               <a className={styles.projectLink} href={localizedHref(`/projects/${project.slug}`, locale)} key={project.slug}>
-                <span className={styles.projectNumber}>{project.number}</span>
-                <h3>{project.shortTitle}</h3>
+                <h3>{project.shortTitle}<Icon className={styles.arrow} name="arrow-right" /></h3>
                 <span className={styles.projectTitle}>{project.title}</span>
-                <span className={styles.projectAction}>{ui.viewProject}<Icon className={styles.arrow} name="arrow-right" /></span>
               </a>
             ))}
           </div>

@@ -1,39 +1,11 @@
 .section {
-  position: relative;
-  overflow: clip;
-  min-height: 100svh;
   padding: 0 var(--page-gutter) clamp(5rem, 8vw, 8rem);
-  background:
-    radial-gradient(circle at 36% 52%, rgba(69, 191, 230, 0.028), transparent 30%),
-    var(--graphite);
-}
-
-.section::before {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(90deg, transparent 49.95%, rgba(109, 125, 135, 0.025) 50%, transparent 50.05%);
-  background-size: 12rem 100%;
-  content: "";
-}
-
-.sectionHeader,
-.stack {
-  position: relative;
-  z-index: 1;
+  background: var(--graphite);
+  border-top: 1px solid var(--hairline);
 }
 
 .sectionHeader {
-  display: block;
-  padding: clamp(5rem, 9vh, 6rem) 0 2.2rem;
-}
-
-.group header span,
-.group header h3,
-.evidence {
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  padding: clamp(5rem, 9vh, 6rem) 0 clamp(2.5rem, 3.5vw, 3.5rem);
 }
 
 .sectionHeader h2 {
@@ -47,257 +19,85 @@
   text-wrap: balance;
 }
 
-.stack {
-  --divider-stroke: 1px;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
+.sectionHeader p {
+  margin: 1.25rem 0 0;
+  color: #a7aeb2;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
-.throughline {
-  position: absolute;
-  top: 6.75rem;
-  right: 0;
-  left: 0;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  height: 1px;
-  background: linear-gradient(90deg, var(--accent), rgba(69, 191, 230, 0.2));
-}
-
-.throughline span {
-  position: relative;
-}
-
-.throughline span::before {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--divider-stroke) / 2);
-  width: 0.58rem;
-  height: 0.58rem;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  background: var(--graphite);
-  transform: translate(-50%, -50%);
-  content: "";
+/* Two columns read downwards, like the index of an atlas. A group is never split between them. */
+.index {
+  columns: 2;
+  column-gap: clamp(3rem, 6vw, 6.5rem);
 }
 
 .group {
-  display: flex;
-  min-width: 0;
-  min-height: clamp(31rem, 37vw, 37.5rem);
-  flex-direction: column;
-  border-left: var(--divider-stroke) solid var(--hairline);
-  padding: 2.05rem clamp(1.3rem, 2vw, 2.25rem) 2rem;
+  break-inside: avoid;
+  padding-bottom: clamp(2rem, 2.75vw, 2.75rem);
 }
 
-.group:last-child {
-  border-right: 1px solid var(--hairline);
-}
-
-/* The glyph sits on its own row above the number and title, so a long title
-   ("Programmierung") never has to share its line with it. */
-.group header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.75rem 0.9rem;
-  min-height: 4.7rem;
-  align-content: start;
-  align-items: start;
-}
-
-.groupGlyph {
-  --icon-size: 1.25rem;
-  grid-column: 1 / -1;
-  color: var(--muted);
-}
-
-.group header span {
-  color: var(--accent);
-  font-size: 0.72rem;
-}
-
-.group header h3 {
+.group h3 {
   margin: 0;
-  color: #d9dddf;
-  font-size: 0.84rem;
-  font-weight: 560;
-  line-height: 1.35;
-}
-
-.skillList {
-  display: grid;
-  align-content: start;
-  gap: clamp(0.72rem, 0.9vw, 1rem);
-  margin: 2.8rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.skillList li {
-  color: #d5dadc;
-  font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(1.2rem, 2vw, 2rem);
-  font-weight: 390;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-
-.skillList li[data-emphasis="true"] {
-  color: var(--paper);
-  font-size: clamp(2rem, 3vw, 3.1rem);
-  font-weight: 420;
-}
-
-.group[data-group="web"] .skillList {
-  gap: 0.65rem;
-}
-
-/* Project names read as words, so they are set in the reading face; only the
-   label keeps the technical treatment. */
-.evidence {
-  display: grid;
-  gap: 0.35rem;
-  margin: auto 0 0;
-  padding-top: 1rem;
-  color: #b0b8bc;
-  font-family: inherit;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  letter-spacing: 0;
-  text-transform: none;
-  overflow-wrap: break-word;
-}
-
-.evidence span {
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--hairline);
   color: var(--muted);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
-  font-size: var(--label-size);
+  font-size: 0.75rem;
+  font-weight: 500;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
-@media (min-width: 56.25em) {
-  .sectionHeader {
-    padding-top: clamp(2.75rem, 5vh, 3.5rem);
+.group ul {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: baseline;
+  padding: 0.3rem 0;
+}
+
+.group strong {
+  color: var(--paper);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.0625rem, 1.3vw, 1.3rem);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.group li span {
+  color: #a7aeb2;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 56.24875em) {
+  .index {
+    columns: auto;
   }
 }
 
-@media (max-width: 73.81125em) {
-  .stack {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .throughline {
-    display: none;
-  }
-
-  .group {
-    min-height: 30rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .group:nth-child(5),
-  .group:nth-child(6) {
-    min-height: 28rem;
-  }
-
-  .skillList {
-    margin-top: 2.2rem;
-  }
-}
-
-@media (min-width: 47.5625em) and (max-width: 73.81125em) {
-  .stack {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .group {
-    grid-column: span 2;
-  }
-
-  .group[data-group="web"],
-  .group[data-group="engineering"] {
-    grid-column: span 3;
-  }
-}
-
-@media (max-width: 47.56125em) {
-  .sectionHeader {
-    grid-template-columns: 1fr;
-  }
-
-  .stack {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .group {
-    min-height: 27rem;
-  }
-
-  .group:last-child {
-    min-height: 24rem;
-  }
-}
-
-@media (min-width: 32.5625em) and (max-width: 47.56125em) {
-  .group[data-group="engineering"] {
-    grid-column: 1 / -1;
-  }
-
-  .group[data-group="engineering"] > header,
-  .group[data-group="engineering"] .skillList,
-  .group[data-group="engineering"] .evidence {
-    width: min(100%, 30rem);
-    margin-inline: auto;
-  }
-}
-
-@media (max-width: 32.56125em) {
+@media (max-width: 43.74875em) {
   .section {
-    min-height: 0;
-    padding: 0 var(--page-gutter) 5rem;
+    padding-bottom: 3.5rem;
   }
 
   .sectionHeader {
-    gap: 1.5rem;
     padding: 5rem 0 2.5rem;
   }
 
-  .stack {
-    grid-template-columns: 1fr;
+  .group li {
+    gap: 1rem;
   }
 
-  .group,
-  .group:nth-child(5),
-  .group:nth-child(6),
-  .group:last-child {
-    min-height: 0;
-    border-right: 1px solid var(--hairline);
-    padding: 1.5rem 1.25rem 2rem;
-  }
-
-  .skillList {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem 1.05rem;
-    margin-top: 1.8rem;
-  }
-
-  .skillList li,
-  .skillList li[data-emphasis="true"] {
-    font-size: clamp(1.12rem, 5.2vw, 1.5rem);
-  }
-
-  .evidence {
-    margin-top: 2rem;
-  }
-}
-
-@media (max-width: 21.31125em) {
-  .skillList {
-    column-gap: 0.5rem;
+  .group li span {
+    font-size: 0.8125rem;
   }
 }

@@ -5,7 +5,6 @@ import type { CaseStudiesByLocale, CaseStudyUiCopy, ProjectCaseStudyCopy } from 
 const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   nl2map: {
     slug: "nl2map",
-    number: "01",
     shortTitle: "NL2MAP",
     title: "Map operations from language",
     context: "MSc thesis · University of Bonn + Politecnico di Milano",
@@ -29,9 +28,14 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Apply", detail: "Run the predicted operation on the geometry to produce a generalized map." },
       { title: "Evaluate", detail: "Test the trained models; the thesis reports the results." }
     ],
+    finding: {
+      statement: "What the web study asked about each of 824 map pairs:",
+      question: "Which prompt would you have used to generate the generalized map based on the input?",
+      note: "The answers are the prompts the pipeline works with. A pair is an original building map and a generalized version of it."
+    },
     outputs: [
-      "Web study interface serving 824 building-map pairs (public repository).",
       "Python pipeline that predicts the operator and its parameters from a prompt, then applies the operation to the geometry.",
+      "Web study interface serving 824 building-map pairs (public repository).",
       "Limits: the study page opens the participant form, which needed an access key. The model code is in a private repository, and its results are reported in the thesis."
     ],
     technologies: ["Python", "Scikit-learn", "GeoPandas", "Shapely", "JavaScript", "GeoJSON"],
@@ -45,7 +49,6 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   },
   se4g: {
     slug: "se4g",
-    number: "02",
     shortTitle: "SE4G",
     title: "Olympic venue hazard dashboard",
     context: "Geoinformatics course project",
@@ -68,10 +71,14 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Connect", detail: "Use Dash callbacks to update Folium maps and Plotly charts by city and parameter." },
       { title: "Export", detail: "Download selected indicator and event tables as CSV." }
     ],
+    finding: {
+      statement: "Buildings in Bormio, by level of flood risk",
+      counts: [{ label: "Low", value: 778 }, { label: "Medium", value: 36 }, { label: "High", value: 36 }],
+      note: "The buildings indicator in the documented view (design document, p. 14). The three scenarios can overlap, so the counts are not parts of one total."
+    },
     outputs: [
       "Linked maps, tables, and pie/bar charts with city and parameter selection.",
       "CSV downloads of selected records.",
-      "Documented view (design document, p. 14): for Bormio the buildings indicator reads 778, 36, and 36 buildings at low, medium, and high risk. The three scenarios can overlap, so the counts are not parts of one total.",
       "Limits: a course prototype that runs on a local machine, so there is no public demo, and the drawings on this page are illustrative. The released data covers flood risk; the landslide indicators named in the requirements were not added."
     ],
     technologies: ["Python", "Dash", "Flask", "Plotly", "Folium", "GeoPandas", "PostgreSQL", "PostGIS"],
@@ -84,7 +91,6 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   },
   landslide: {
     slug: "landslide",
-    number: "03",
     shortTitle: "Landslide",
     title: "Landslide susceptibility mapping",
     context: "MSc GIS course project · Province of Bergamo, Italy",
@@ -109,10 +115,14 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Validate", detail: "Check the map against 345 test points in an error matrix; count residents per class with zonal statistics." },
       { title: "Publish", detail: "Present results in an OpenLayers WebGIS." }
     ],
+    finding: {
+      statement: "The map flagged 118 of the 195 landslide test points",
+      split: [{ label: "flagged", value: 118 }, { label: "missed", value: 77 }],
+      note: "On all 345 test points, landslide and no-landslide together, the overall accuracy is 0.69."
+    },
     outputs: [
       "Classification, confidence, and susceptibility rasters, including a four-class map.",
       "Population exposure analysis and interactive WebGIS.",
-      "Validation: overall accuracy 0.69 on 345 test points. The map flagged 118 of the 195 landslide points.",
       "Exposure: the highest class covers the largest area, 31.7 of 56 km², and has the fewest residents per unit area.",
       "Limits: the 0–100 score is uncalibrated classifier confidence. It ranks terrain within the study area and is not a probability that a landslide will occur."
     ],
@@ -156,9 +166,14 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Anwenden", detail: "Vorhergesagte Operation auf die Geometrie anwenden und so eine generalisierte Karte erzeugen." },
       { title: "Evaluieren", detail: "Trainierte Modelle testen; die Ergebnisse stehen in der Masterarbeit." }
     ],
+    finding: {
+      ...english.nl2map.finding,
+      statement: "Was die Webstudie zu jedem von 824 Kartenpaaren fragte:",
+      note: "Die Antworten sind die Prompts, mit denen die Pipeline arbeitet; die Studie war auf Englisch. Ein Paar besteht aus einer originalen Gebäudekarte und ihrer generalisierten Fassung."
+    },
     outputs: [
-      "Oberfläche der Webstudie mit 824 Gebäudekartenpaaren (öffentliches Repository).",
       "Python-Pipeline, die den Operator und seine Parameter aus einem Prompt vorhersagt und die Operation anschließend auf die Geometrie anwendet.",
+      "Oberfläche der Webstudie mit 824 Gebäudekartenpaaren (öffentliches Repository).",
       "Grenzen: Die Studienseite öffnet das Teilnahmeformular, für das ein Zugangsschlüssel nötig war. Der Modellcode liegt in einem privaten Repository; die Ergebnisse stehen in der Masterarbeit."
     ],
     examplesIntro: "Zuerst eine erfundene Häusergruppe vor und nach drei Arten von Änderung; die Trennlinie lässt sich verschieben, um beide Fassungen zu vergleichen. Danach zwei weitere Beispiele für die Art von Änderung, um die es in der Masterarbeit geht: ein geschriebener Prompt, eine Operation und Geometrie, die sich ändert. Wie das Beispiel oben auf dieser Seite beginnt jedes mit seiner eigenen kleinen Zeichnung.",
@@ -187,10 +202,14 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Verbinden", detail: "Folium-Karten und Plotly-Diagramme per Dash-Callback nach Stadt und Parameter aktualisieren." },
       { title: "Exportieren", detail: "Ausgewählte Indikator- und Wettbewerbstabellen als CSV herunterladen." }
     ],
+    finding: {
+      statement: "Gebäude in Bormio nach Höhe des Hochwasserrisikos",
+      counts: [{ label: "Niedrig", value: 778 }, { label: "Mittel", value: 36 }, { label: "Hoch", value: 36 }],
+      note: "Der Gebäude-Indikator in der dokumentierten Ansicht (Designdokument, S. 14). Die drei Szenarien können sich überschneiden; die Zahlen sind deshalb keine Teile einer Gesamtsumme."
+    },
     outputs: [
       "Verknüpfte Karten, Tabellen, Kreis- und Balkendiagramme mit Stadt- und Parameterauswahl.",
       "CSV-Downloads ausgewählter Datensätze.",
-      "Dokumentierte Ansicht (Designdokument, S. 14): Für Bormio nennt der Gebäude-Indikator 778, 36 und 36 Gebäude bei niedrigem, mittlerem und hohem Risiko. Die drei Szenarien können sich überschneiden; die Zahlen sind deshalb keine Teile einer Gesamtsumme.",
       "Grenzen: Kursprototyp, der auf einem lokalen Rechner läuft; es gibt deshalb keine öffentliche Demo, und die Zeichnungen auf dieser Seite sind illustrativ. Die veröffentlichten Daten decken das Hochwasserrisiko ab; die in den Anforderungen genannten Hangrutschungsindikatoren wurden nicht ergänzt."
     ],
     examplesIntro: "Das erfundene Tal vom Anfang dieser Seite in zwei weiteren Ansichten. Das Dashboard selbst läuft auf einem lokalen Rechner; die Zeichnungen erklären deshalb, wie Karte, Ebenen und Indikatoren zusammenhängen.",
@@ -222,10 +241,14 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Validieren", detail: "Karte mit 345 Testpunkten in einer Fehlermatrix prüfen; Einwohner je Klasse mit zonaler Statistik zählen." },
       { title: "Publizieren", detail: "Ergebnisse in einem OpenLayers-WebGIS darstellen." }
     ],
+    finding: {
+      statement: "Die Karte erkannte 118 der 195 Rutschungs-Testpunkte",
+      split: [{ label: "erkannt", value: 118 }, { label: "nicht erkannt", value: 77 }],
+      note: "Über alle 345 Testpunkte, mit und ohne Rutschung, liegt die Gesamtgenauigkeit bei 0,69."
+    },
     outputs: [
       "Klassifikations-, Konfidenz- und Suszeptibilitätsraster mit Vierklassenkarte.",
       "Analyse der Bevölkerungsexposition und interaktives WebGIS.",
-      "Validierung: Gesamtgenauigkeit 0,69 bei 345 Testpunkten. Die Karte erkannte 118 der 195 Rutschungspunkte.",
       "Exposition: Die höchste Klasse nimmt mit 31,7 von 56 km² die größte Fläche ein und hat die wenigsten Einwohner je Flächeneinheit.",
       "Grenzen: Der 0–100-Wert ist eine unkalibrierte Klassifikator-Konfidenz. Er bringt das Gelände innerhalb des Untersuchungsgebiets in eine Rangfolge und ist keine Wahrscheinlichkeit, dass eine Rutschung eintritt."
     ],
@@ -260,9 +283,14 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Applicare", detail: "Eseguire l’operazione predetta sulla geometria per ottenere una mappa generalizzata." },
       { title: "Valutare", detail: "Testare i modelli addestrati; i risultati sono riportati nella tesi." }
     ],
+    finding: {
+      ...english.nl2map.finding,
+      statement: "Che cosa chiedeva lo studio online per ognuna delle 824 coppie di mappe:",
+      note: "Le risposte sono i prompt su cui lavora la pipeline; lo studio era in inglese. Una coppia è formata da una mappa di edifici originale e dalla sua versione generalizzata."
+    },
     outputs: [
-      "Interfaccia dello studio online con 824 coppie di mappe di edifici (repository pubblico).",
       "Pipeline Python che predice l’operatore e i suoi parametri da un prompt, poi applica l’operazione alla geometria.",
+      "Interfaccia dello studio online con 824 coppie di mappe di edifici (repository pubblico).",
       "Limiti: la pagina dello studio apre il modulo di partecipazione, che richiedeva una chiave di accesso. Il codice del modello è in un repository privato; i risultati sono riportati nella tesi."
     ],
     examplesIntro: "Per cominciare, un gruppo di edifici inventato, prima e dopo tre tipi di modifica; il divisore si può trascinare per confrontare le due versioni. Poi altri due esempi del tipo di modifica di cui si occupa la tesi: un prompt scritto, un’operazione e una geometria che cambia. Come l’esempio in cima alla pagina, ognuno parte dal proprio piccolo disegno.",
@@ -291,10 +319,14 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Collegare", detail: "Aggiornare mappe Folium e grafici Plotly per città e parametro con callback Dash." },
       { title: "Esportare", detail: "Scaricare tabelle di indicatori ed eventi selezionati in CSV." }
     ],
+    finding: {
+      statement: "Edifici a Bormio, per livello di rischio alluvione",
+      counts: [{ label: "Basso", value: 778 }, { label: "Medio", value: 36 }, { label: "Alto", value: 36 }],
+      note: "L’indicatore degli edifici nella vista documentata (documento di design, p. 14). I tre scenari possono sovrapporsi, quindi i conteggi non sono parti di un unico totale."
+    },
     outputs: [
       "Mappe, tabelle e grafici a torta e a barre collegati, con selezione di città e parametro.",
       "Download CSV dei record selezionati.",
-      "Vista documentata (documento di design, p. 14): per Bormio l’indicatore degli edifici riporta 778, 36 e 36 edifici a rischio basso, medio e alto. I tre scenari possono sovrapporsi, quindi i conteggi non sono parti di un unico totale.",
       "Limiti: prototipo realizzato per un corso ed eseguito in locale; non esiste quindi una demo pubblica e i disegni di questa pagina sono illustrativi. I dati rilasciati coprono il rischio alluvione; gli indicatori di frana citati nei requisiti non sono stati aggiunti."
     ],
     examplesIntro: "La valle inventata vista in cima alla pagina, in altri due modi. La dashboard vera e propria viene eseguita in locale; questi disegni spiegano quindi come si collegano la mappa, i layer e gli indicatori.",
@@ -326,10 +358,14 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { title: "Validare", detail: "Verificare la mappa su 345 punti di test con una matrice degli errori; contare i residenti per classe con statistiche zonali." },
       { title: "Pubblicare", detail: "Presentare i risultati in un WebGIS OpenLayers." }
     ],
+    finding: {
+      statement: "La mappa ha individuato 118 dei 195 punti di test con frana",
+      split: [{ label: "individuati", value: 118 }, { label: "non individuati", value: 77 }],
+      note: "Su tutti i 345 punti di test, con e senza frana, l’accuratezza complessiva è 0,69."
+    },
     outputs: [
       "Raster di classificazione, confidenza e suscettibilità, con mappa a quattro classi.",
       "Analisi dell’esposizione della popolazione e WebGIS interattivo.",
-      "Validazione: accuratezza complessiva 0,69 su 345 punti di test. La mappa ha individuato 118 dei 195 punti di frana.",
       "Esposizione: la classe più alta copre l’area maggiore, 31,7 km² su 56, e ha il minor numero di residenti per unità di superficie.",
       "Limiti: il punteggio 0–100 è una confidenza non calibrata del classificatore. Ordina le zone all’interno dell’area di studio e non è la probabilità che si verifichi una frana."
     ],
@@ -347,10 +383,10 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     contact: "Contact",
     quickCv: "Quick CV",
     languageLabel: "Language",
-    problem: "Challenge",
+    problem: "Problem",
     contribution: "My role",
-    data: "Inputs",
-    method: "Approach",
+    data: "Data",
+    method: "Method",
     results: "Results & limits",
     technology: "Stack",
     projectLinks: "Sources",
@@ -367,7 +403,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     problem: "Aufgabe",
     contribution: "Meine Rolle",
     data: "Daten",
-    method: "Ansatz",
+    method: "Methode",
     results: "Ergebnisse & Grenzen",
     technology: "Stack",
     projectLinks: "Quellen",
@@ -383,7 +419,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     languageLabel: "Lingua",
     problem: "Problema",
     contribution: "Il mio ruolo",
-    data: "Input",
+    data: "Dati",
     method: "Metodo",
     results: "Risultati e limiti",
     technology: "Stack",

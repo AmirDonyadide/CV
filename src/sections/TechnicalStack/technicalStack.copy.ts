@@ -1,69 +1,79 @@
 import type { Locale } from "../Hero/hero.types";
-import type { TechnicalStackCopy } from "./technicalStack.types";
+import type { SkillLine, TechnicalGroup, TechnicalStackCopy } from "./technicalStack.types";
 
-const skillGroups = [
-  {
-    id: "programming",
-    number: "01",
-    skills: ["Python", "SQL", "JavaScript", "TypeScript", "C++"],
-  },
-  {
-    id: "geospatial",
-    number: "02",
-    skills: ["QGIS", "ArcGIS", "GeoPandas", "Rasterio", "PostGIS", "Google Earth Engine", "Shapely"],
-  },
-  {
-    id: "data-ml",
-    number: "03",
-    skills: ["Pandas", "NumPy", "Scikit-learn", "PyTorch", "Matplotlib", "Jupyter"],
-  },
-  {
-    id: "web",
-    number: "04",
-    skills: ["Flask", "Dash", "Plotly", "Folium", "OpenLayers", "Vue", "Nuxt", "REST APIs", "HTML / CSS"],
-  },
-  {
-    id: "engineering",
-    number: "05",
-    skills: ["Git", "Linux / Bash", "Docker", "pytest", "GitHub Actions"],
-  },
+/** One name, kept on one line. */
+const CLASSIFIER = "Car\u00a0/\u00a0Not\u00a0Car";
+const line = (tools: string[], ...usedIn: string[]): SkillLine => ({ tools, usedIn });
+
+// Which project uses which tool, under the names the projects carry on the page. Each entry was checked
+// against the project's public code or its case study. A tool that no project here shows stands without one.
+const programming = [
+  line(["Python"], "NL2MAP", "SE4G", "LandsatToolkit", "LayerAlterator", CLASSIFIER),
+  line(["SQL"], "SE4G"),
+  line(["JavaScript"], "NL2MAP", "Landslide"),
+  line(["TypeScript"], "PoliYoga"),
+  line(["C++"]),
+];
+const geospatial = [
+  line(["GeoPandas"], "NL2MAP", "SE4G", "LayerAlterator"),
+  line(["PostGIS"], "SE4G"),
+  line(["QGIS"], "Landslide"),
+  line(["Rasterio"], "LandsatToolkit", "LayerAlterator"),
+  line(["Shapely"], "NL2MAP"),
+  line(["ArcGIS", "Google Earth Engine"]),
+];
+const dataAndModels = [
+  line(["Scikit-learn"], "NL2MAP", CLASSIFIER),
+  line(["PyTorch", "Matplotlib"], CLASSIFIER),
+  line(["Pandas"], "SE4G", "LayerAlterator"),
+  line(["NumPy"], "LandsatToolkit", "LayerAlterator"),
+  line(["Jupyter"], "LandsatToolkit", "LayerAlterator", CLASSIFIER),
+];
+const web = [
+  line(["Flask", "Dash", "Plotly", "Folium", "REST APIs"], "SE4G"),
+  line(["OpenLayers"], "Landslide"),
+  line(["Vue", "Nuxt"], "PoliYoga"),
+  line(["HTML / CSS"], "NL2MAP", "Landslide"),
+];
+const engineering = ["Git", "Linux / Bash", "Docker", "pytest", "GitHub Actions"];
+
+const group = (id: string, title: string, lines: SkillLine[]): TechnicalGroup => ({ id, title, lines, skills: lines.flatMap(({ tools }) => tools) });
+
+/** The groups in one language. The engineering tools serve all the work, so their places are named in words. */
+const groups = (titles: [string, string, string, string, string], places: string[]): TechnicalGroup[] => [
+  group("programming", titles[0], programming),
+  group("geospatial", titles[1], geospatial),
+  group("data-ml", titles[2], dataAndModels),
+  group("web", titles[3], web),
+  group("engineering", titles[4], [line(engineering, ...places)]),
 ];
 
 export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
   en: {
     heading: "Skills",
+    intro: "The tools I work with, and the projects on this page that use them.",
     groupLabel: "Technical skill groups",
-    evidenceLabel: "Evidence",
-    groups: [
-      { ...skillGroups[0], title: "Programming", evidence: "LandsatToolkit · SE4G · NL2MAP study interface" },
-      { ...skillGroups[1], title: "Geospatial", evidence: "NL2MAP · LayerAlterator · landslide mapping" },
-      { ...skillGroups[2], title: "Data / ML", evidence: "NL2MAP · Car / Not Car classifier · landslide Random Forest" },
-      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · landslide WebGIS" },
-      { ...skillGroups[4], title: "Engineering", evidence: "LandsatToolkit tests · project repositories · research computing" },
-    ],
+    groups: groups(
+      ["Programming", "Geospatial", "Data / ML", "Web", "Engineering"],
+      ["Project repositories", "LandsatToolkit tests", "research computing"],
+    ),
   },
   de: {
     heading: "Kenntnisse",
+    intro: "Die Werkzeuge, mit denen ich arbeite, und die Projekte auf dieser Seite, in denen sie eingesetzt werden.",
     groupLabel: "Technische Kompetenzgruppen",
-    evidenceLabel: "Nachweis",
-    groups: [
-      { ...skillGroups[0], title: "Programmierung", evidence: "LandsatToolkit · SE4G · NL2MAP-Studienoberfläche" },
-      { ...skillGroups[1], title: "Geoinformatik", evidence: "NL2MAP · LayerAlterator · Hangrutschungskartierung" },
-      { ...skillGroups[2], title: "Daten / ML", evidence: "NL2MAP · Car / Not Car Classifier · Random Forest (Hangrutschungen)" },
-      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · Hangrutschungs-WebGIS" },
-      { ...skillGroups[4], title: "Engineering", evidence: "LandsatToolkit-Tests · Projekt-Repositories · Research Computing" },
-    ],
+    groups: groups(
+      ["Programmierung", "Geoinformatik", "Daten / ML", "Web", "Engineering"],
+      ["Projekt-Repositories", "LandsatToolkit-Tests", "Research Computing"],
+    ),
   },
   it: {
     heading: "Competenze",
+    intro: "Gli strumenti con cui lavoro e i progetti di questa pagina che li usano.",
     groupLabel: "Gruppi di competenze tecniche",
-    evidenceLabel: "Esempi",
-    groups: [
-      { ...skillGroups[0], title: "Programmazione", evidence: "LandsatToolkit · SE4G · interfaccia dello studio NL2MAP" },
-      { ...skillGroups[1], title: "Geospaziale", evidence: "NL2MAP · LayerAlterator · mappatura frane" },
-      { ...skillGroups[2], title: "Dati / ML", evidence: "NL2MAP · Car / Not Car Classifier · Random Forest per le frane" },
-      { ...skillGroups[3], title: "Web", evidence: "SE4G · PoliYoga · WebGIS delle frane" },
-      { ...skillGroups[4], title: "Engineering", evidence: "Test di LandsatToolkit · repository dei progetti · research computing" },
-    ],
+    groups: groups(
+      ["Programmazione", "Geospaziale", "Dati / ML", "Web", "Engineering"],
+      ["Repository dei progetti", "test di LandsatToolkit", "research computing"],
+    ),
   },
 };

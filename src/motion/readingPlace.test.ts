@@ -56,8 +56,8 @@ test("a visit with no place goes to the part its address names, or stays at the 
 
 test("in the same window the text block leads; in another the example that was playing does", () => {
   assert.deepEqual(placeRoutes(place, { width: 1440, height: 900 }), ["anchor", "offset"]);
-  assert.deepEqual(placeRoutes(place, { width: 1200, height: 900 }), ["scene", "figure", "held", "anchor", "section", "offset"]);
-  assert.deepEqual(placeRoutes(place, { width: 1440, height: 700 }), ["scene", "figure", "held", "anchor", "section", "offset"]);
+  assert.deepEqual(placeRoutes(place, { width: 1200, height: 900 }), ["scene", "story", "figure", "held", "anchor", "section", "offset"]);
+  assert.deepEqual(placeRoutes(place, { width: 1440, height: 700 }), ["scene", "story", "figure", "held", "anchor", "section", "offset"]);
 });
 
 test("the example a reader was at is kept with its state, and the text held beside it", () => {
@@ -80,7 +80,7 @@ test("the example a reader was at is kept with its state, and the text held besi
 });
 
 test("after a switch of layout the page never falls back on the offset", () => {
-  assert.deepEqual([...LAYOUT_SWITCH_ROUTES], ["scene", "figure", "held", "anchor", "section"]);
+  assert.deepEqual([...LAYOUT_SWITCH_ROUTES], ["scene", "story", "figure", "held", "anchor", "section"]);
   assert.ok(!LAYOUT_SWITCH_ROUTES.includes("offset"));
 });
 

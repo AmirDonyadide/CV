@@ -2,7 +2,6 @@ export type AdditionalProjectId = "landsat" | "layeralterator" | "poliyoga" | "c
 
 export interface AdditionalProject {
   id: AdditionalProjectId;
-  number: string;
   title: string;
   type: string;
   description: string;

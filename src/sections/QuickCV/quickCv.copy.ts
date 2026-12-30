@@ -14,7 +14,6 @@ export interface QuickCvCopy {
   exchangeStudy: string;
   coreTechnologies: string;
   selectedProjects: string;
-  viewProject: string;
   current: string;
   footer: string;
 }
@@ -34,7 +33,6 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
     exchangeStudy: "Exchange study",
     coreTechnologies: "Skills",
     selectedProjects: "Selected projects",
-    viewProject: "View project",
     current: "Current",
     footer: "Full CV · PDF in German",
   },
@@ -52,7 +50,6 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
     exchangeStudy: "Austauschstudium",
     coreTechnologies: "Kenntnisse",
     selectedProjects: "Ausgewählte Projekte",
-    viewProject: "Projekt ansehen",
     current: "Aktuell",
     footer: "Vollständiger Lebenslauf · PDF auf Deutsch",
   },
@@ -70,7 +67,6 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
     exchangeStudy: "Scambi accademici",
     coreTechnologies: "Competenze",
     selectedProjects: "Progetti selezionati",
-    viewProject: "Vedi il progetto",
     current: "Attuale",
     footer: "CV completo · PDF in tedesco",
   },

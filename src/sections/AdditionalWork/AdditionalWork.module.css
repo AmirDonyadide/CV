@@ -1,25 +1,11 @@
 .section {
-  /* Where the rail is held in the window; the cards beside it are held a little lower. */
+  /* Where the list and the rail are held in the window. */
   --rail-top: clamp(4.5rem, 9vh, 6.5rem);
   position: relative;
   overflow: clip;
   min-height: 100svh;
   padding-bottom: clamp(5rem, 9vw, 9rem);
-  background:
-    radial-gradient(circle at 78% 45%, rgba(69, 191, 230, 0.04), transparent 24%),
-    var(--graphite);
-}
-
-.section::before {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(122, 139, 149, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(122, 139, 149, 0.025) 1px, transparent 1px);
-  background-size: 5rem 5rem;
-  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
-  content: "";
+  background: var(--graphite);
 }
 
 .sectionHeader,
@@ -32,11 +18,8 @@
   padding: clamp(4.5rem, 7vh, 6rem) var(--page-gutter) clamp(2.5rem, 3.5vw, 3.5rem);
 }
 
-.number,
 .rowMeta > span,
-.rowNote,
-.previewHeader span,
-.previewHeader small {
+.rowNote {
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -99,22 +82,13 @@
 .projectRow {
   position: relative;
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
-  gap: clamp(1rem, 2vw, 2.2rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem clamp(1rem, 2vw, 2.2rem);
   align-items: center;
   width: 100%;
-  min-height: clamp(8rem, 8.7vw, 9rem);
-  padding: 1.3rem 0;
+  padding: 1.25rem 0;
   color: inherit;
   text-align: left;
-}
-
-.number {
-  align-self: start;
-  padding-top: 0.45rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  transition: color 180ms ease;
 }
 
 .rowTitle h3 {
@@ -135,12 +109,14 @@
 }
 
 .rowMeta {
-  grid-column: 2;
-  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1;
+  align-items: baseline;
+  gap: 0.2rem 1.25rem;
 }
 
 .rowMeta > span {
-  display: block;
   color: #9da6ab;
   font-size: var(--label-size);
 }
@@ -149,7 +125,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.55rem;
-  margin: 0.75rem 0 0;
+  margin: 0;
   padding: 0;
   color: var(--muted);
   font-size: 0.8125rem;
@@ -174,7 +150,7 @@
    repository. They are separate controls, so the link works on first use. */
 .rowActions {
   display: grid;
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 1 / span 2;
   align-self: start;
   justify-items: end;
@@ -226,18 +202,13 @@ a.rowAction {
   color: var(--accent);
 }
 
-.projectRow:hover .number {
-  color: var(--accent);
-}
-
 /* A repository link leaves the site, so its arrow moves up and out. */
 a.rowAction:hover svg {
   transform: translate(0.2rem, -0.2rem);
 }
 
-/* Beside the list the example opens in the side panel and the control carries
-   the workflow glyph; below the breakpoint it opens in place and carries a
-   chevron that turns when the panel is open. */
+/* Beside the list the example is shown in the side panel; below the breakpoint it opens in
+   place, and the control carries a chevron that turns when the panel is open. */
 .rowAction .disclosureGlyph {
   display: none;
 }
@@ -251,7 +222,6 @@ a.rowAction:hover svg {
   white-space: nowrap;
 }
 
-.projectItem[data-active="true"] .number,
 .projectItem[data-active="true"] .rowMeta > span {
   color: var(--accent);
 }
@@ -300,16 +270,35 @@ a.rowAction:hover svg {
   transition: opacity 130ms linear, transform 240ms ease;
 }
 
-/* Beside the list, with motion allowed, scroll picks the example and plays it.
-   Each card is held in view while the page scrolls through its travel; the
-   rail shows the example of the card in play (useAdditionalWorkScroll). */
-.rowTravel {
-  height: 0;
+/* Beside the list, with motion allowed, scroll picks the example and plays it. The list and the
+   rail are both held in view while the page scrolls through the stretches behind them, one per
+   project (useAdditionalWorkScroll): so all four projects can be read and compared at any time. */
+.section[data-examples="scroll"] :is(.projectList, .previewRail) {
+  grid-row: 1;
+  grid-column: 1;
 }
 
-.section[data-examples="scroll"] .projectRow {
+.section[data-examples="scroll"] .previewRail {
+  grid-column: 2;
+}
+
+/* A list that is taller than the window is held by its lower edge: its top was read on the way in. */
+.section[data-examples="scroll"] .projectList {
   position: sticky;
-  top: calc(var(--rail-top) + 1.25rem);
+  z-index: 1;
+  top: min(var(--rail-top), calc(100svh - var(--list-height, 0px) - 0.75rem));
+  align-self: start;
+}
+
+.stretches {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  padding-bottom: var(--rail-tail, 0px);
+  pointer-events: none;
+}
+
+.stretches > div {
+  height: 62svh;
 }
 
 /* The cards that are not in play recede: their names lose their brightness. Every
@@ -330,47 +319,21 @@ a.rowAction:hover svg {
   margin-inline: auto;
 }
 
-/* A control of a card that takes the focus is brought to where its card is held, near the top of the
-   window: the rail then shows this card's example, and not the one before it. */
-.section[data-examples="scroll"] .rowAction {
-  scroll-margin-block: 6rem 60svh;
-}
-
-.section[data-examples="scroll"] .rowTravel {
-  height: 50svh;
-}
-
-/* Room under the last card, so the rail stays in place while that card's example plays. */
-.section[data-examples="scroll"] .projectList {
-  padding-bottom: var(--rail-tail, 0px);
-}
-
-.previewHeader {
-  display: grid;
-  gap: 0.6rem;
-  margin-bottom: 1.75rem;
-}
-
-.previewHeader span {
-  color: var(--accent);
-  font-size: var(--label-size);
-}
-
-.previewHeader strong {
+.previewName {
+  margin: 0 0 1.25rem;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(1.65rem, 2.1vw, 2.25rem);
+  font-size: clamp(1.5rem, 1.9vw, 2rem);
   font-weight: 420;
   letter-spacing: -0.03em;
 }
 
-.previewHeader small {
-  color: var(--muted);
-  font-size: var(--label-size);
+/* With `data-list-cut` the list is taller than the window, and its first card can be out of view while its example plays. */
+.section[data-examples="scroll"]:not([data-list-cut]) .previewName {
+  display: none;
 }
 
-/* A window this low cannot show a whole example under the rail's full heading, and what hangs below
-   the window cannot be scrolled to while the rail is held: that was the note which says what is
-   invented. The heading says again what the card beside it says, so it is the part that gives way. */
+/* In a low window the rail moves up, so that a whole example fits, its closing note included: what
+   hangs below the window cannot be scrolled to while the rail is held. */
 @media (max-height: 54.06125em) {
   .section[data-examples="scroll"] {
     --rail-top: 3.5rem;
@@ -380,24 +343,13 @@ a.rowAction:hover svg {
     padding-block: 0.6rem 1rem;
   }
 
-  .section[data-examples="scroll"] .previewHeader {
-    grid-template-columns: auto 1fr;
-    gap: 0.35rem 1rem;
-    margin-bottom: 1rem;
+  .section[data-examples="scroll"] .previewName {
+    margin-bottom: 0.75rem;
+    font-size: 1.35rem;
   }
 
-  .section[data-examples="scroll"] .previewHeader strong {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    font-size: 1.5rem;
-  }
-}
-
-/* In the lowest windows the rail is used in, the longest note still did not fit. There the line under the
-   project's name goes: the card beside it says the kind of project, and links the repository or says that there is none. */
-@media (max-height: 48.06125em) {
-  .section[data-examples="scroll"] .previewHeader :is(span, small) {
-    display: none;
+  .section[data-examples="scroll"] .projectRow {
+    padding-block: 0.8rem;
   }
 }
 
@@ -432,13 +384,7 @@ a.rowAction:hover svg {
 }
 
 .inlineClip > * {
-  padding: 0.25rem 0 2.25rem calc(2.4rem + clamp(1rem, 2vw, 2.2rem));
-}
-
-@media (max-width: 77.56125em) {
-  .projectRow {
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-  }
+  padding: 0.25rem 0 2.25rem;
 }
 
 /* The exact complement of the width from which the example rail is mounted (layoutMode.ts). */
@@ -448,12 +394,7 @@ a.rowAction:hover svg {
   }
 
   .projectRow {
-    grid-template-columns: 2.4rem minmax(0, 1fr) max-content;
-    min-height: 0;
-  }
-
-  .rowAction .workflowGlyph {
-    display: none;
+    grid-template-columns: minmax(0, 1fr) max-content;
   }
 
   .rowAction .disclosureGlyph {
@@ -481,7 +422,7 @@ a.rowAction:hover svg {
   }
 
   .projectRow {
-    grid-template-columns: 2.15rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.8rem;
     padding: 1.5rem 0;
   }
@@ -489,7 +430,7 @@ a.rowAction:hover svg {
   .rowTitle,
   .rowMeta,
   .rowActions {
-    grid-column: 2;
+    grid-column: 1;
   }
 
   .rowTitle {
@@ -528,7 +469,7 @@ a.rowAction:hover svg {
   }
 
   .inlineClip > * {
-    padding: 0.25rem 0 2rem;
+    padding-bottom: 2rem;
   }
 }
 

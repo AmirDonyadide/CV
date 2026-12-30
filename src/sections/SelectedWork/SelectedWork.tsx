@@ -117,7 +117,6 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
               <ol ref={indexRef} className={styles.projectIndex} aria-label={copy.heading}>
                 {copy.projects.map((project) => (
                   <li key={project.slug} data-project-index data-lit>
-                    <span>{project.number}</span>
                     <strong>{project.shortTitle}</strong>
                   </li>
                 ))}
@@ -163,15 +162,13 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
 
               <div className={styles.storyBody} data-story-body>
                 <div className={styles.storyHeading}>
-                  <span className={styles.projectNumber}>{project.number}</span>
-                  <div>
-                    <p>{project.shortTitle}</p>
-                    <h3 id={`${project.slug}-title`}>{project.title}</h3>
-                    <span className={styles.projectContext}>{project.context}</span>
-                  </div>
+                  <p>{project.shortTitle}</p>
+                  <h3 id={`${project.slug}-title`}>{project.title}</h3>
+                  <span className={styles.projectContext}>{project.context}</span>
                 </div>
 
                 <p className={styles.summary} data-story-essential>{project.summary}</p>
+                <p className={styles.finding}>{project.finding}</p>
 
                 <dl className={styles.projectFacts}>
                   <div>
@@ -185,10 +182,6 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                         {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
                       </ul>
                     </dd>
-                  </div>
-                  <div>
-                    <dt>{copy.fields.output}</dt>
-                    <dd>{project.output}</dd>
                   </div>
                 </dl>
 

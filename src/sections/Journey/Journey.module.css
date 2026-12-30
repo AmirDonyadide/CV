@@ -2,22 +2,7 @@
   position: relative;
   overflow: clip;
   min-height: 100svh;
-  background:
-    radial-gradient(circle at 44% 42%, rgba(69, 191, 230, 0.035), transparent 27%),
-    radial-gradient(circle at 79% 66%, rgba(36, 49, 56, 0.2), transparent 29%),
-    var(--graphite);
-}
-
-.section::before {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(122, 139, 149, 0.032) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(122, 139, 149, 0.032) 1px, transparent 1px);
-  background-size: 5rem 5rem;
-  mask-image: linear-gradient(to bottom, black, black 82%, transparent);
-  content: "";
+  background: var(--graphite);
 }
 
 .sectionHeader {

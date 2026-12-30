@@ -1,7 +1,6 @@
-import { TimelineRail } from "../../geometry/TimelineRail";
 import { useRef } from "react";
 import type { Locale } from "../Hero/hero.types";
-import { ExperiencePath } from "./ExperiencePath";
+import { ExperienceAxis } from "./ExperienceAxis";
 import { experienceCopy } from "./experience.copy";
 import { useExperienceTimeline } from "./useExperienceTimeline";
 import styles from "./Experience.module.css";
@@ -18,57 +17,38 @@ export function Experience({ locale }: ExperienceProps) {
 
   return (
     <section id="experience" ref={sectionRef} className={styles.section} aria-labelledby="experience-title">
-      <header className={styles.sectionHeader} data-experience-header>
+      <header className={styles.sectionHeader}>
         <h2 id="experience-title" tabIndex={-1}>{copy.heading}</h2>
       </header>
 
-      <div className={styles.timeline} data-experience-timeline>
-        <div className={styles.pathColumn}>
-          <div className={styles.stickyPath}>
-            <ExperiencePath
-              roles={copy.roles}
-              label={copy.timelineLabel}
-              currentLabel={copy.pathCurrentLabel}
-              originLabel={copy.pathOriginLabel}
-            />
-          </div>
+      <div className={styles.timeline}>
+        <div className={styles.axisColumn}>
+          <ExperienceAxis copy={copy} />
         </div>
 
         <div className={styles.stories}>
-          <TimelineRail selector="[data-experience-story]" accentSelector="[data-current=true]" className={styles.mobileRail} />
           {copy.roles.map((role) => (
             <article
               key={role.id}
               className={styles.story}
               data-experience-story={role.id}
               data-lit
-              data-current={role.current ? "true" : undefined}
               aria-current={role.current ? "true" : undefined}
               aria-labelledby={`${role.id}-experience-title`}
             >
-              <div className={styles.storyMeta}>
-                <time>{role.date}</time>
-                {role.current && <span>{copy.currentRole}</span>}
-              </div>
-
+              <time>{role.date}</time>
               <h3 id={`${role.id}-experience-title`}>{role.role}</h3>
               <p className={styles.organization}>{role.organization}</p>
               {role.location && <p className={styles.location}>{role.location}</p>}
-
-              <div className={styles.storyDetails}>
-                <div>
-                  <ul className={styles.responsibilities}>
-                    {role.responsibilities.map((responsibility) => (
-                      <li key={responsibility}>{responsibility}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              <ul className={styles.responsibilities}>
+                {role.responsibilities.map((responsibility) => (
+                  <li key={responsibility}>{responsibility}</li>
+                ))}
+              </ul>
             </article>
           ))}
         </div>
       </div>
-
     </section>
   );
 }

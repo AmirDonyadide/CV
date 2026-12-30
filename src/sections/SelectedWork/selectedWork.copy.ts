@@ -16,17 +16,16 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     heading: "Selected Work",
     illustrationsLabel: "Project illustrations",
     caseStudyCta: "View project",
-    fields: { role: "Role", technologies: "Stack", output: "Output" },
+    fields: { role: "Role", technologies: "Stack" },
     projects: [
       {
         slug: "nl2map",
-        number: "01",
         shortTitle: "NL2MAP",
         title: "Map operations from language",
         context: "MSc thesis · University of Bonn + Politecnico di Milano",
         role: "Thesis author · Developer of the study interface and model pipeline",
         technologies: technologies.nl2map,
-        output: "A web study serving 824 building-map pairs and a Python pipeline that predicts the operator and its parameters, then applies the operation to the geometry.",
+        finding: "The prompts come from a web study of 824 map pairs, each an original and a generalized version of the same buildings.",
         evidenceLinks: [
           { label: "Open study", href: "https://amirdonyadide.github.io/Thesis_UserStudy/" },
           { label: "Study source code", href: "https://github.com/AmirDonyadide/Thesis_UserStudy" }
@@ -35,13 +34,12 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
       },
       {
         slug: "se4g",
-        number: "02",
         shortTitle: "SE4G",
         title: "Olympic venue hazard dashboard",
         context: "Geoinformatics course project",
         role: "Developer · Four-person team",
         technologies: technologies.se4g,
-        output: "Maps, charts, tables, and CSV export.",
+        finding: "Users pick a municipality, read 15 flood-risk indicators on a map and in charts, and export the tables as CSV.",
         evidenceLinks: [
           { label: "Source code", href: "https://github.com/AmirDonyadide/SE4G" }
         ],
@@ -49,13 +47,12 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
       },
       {
         slug: "landslide",
-        number: "03",
         shortTitle: "Landslide",
         title: "Landslide susceptibility mapping",
         context: "MSc GIS course project · Province of Bergamo, Italy",
         role: "Contributor · Three-person team",
         technologies: technologies.landslide,
-        output: "Susceptibility maps, population exposure, and WebGIS.",
+        finding: "On 345 test points the overall accuracy is 0.69. The map flagged 118 of the 195 landslide points.",
         evidenceLinks: [
           { label: "Open WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
           { label: "Source code", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024" }
@@ -68,17 +65,16 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     heading: "Ausgewählte Projekte",
     illustrationsLabel: "Projektillustrationen",
     caseStudyCta: "Projekt ansehen",
-    fields: { role: "Rolle", technologies: "Stack", output: "Ergebnis" },
+    fields: { role: "Rolle", technologies: "Stack" },
     projects: [
       {
         slug: "nl2map",
-        number: "01",
         shortTitle: "NL2MAP",
         title: "Kartenoperationen aus natürlicher Sprache",
         context: "Masterarbeit · Universität Bonn + Politecnico di Milano",
         role: "Autor der Masterarbeit · Entwickler von Studienoberfläche und Modell-Pipeline",
         technologies: technologies.nl2map,
-        output: "Webstudie mit 824 Gebäudekartenpaaren und Python-Pipeline, die den Operator und seine Parameter vorhersagt und die Operation anschließend auf die Geometrie anwendet.",
+        finding: "Die Prompts stammen aus einer Webstudie mit 824 Kartenpaaren: dieselben Gebäude, einmal im Original und einmal generalisiert.",
         evidenceLinks: [
           { label: "Studie öffnen", href: "https://amirdonyadide.github.io/Thesis_UserStudy/" },
           { label: "Quellcode der Studie", href: "https://github.com/AmirDonyadide/Thesis_UserStudy" }
@@ -87,13 +83,12 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
       },
       {
         slug: "se4g",
-        number: "02",
         shortTitle: "SE4G",
         title: "Gefährdungs-Dashboard für Olympia-Standorte",
         context: "Geoinformatik-Kursprojekt",
         role: "Entwickler · Vierköpfiges Team",
         technologies: technologies.se4g,
-        output: "Karten, Diagramme, Tabellen und CSV-Export.",
+        finding: "Gemeinde wählen, 15 Hochwasserrisiko-Indikatoren auf der Karte und in Diagrammen ablesen, Tabellen als CSV exportieren.",
         evidenceLinks: [
           { label: "Quellcode", href: "https://github.com/AmirDonyadide/SE4G" }
         ],
@@ -101,13 +96,12 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
       },
       {
         slug: "landslide",
-        number: "03",
         shortTitle: "Landslide",
         title: "Suszeptibilität für Hangrutschungen",
         context: "GIS-Kursprojekt im Masterstudium · Provinz Bergamo, Italien",
         role: "Mitwirkender · Dreiköpfiges Team",
         technologies: landslideTechnologies("Fernerkundung"),
-        output: "Suszeptibilitätskarten, Bevölkerungsexposition und WebGIS.",
+        finding: "Bei 345 Testpunkten liegt die Gesamtgenauigkeit bei 0,69. Die Karte erkannte 118 der 195 Rutschungspunkte.",
         evidenceLinks: [
           { label: "WebGIS öffnen", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
           { label: "Quellcode", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024" }
@@ -120,17 +114,16 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     heading: "Progetti selezionati",
     illustrationsLabel: "Illustrazioni dei progetti",
     caseStudyCta: "Vedi il progetto",
-    fields: { role: "Ruolo", technologies: "Stack", output: "Risultato" },
+    fields: { role: "Ruolo", technologies: "Stack" },
     projects: [
       {
         slug: "nl2map",
-        number: "01",
         shortTitle: "NL2MAP",
         title: "Operazioni cartografiche dal linguaggio naturale",
         context: "Tesi magistrale · Università di Bonn + Politecnico di Milano",
         role: "Autore della tesi · Sviluppatore dell’interfaccia dello studio e della pipeline del modello",
         technologies: technologies.nl2map,
-        output: "Studio online con 824 coppie di mappe di edifici e pipeline Python che predice l’operatore e i suoi parametri, poi applica l’operazione alla geometria.",
+        finding: "I prompt vengono da uno studio online con 824 coppie di mappe: gli stessi edifici, nella versione originale e in quella generalizzata.",
         evidenceLinks: [
           { label: "Apri lo studio", href: "https://amirdonyadide.github.io/Thesis_UserStudy/" },
           { label: "Codice dello studio", href: "https://github.com/AmirDonyadide/Thesis_UserStudy" }
@@ -139,13 +132,12 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
       },
       {
         slug: "se4g",
-        number: "02",
         shortTitle: "SE4G",
         title: "Dashboard di pericolosità per le sedi olimpiche",
         context: "Progetto per un corso di geoinformatica",
         role: "Sviluppatore · Team di quattro persone",
         technologies: technologies.se4g,
-        output: "Mappe, grafici, tabelle ed esportazione CSV.",
+        finding: "Si sceglie un comune, si leggono 15 indicatori di rischio alluvione su mappa e grafici e si esportano le tabelle in CSV.",
         evidenceLinks: [
           { label: "Codice", href: "https://github.com/AmirDonyadide/SE4G" }
         ],
@@ -153,13 +145,12 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
       },
       {
         slug: "landslide",
-        number: "03",
         shortTitle: "Landslide",
         title: "Suscettibilità alle frane",
         context: "Progetto del corso magistrale di GIS · Provincia di Bergamo, Italia",
         role: "Membro di un team di tre persone",
         technologies: landslideTechnologies("Telerilevamento"),
-        output: "Mappe di suscettibilità, esposizione della popolazione e WebGIS.",
+        finding: "Su 345 punti di test l’accuratezza complessiva è 0,69. La mappa ha individuato 118 dei 195 punti di frana.",
         evidenceLinks: [
           { label: "Apri il WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
           { label: "Codice", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024" }

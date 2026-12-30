@@ -28,6 +28,11 @@ export interface SavedPlace {
   /** The text at the reading line, where that text is held in place: the card or the title of the example in play. */
   held?: ReadingAnchor;
   /**
+   * The section whose story the page was in the middle of, and how far it was through the stretch in
+   * which that story is held (0 to 1): the text beside it stands still for all of that stretch.
+   */
+  story?: { id: string; share: number };
+  /**
    * The section at the reading line, and how far down it the line was (0 to 1). The coarsest mark:
    * used where neither text nor an example can be found again in another layout.
    */
@@ -105,13 +110,13 @@ export function openingMove({ place, hasTarget }: { place: SavedPlace | null; ha
   return hasTarget ? "target" : "none";
 }
 
-export type PlaceRoute = "scene" | "figure" | "held" | "anchor" | "section" | "offset";
+export type PlaceRoute = "scene" | "story" | "figure" | "held" | "anchor" | "section" | "offset";
 
 /**
  * The ways back after the layout was switched under the reader, or its text
  * set in another language. The offset means nothing in another layout.
  */
-export const LAYOUT_SWITCH_ROUTES: readonly PlaceRoute[] = ["scene", "figure", "held", "anchor", "section"];
+export const LAYOUT_SWITCH_ROUTES: readonly PlaceRoute[] = ["scene", "story", "figure", "held", "anchor", "section"];
 
 /**
  * The ways back to a place, best first. In a window of the same size the page

@@ -425,20 +425,14 @@
   min-width: 0;
   display: grid;
   align-content: start;
-  grid-template-rows: auto auto 1fr auto;
   color: var(--paper);
   text-decoration: none;
 }
 
-.projectNumber {
-  margin-bottom: 1.25rem;
-  color: var(--accent);
-  font-family: "Geologica", sans-serif;
-  font-size: var(--label-size);
-  letter-spacing: 0.12em;
-}
-
 .projectLink h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin: 0;
   font-family: "Geologica", sans-serif;
   font-size: clamp(1.25rem, 1.8vw, 1.8rem);
@@ -448,26 +442,13 @@
 .projectTitle {
   max-width: 23rem;
   margin-top: 0.65rem;
-  color: var(--muted);
-  font-size: 0.75rem;
+  color: #a7aeb2;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
-.projectAction {
-  width: fit-content;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.2rem;
-  color: var(--paper);
-  font-family: "Geologica", sans-serif;
-  font-size: var(--label-size);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.projectLink:hover .projectAction,
-.projectLink:focus-visible .projectAction {
+.projectLink:hover h3,
+.projectLink:focus-visible h3 {
   color: var(--accent);
 }
 
@@ -635,7 +616,7 @@
 
   .header,
   .footer,
-  .projectAction,
+  .projectLink .arrow,
   .currentMarker,
   .roleMarker {
     display: none;
@@ -746,9 +727,6 @@
   .focus,
   .exchanges p,
   .technologyGroup dt,
-  .projectNumber {
-    font-size: 8.5pt;
-  }
 
   .date {
     margin-bottom: 0.8mm;
