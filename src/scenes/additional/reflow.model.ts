@@ -92,6 +92,12 @@ export function layoutAt(position: number): Layout {
   };
 }
 
+/** Cards that stand in the first row, and the rows they fill. */
+export function cardGrid({ cards }: Layout): { columns: number; rows: number } {
+  const tops = cards.map((card) => Math.round(card.y));
+  return { columns: tops.filter((top) => top === tops[0]).length, rows: new Set(tops).size };
+}
+
 const boxVars = (box: Box) => ({ "--x": round(box.x), "--y": round(box.y), "--w": round(box.width), "--h": round(box.height) });
 
 /** Stops: desktop layout, identify the class cards, two columns, phone stack. */
@@ -118,6 +124,7 @@ export const reflowModel: SceneModel = (progress) => {
     "width-wide": { opacity: leaving(narrow) },
     "width-medium": { opacity: arriving(narrow) * leaving(stack) },
     "width-narrow": { opacity: arriving(stack) },
+    columns: { text: String(cardGrid(layout).columns) },
     "key-cards": { "--lit": identify },
   };
 };

@@ -1,8 +1,94 @@
+import { FORECAST_MODEL } from "../SelectedWork/selectedWork.copy.ts";
 import type { Locale } from "../Hero/hero.types";
 import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
 import type { CaseStudiesByLocale, CaseStudyUiCopy, ProjectCaseStudyCopy } from "./projectCaseStudy.types";
 
 const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
+  "safe-geocoding": {
+    slug: "safe-geocoding",
+    shortTitle: "SAFE Geocoding Pipeline",
+    title: "Locating company addresses",
+    context: "Leibniz Institute SAFE · Geospatial data engineering",
+    summary: "At SAFE, I work on preparing company addresses for geocoding and checking location data. The example here is independent of that work: I built it for this portfolio, with invented addresses.",
+    problem: [
+      "A company address can arrive with stray spaces, without a town, or with a unit mixed into it. More than one place can fit it, and the wrong one can look just as right.",
+      "That leaves two questions: which place is meant, and how exactly does the address say so?"
+    ],
+    contribution: [
+      "As Geospatial Data Engineer at SAFE, I work on preparing company addresses for geocoding and checking location data.",
+      "I built the examples on this page separately, for this portfolio. They do not show SAFE’s data, software or results."
+    ],
+    demonstration: true,
+    data: [
+      { label: "Record", detail: "One invented address in two lines, with extra spaces, a postcode that begins with zeros and no town." },
+      { label: "Candidates", detail: "Three invented places: the same street and number in two towns, and one street without a building." },
+      { label: "Map", detail: "Two invented towns on a small drawn map, and a local grid in place of coordinates." }
+    ],
+    method: [
+      { title: "Keep", detail: "Treat every supplied value as text, so the postcode keeps its zeros." },
+      { title: "Clean", detail: "Remove spaces at the ends and repeated spaces between words, and change nothing else." },
+      { title: "Split", detail: "Read the lines into street, number and unit. A town that was not given stays empty." },
+      { title: "Group", detail: "Write each record in small letters, with and without accents. Records share a request where such a form and the postcode are the same." },
+      { title: "Compare", detail: "Set each candidate against the record, field by field: agrees, conflicts or missing." },
+      { title: "Place", detail: "Highlight the candidate that agrees in most fields and conflicts in none, and show no detail it does not have." }
+    ],
+    finding: {
+      statement: "One postcode decides between two towns",
+      note: "Both towns have the street and the number. Only one candidate matches street, number and postcode, so its building is highlighted. It lists no units, and the unit stays unresolved."
+    },
+    outputs: [
+      "A comparison to step through or hold still: which fields agree, conflict or are missing, for each of the three candidates.",
+      "Two more examples: records that share a request, and results that end at a building, at a street or without a place.",
+      "Limits: addresses, places and rules are invented. The counts belong to these examples and measure nothing about the work at SAFE."
+    ],
+    technologies: ["Python"],
+    technologiesLabel: "Skills",
+    examplesIntro: "Two more independent examples: why several records can share one request, and how exactly a result may be shown on a map. The choices under each drawing hold it still for as long as you need.",
+    links: [],
+    nextSlug: "forecast-sites",
+    nextTitle: "FORECAST-sites"
+  },
+  "forecast-sites": {
+    slug: "forecast-sites",
+    shortTitle: "FORECAST-sites",
+    title: "Industrial data dashboard",
+    context: "IIP, Karlsruhe Institute of Technology · Interactive dashboard development",
+    summary: "At KIT’s IIP, I built an interactive dashboard for exploring outputs from Fraunhofer ISI’s FORECAST-sites model. The interface connects industrial sites on a map with charts that update as users change their selection.",
+    problem: [
+      "The outputs cover many industrial sites, products, years and scenarios. A single number says little until a reader knows which of them it belongs to.",
+      "The task was to make those outputs explorable: from a place on the map to its values, and from one selection to the next."
+    ],
+    contribution: [
+      "At IIP, I built an interactive dashboard: a map of industrial sites and linked charts that follow the same selection.",
+      "I did not design the scenarios or the model. The simulation model is FORECAST-sites by Fraunhofer ISI."
+    ],
+    data: [
+      { label: "Model outputs", detail: "Outputs that the FORECAST-sites model had already computed. The dashboard displayed them and ran no simulation." },
+      { label: "Quantities", detail: "In this page’s demonstration: annual energy demand, production cost and annual investment, all with invented values." },
+      { label: "Products", detail: "In this page’s demonstration: ammonia, methanol and high-value chemicals, made by invented plants." }
+    ],
+    method: [
+      { title: "Connect", detail: "Place the industrial sites on a map and join them with their outputs." },
+      { title: "Select", detail: "Let the user choose on the map." },
+      { title: "Update", detail: "Bring the charts to the same selection." }
+    ],
+    finding: {
+      statement: "Choose a site, and the charts follow",
+      note: "That link between a place and its numbers is what I built at IIP. FORECAST-sites, the model that computed the outputs, is by Fraunhofer ISI."
+    },
+    outputs: [
+      "An interactive dashboard, built at IIP, that connects a map of industrial sites with charts.",
+      "A separate demonstration, built for this portfolio. The choice of product, quantity, plant and year, the second data set and the calculated differences belong to this demonstration.",
+      "Limits: all plants and values on this page are invented. It shows no results of the model and no screens of the original dashboard."
+    ],
+    technologies: ["Interactive map", "Linked charts", "Exploration of model outputs"],
+    technologiesLabel: "Focus",
+    examplesIntro: "The invented dashboard from the top of this page, asked two harder questions: what it says when a value is missing or zero, and when two values may be compared at all. Choose a product, a plant or a year under each drawing.",
+    links: [{ label: "Underlying model · Fraunhofer ISI", href: FORECAST_MODEL, ofOthers: true }],
+    linksNote: "The link leads to the simulation model by Fraunhofer ISI, not to the dashboard.",
+    nextSlug: "nl2map",
+    nextTitle: "NL2MAP"
+  },
   nl2map: {
     slug: "nl2map",
     shortTitle: "NL2MAP",
@@ -132,8 +218,8 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { label: "Open WebGIS", href: "https://amirdonyadide.github.io/GIS-Course-Polimi-2024/" },
       { label: "Source code", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024" }
     ],
-    nextSlug: "nl2map",
-    nextTitle: "NL2MAP"
+    nextSlug: "safe-geocoding",
+    nextTitle: "SAFE Geocoding Pipeline"
   }
 };
 
@@ -142,6 +228,91 @@ const landslideTechnologies = (remoteSensing: string) =>
   english.landslide.technologies.map((technology) => technology === "Remote sensing" ? remoteSensing : technology);
 
 const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
+  "safe-geocoding": {
+    slug: "safe-geocoding",
+    shortTitle: "SAFE Geocoding Pipeline",
+    title: "Firmenadressen verorten",
+    context: "Leibniz-Institut SAFE · Geodaten-Engineering",
+    summary: "Bei SAFE arbeite ich daran, Unternehmensadressen für die Geokodierung aufzubereiten und Standortdaten zu prüfen. Das Beispiel hier ist davon unabhängig: Ich habe es für dieses Portfolio entwickelt, mit erfundenen Adressen.",
+    problem: [
+      "Eine Unternehmensadresse kann mit überzähligen Leerzeichen kommen, ohne Ort oder mit einer Einheit mitten in der Angabe. Mehr als ein Standort kann zu ihr passen, und der falsche kann genauso richtig aussehen.",
+      "Es bleiben zwei Fragen: Welcher Standort ist gemeint, und wie genau sagt die Adresse das?"
+    ],
+    contribution: [
+      "Als Data Engineer für Geodaten bei SAFE arbeite ich daran, Unternehmensadressen für die Geokodierung aufzubereiten und Standortdaten zu prüfen.",
+      "Die Beispiele auf dieser Seite habe ich getrennt davon für dieses Portfolio entwickelt. Sie zeigen weder Daten noch Software oder Ergebnisse von SAFE."
+    ],
+    demonstration: true,
+    data: [
+      { label: "Datensatz", detail: "Eine erfundene Adresse in zwei Zeilen, mit überzähligen Leerzeichen, einer Postleitzahl, die mit Nullen beginnt, und ohne Ort." },
+      { label: "Kandidaten", detail: "Drei erfundene Standorte: dieselbe Straße und Hausnummer in zwei Orten und eine Straße ohne Gebäude." },
+      { label: "Karte", detail: "Zwei erfundene Orte auf einer kleinen gezeichneten Karte und ein lokales Raster anstelle von Koordinaten." }
+    ],
+    method: [
+      { title: "Bewahren", detail: "Jeden gelieferten Wert als Text behandeln, damit die Postleitzahl ihre Nullen behält." },
+      { title: "Bereinigen", detail: "Leerzeichen an den Enden und mehrfache zwischen Wörtern entfernen, sonst nichts ändern." },
+      { title: "Zerlegen", detail: "Die Zeilen in Straße, Hausnummer und Einheit zerlegen. Ein nicht angegebener Ort bleibt leer." },
+      { title: "Gruppieren", detail: "Jeden Datensatz in Kleinbuchstaben schreiben, mit und ohne Akzente. Datensätze teilen sich eine Anfrage, wenn eine solche Form und die Postleitzahl gleich sind." },
+      { title: "Vergleichen", detail: "Jeden Kandidaten Feld für Feld mit dem Datensatz vergleichen: stimmt überein, widerspricht oder fehlt." },
+      { title: "Verorten", detail: "Den Kandidaten hervorheben, der in den meisten Feldern übereinstimmt und in keinem widerspricht, und nichts zeigen, was er nicht hergibt." }
+    ],
+    finding: {
+      statement: "Eine Postleitzahl entscheidet zwischen zwei Orten",
+      note: "Straße und Hausnummer gibt es in beiden Orten. Nur bei einem Kandidaten stimmen Straße, Hausnummer und Postleitzahl, deshalb wird sein Gebäude hervorgehoben. Einheiten nennt es nicht, und die Einheit bleibt offen."
+    },
+    outputs: [
+      "Ein Vergleich zum Durchgehen oder Anhalten: welche Felder übereinstimmen, widersprechen oder fehlen, für jeden der drei Kandidaten.",
+      "Zwei weitere Beispiele: Datensätze, die sich eine Anfrage teilen, und Ergebnisse, die bei einem Gebäude, bei einer Straße oder ohne Standort enden.",
+      "Grenzen: Adressen, Orte und Regeln sind erfunden. Die Zahlen gehören zu diesen Beispielen und messen nichts an der Arbeit bei SAFE."
+    ],
+    technologies: ["Python"],
+    technologiesLabel: "Kenntnisse",
+    examplesIntro: "Zwei weitere unabhängige Beispiele: warum sich mehrere Datensätze eine Anfrage teilen können und wie genau ein Ergebnis auf einer Karte stehen darf. Die Auswahl unter jeder Zeichnung hält sie an, solange Sie möchten.",
+    links: [],
+    nextSlug: "forecast-sites",
+    nextTitle: "FORECAST-sites"
+  },
+  "forecast-sites": {
+    slug: "forecast-sites",
+    shortTitle: "FORECAST-sites",
+    title: "Dashboard für Industriedaten",
+    context: "IIP, Karlsruher Institut für Technologie · Entwicklung interaktiver Dashboards",
+    summary: "Am IIP des KIT habe ich ein interaktives Dashboard entwickelt, mit dem sich Ergebnisse des Modells FORECAST-sites vom Fraunhofer ISI erkunden lassen. Es verbindet Industriestandorte auf einer Karte mit Diagrammen, die der Auswahl folgen.",
+    problem: [
+      "Die Ergebnisse umfassen viele Industriestandorte, Produkte, Jahre und Szenarien. Eine einzelne Zahl sagt wenig, solange nicht klar ist, wozu sie gehört.",
+      "Die Aufgabe war, diese Ergebnisse erkundbar zu machen: von einem Ort auf der Karte zu seinen Werten und von einer Auswahl zur nächsten."
+    ],
+    contribution: [
+      "Am IIP habe ich ein interaktives Dashboard entwickelt: eine Karte der Industriestandorte und verknüpfte Diagramme, die derselben Auswahl folgen.",
+      "Die Szenarien und das Modell habe ich nicht entworfen. Das Simulationsmodell ist FORECAST-sites vom Fraunhofer ISI."
+    ],
+    data: [
+      { label: "Modellergebnisse", detail: "Ergebnisse, die das Modell FORECAST-sites bereits berechnet hatte. Das Dashboard stellte sie dar und führte keine Simulation aus." },
+      { label: "Größen", detail: "In der Demonstration auf dieser Seite: jährlicher Energiebedarf, Produktionskosten und jährliche Investitionen, alle mit erfundenen Werten." },
+      { label: "Produkte", detail: "In der Demonstration auf dieser Seite: Ammoniak, Methanol und hochwertige Chemikalien aus erfundenen Werken." }
+    ],
+    method: [
+      { title: "Verbinden", detail: "Die Industriestandorte auf einer Karte zeigen und mit ihren Ergebnissen verknüpfen." },
+      { title: "Auswählen", detail: "Auf der Karte auswählen lassen." },
+      { title: "Aktualisieren", detail: "Die Diagramme auf dieselbe Auswahl bringen." }
+    ],
+    finding: {
+      statement: "Standort wählen, und die Diagramme folgen",
+      note: "Diese Verbindung zwischen einem Ort und seinen Zahlen habe ich am IIP entwickelt. FORECAST-sites, das Modell, das die Ergebnisse berechnet hat, stammt vom Fraunhofer ISI."
+    },
+    outputs: [
+      "Ein am IIP entwickeltes interaktives Dashboard, das eine Karte von Industriestandorten mit Diagrammen verbindet.",
+      "Eine eigene Demonstration, für dieses Portfolio entwickelt. Die Auswahl von Produkt, Größe, Werk und Jahr, der zweite Datensatz und die berechneten Differenzen gehören zu dieser Demonstration.",
+      "Grenzen: Alle Werke und Werte auf dieser Seite sind erfunden. Sie zeigt weder Ergebnisse des Modells noch Ansichten des ursprünglichen Dashboards."
+    ],
+    technologies: ["Interaktive Karte", "Verknüpfte Diagramme", "Erkundung von Modellergebnissen"],
+    technologiesLabel: "Schwerpunkte",
+    examplesIntro: "Das erfundene Dashboard vom Anfang dieser Seite vor zwei schwierigeren Fragen: was es sagt, wenn ein Wert fehlt oder null ist, und wann sich zwei Werte überhaupt vergleichen lassen. Unter jeder Zeichnung lassen sich Produkt, Werk oder Jahr wählen.",
+    links: [{ label: "Zugrunde liegendes Modell · Fraunhofer ISI", href: FORECAST_MODEL, ofOthers: true }],
+    linksNote: "Der Link führt zum Simulationsmodell des Fraunhofer ISI, nicht zum Dashboard.",
+    nextSlug: "nl2map",
+    nextTitle: "NL2MAP"
+  },
   nl2map: {
     ...english.nl2map,
     title: "Kartenoperationen aus natürlicher Sprache",
@@ -259,6 +430,91 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
 };
 
 const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
+  "safe-geocoding": {
+    slug: "safe-geocoding",
+    shortTitle: "SAFE Geocoding Pipeline",
+    title: "Localizzare indirizzi aziendali",
+    context: "Istituto Leibniz SAFE · Data engineering geospaziale",
+    summary: "Presso SAFE lavoro alla preparazione di indirizzi aziendali per il geocoding e alla verifica dei dati di localizzazione. L’esempio mostrato qui è indipendente da quel lavoro: l’ho realizzato per questo portfolio, con indirizzi inventati.",
+    problem: [
+      "Un indirizzo aziendale può arrivare con spazi superflui, senza località o con un’unità mescolata al resto. Più di un luogo può corrispondergli, e quello sbagliato può sembrare altrettanto giusto.",
+      "Restano due domande: quale luogo si intende, e con quale precisione lo dice l’indirizzo?"
+    ],
+    contribution: [
+      "Come data engineer geospaziale presso SAFE lavoro alla preparazione di indirizzi aziendali per il geocoding e alla verifica dei dati di localizzazione.",
+      "Gli esempi di questa pagina li ho realizzati separatamente, per questo portfolio. Non mostrano dati, software o risultati di SAFE."
+    ],
+    demonstration: true,
+    data: [
+      { label: "Record", detail: "Un indirizzo inventato su due righe, con spazi superflui, un codice postale che inizia con degli zeri e nessuna località." },
+      { label: "Candidati", detail: "Tre luoghi inventati: la stessa via e lo stesso numero in due località, e una via senza edificio." },
+      { label: "Mappa", detail: "Due località inventate su una piccola mappa disegnata, e una griglia locale al posto delle coordinate." }
+    ],
+    method: [
+      { title: "Conservare", detail: "Trattare ogni valore fornito come testo, così il codice postale mantiene i suoi zeri." },
+      { title: "Ripulire", detail: "Togliere gli spazi alle estremità e quelli ripetuti tra le parole, senza cambiare altro." },
+      { title: "Dividere", detail: "Suddividere le righe in via, numero e unità. Una località non indicata resta vuota." },
+      { title: "Raggruppare", detail: "Scrivere ogni record in minuscolo, con e senza accenti. I record condividono una richiesta se una di queste forme e il codice postale sono uguali." },
+      { title: "Confrontare", detail: "Mettere ogni candidato a confronto con il record, campo per campo: concorda, in conflitto o manca." },
+      { title: "Collocare", detail: "Evidenziare il candidato che concorda nel maggior numero di campi e non è in conflitto in nessuno, senza mostrare dettagli che non ha." }
+    ],
+    finding: {
+      statement: "Un codice postale decide tra due località",
+      note: "La via e il numero esistono in entrambe le località. Solo per un candidato corrispondono via, numero e codice postale, quindi il suo edificio viene evidenziato. L’edificio non elenca unità, e l’unità resta da individuare."
+    },
+    outputs: [
+      "Un confronto da seguire passo per passo o da tenere fermo: quali campi concordano, sono in conflitto o mancano, per ciascuno dei tre candidati.",
+      "Altri due esempi: record che condividono una richiesta, e risultati che si fermano a un edificio, a una via o senza un luogo.",
+      "Limiti: indirizzi, luoghi e regole sono inventati. I conteggi appartengono a questi esempi e non misurano nulla del lavoro presso SAFE."
+    ],
+    technologies: ["Python"],
+    technologiesLabel: "Competenze",
+    examplesIntro: "Altri due esempi indipendenti: perché più record possono condividere una richiesta, e con quale precisione un risultato può stare su una mappa. Le scelte sotto ogni disegno lo tengono fermo per tutto il tempo che serve.",
+    links: [],
+    nextSlug: "forecast-sites",
+    nextTitle: "FORECAST-sites"
+  },
+  "forecast-sites": {
+    slug: "forecast-sites",
+    shortTitle: "FORECAST-sites",
+    title: "Dashboard di dati industriali",
+    context: "IIP, Karlsruhe Institute of Technology · Sviluppo di dashboard interattive",
+    summary: "All’IIP del KIT ho sviluppato una dashboard interattiva per esplorare i risultati del modello FORECAST-sites del Fraunhofer ISI. L’interfaccia collega i siti industriali su una mappa a grafici che seguono la selezione dell’utente.",
+    problem: [
+      "I risultati riguardano molti siti industriali, prodotti, anni e scenari. Un singolo numero dice poco finché non si sa a che cosa appartiene.",
+      "Il compito era rendere esplorabili quei risultati: da un luogo sulla mappa ai suoi valori, e da una selezione alla successiva."
+    ],
+    contribution: [
+      "All’IIP ho sviluppato una dashboard interattiva: una mappa dei siti industriali e grafici collegati che seguono la stessa selezione.",
+      "Non ho progettato gli scenari né il modello. Il modello di simulazione è FORECAST-sites del Fraunhofer ISI."
+    ],
+    data: [
+      { label: "Risultati del modello", detail: "Risultati che il modello FORECAST-sites aveva già calcolato. La dashboard li mostrava e non eseguiva alcuna simulazione." },
+      { label: "Grandezze", detail: "Nella dimostrazione di questa pagina: domanda annua di energia, costo di produzione e investimenti annui, tutti con valori inventati." },
+      { label: "Prodotti", detail: "Nella dimostrazione di questa pagina: ammoniaca, metanolo e prodotti chimici ad alto valore (HVC), di impianti inventati." }
+    ],
+    method: [
+      { title: "Collegare", detail: "Mostrare i siti industriali su una mappa e unirli ai loro risultati." },
+      { title: "Selezionare", detail: "Lasciare che l’utente scelga sulla mappa." },
+      { title: "Aggiornare", detail: "Portare i grafici sulla stessa selezione." }
+    ],
+    finding: {
+      statement: "Si sceglie un sito, e i grafici lo seguono",
+      note: "Questo legame tra un luogo e i suoi numeri è ciò che ho sviluppato all’IIP. FORECAST-sites, il modello che ha calcolato i risultati, è del Fraunhofer ISI."
+    },
+    outputs: [
+      "Una dashboard interattiva, sviluppata all’IIP, che collega una mappa di siti industriali a grafici.",
+      "Una dimostrazione separata, realizzata per questo portfolio. La scelta di prodotto, grandezza, impianto e anno, il secondo insieme di dati e le differenze calcolate appartengono a questa dimostrazione.",
+      "Limiti: tutti gli impianti e i valori di questa pagina sono inventati. Non vi compaiono risultati del modello né schermate della dashboard originale."
+    ],
+    technologies: ["Mappa interattiva", "Grafici collegati", "Esplorazione dei risultati del modello"],
+    technologiesLabel: "Ambiti",
+    examplesIntro: "La dashboard inventata in cima alla pagina davanti a due domande più difficili: che cosa dice quando un valore manca o è zero, e quando due valori si possono confrontare. Sotto ogni disegno si possono scegliere prodotto, impianto o anno.",
+    links: [{ label: "Modello di base · Fraunhofer ISI", href: FORECAST_MODEL, ofOthers: true }],
+    linksNote: "Il link porta al modello di simulazione del Fraunhofer ISI, non alla dashboard.",
+    nextSlug: "nl2map",
+    nextTitle: "NL2MAP"
+  },
   nl2map: {
     ...english.nl2map,
     title: "Operazioni cartografiche dal linguaggio naturale",

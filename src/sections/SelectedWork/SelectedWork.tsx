@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { flushSync } from "react-dom";
 import { newTabLabels } from "../../components/a11y/a11y.copy";
 import { Icon } from "../../components/icons/Icon";
-import { furtherProjectNames, projectIds } from "../../data/projects";
+import { homeProjects, projectIds } from "../../data/projects";
 import { localizedHref } from "../../i18n/routing";
 import { createFollower, type Follower } from "../../motion/follower";
 import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY, selectedWorkLayout } from "../../motion/layoutMode";
@@ -14,9 +14,9 @@ import { sceneControllerFor } from "../../scenes/sceneControllers";
 import { ScenePreview, preloadScene } from "../../scenes/SceneRenderer";
 import { SceneScrollTrack } from "../../scenes/SceneScrollTrack";
 import { SceneStartContext } from "../../scenes/sceneStart";
-import { homePreviews, sceneSizes, type SceneId } from "../../scenes/scenes.registry";
+import { projectPreviews, sceneSizes, type SceneId } from "../../scenes/scenes.registry";
 import type { Locale } from "../Hero/hero.types";
-import { selectedWorkCopy } from "./selectedWork.copy";
+import { homepageProjects, selectedWorkCopy } from "./selectedWork.copy";
 import { useSelectedWorkTimeline } from "./useSelectedWorkTimeline";
 import styles from "./SelectedWork.module.css";
 
@@ -34,6 +34,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const indexRef = useRef<HTMLOListElement>(null);
   const copy = selectedWorkCopy[locale];
+  const projects = homepageProjects(locale);
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   // One layout is mounted at a time: the sticky stage, or a figure above each story.
   const layout = selectedWorkLayout(useMediaQuery(WIDE_LAYOUT_QUERY), reducedMotion);
@@ -75,7 +76,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
   useEffect(() => () => drive.current.follower?.kill(), []);
   // An illustration that is put on the stage starts at the progress of its project's story.
   const stagedStart = useCallback((id: SceneId) => {
-    const index = selectedWorkCopy.en.projects.findIndex((project) => homePreviews[project.slug] === id);
+    const index = homeProjects.findIndex((slug) => projectPreviews[slug] === id);
     return drive.current.values[index] ?? 0;
   }, []);
 
@@ -95,7 +96,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
   // All three drawings are fetched once the section exists, so the stage never
   // fades in a placeholder when another project becomes the active one.
   useEffect(() => {
-    Object.values(homePreviews).forEach(preloadScene);
+    homeProjects.forEach((slug) => preloadScene(projectPreviews[slug]));
   }, []);
 
   // A layout change can cut a crossfade short. The stage that is mounted next
@@ -116,7 +117,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
           <div className={styles.visualColumn} role="group" aria-label={copy.illustrationsLabel} data-layout-only>
             <div className={styles.stickyStage}>
               <ol ref={indexRef} className={styles.projectIndex} aria-label={copy.heading}>
-                {copy.projects.map((project) => (
+                {projects.map((project) => (
                   <li key={project.slug} data-project-index data-lit>
                     <strong>{project.shortTitle}</strong>
                   </li>
@@ -125,15 +126,15 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
 
               <div className={styles.visualStack}>
                 <SceneStartContext value={stagedStart}>
-                  {copy.projects.map((project, index) => (
+                  {projects.map((project, index) => (
                     <div
                       key={project.slug}
                       className={styles.visualScene}
-                      style={{ "--scene-ratio": previewRatio(homePreviews[project.slug]) } as CSSProperties}
+                      style={{ "--scene-ratio": previewRatio(projectPreviews[project.slug]) } as CSSProperties}
                       data-project-scene={project.slug}
                     >
                       {index === staged.active || index === staged.leaving
-                        ? <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
+                        ? <ScenePreview id={projectPreviews[project.slug]} locale={locale} heading="p" />
                         : null}
                     </div>
                   ))}
@@ -144,7 +145,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
         ) : null}
 
         <div className={styles.stories}>
-          {copy.projects.map((project) => (
+          {projects.map((project) => (
             <article
               key={project.slug}
               className={styles.projectStory}
@@ -155,8 +156,8 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
               {layout === "stacked" ? (
                 <div className={styles.mobileVisual} data-project-mobile-visual>
                   {/* No stage here: the illustration plays while it crosses the window. */}
-                  <SceneScrollTrack scenes={[homePreviews[project.slug]]} kind="pass">
-                    <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
+                  <SceneScrollTrack scenes={[projectPreviews[project.slug]]} kind="pass">
+                    <ScenePreview id={projectPreviews[project.slug]} locale={locale} heading="p" />
                   </SceneScrollTrack>
                 </div>
               ) : null}
@@ -177,7 +178,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                     <dd>{project.role}</dd>
                   </div>
                   <div>
-                    <dt>{copy.fields.technologies}</dt>
+                    <dt>{project.technologiesLabel ?? copy.fields.technologies}</dt>
                     <dd>
                       <ul className={styles.technologyList}>
                         {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
@@ -213,13 +214,12 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
         </div>
       </div>
 
-      {/* The other projects used to follow here. Links to their section still lead to this place, and it leads on to them. */}
+      {/* Four other projects used to follow here. Links to their section still lead to this place, and it leads on to all of them. */}
       <div id="additional-work" className={styles.allProjects}>
         <a href={localizedHref("/projects", locale)}>
           <span>{copy.allProjects.replace("{count}", String(projectIds.length))}</span>
           <Icon name="arrow-right" />
         </a>
-        <p>{copy.furtherProjects.replace("{names}", Object.values(furtherProjectNames).join(", "))}</p>
       </div>
     </section>
   );

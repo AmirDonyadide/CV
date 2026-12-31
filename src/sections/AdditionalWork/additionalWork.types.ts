@@ -1,6 +1,6 @@
-import type { furtherProjectIds } from "../../data/projects";
+import type { compactProjectIds } from "../../data/projects";
 
-export type AdditionalProjectId = (typeof furtherProjectIds)[number];
+export type AdditionalProjectId = (typeof compactProjectIds)[number];
 
 export interface AdditionalProject {
   id: AdditionalProjectId;

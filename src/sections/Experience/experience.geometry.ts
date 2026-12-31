@@ -18,6 +18,9 @@ export const jobPeriods: Record<ExperienceRole["id"], Period> = {
   fartak: { from: [2021, 5], to: [2021, 9] },
 };
 
+/** Months from the first day of a job to its last, or null while it goes on: its length is not known yet. */
+export const monthsOf = ({ from, to }: Period) => (to ? (to[0] - from[0]) * 12 + to[1] - from[1] + 1 : null);
+
 export const studyPeriods: Record<StudyId, Period> = {
   milan: { from: [2023, 9], to: [2026, 3] },
   tehran: { from: [2018, 9], to: [2022, 7] },

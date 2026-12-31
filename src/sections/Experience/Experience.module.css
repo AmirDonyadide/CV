@@ -136,8 +136,11 @@
   padding: 0 0 clamp(3.5rem, 9svh, 5.5rem);
 }
 
-.story time {
-  display: block;
+.story .period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4em;
+  margin: 0;
   color: var(--lit-label, var(--muted));
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: clamp(var(--label-size), 0.78vw, 0.78rem);

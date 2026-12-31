@@ -3,6 +3,8 @@ import type { Locale } from "../Hero/hero.types";
 export interface ProjectsCopy {
   heading: string;
   introduction: string;
+  /** Heads the projects after those that the homepage shows as well. */
+  otherProjects: string;
   navigationLabel: string;
   /** Names the list of all projects at the top of the page. */
   indexLabel: string;
@@ -13,7 +15,8 @@ export interface ProjectsCopy {
 export const projectsCopy: Record<Locale, ProjectsCopy> = {
   en: {
     heading: "Projects",
-    introduction: "NL2MAP, SE4G and Landslide each have a case study. The other projects are shown by one example each: choose a step, and the drawing follows.",
+    introduction: "The first five projects have a case study of their own. The last four are shown by one example each: choose a step, and the drawing follows.",
+    otherProjects: "Other projects",
     navigationLabel: "Projects navigation",
     indexLabel: "All projects",
     home: "Home",
@@ -21,7 +24,8 @@ export const projectsCopy: Record<Locale, ProjectsCopy> = {
   },
   de: {
     heading: "Projekte",
-    introduction: "NL2MAP, SE4G und Landslide haben je eine eigene Fallstudie. Die übrigen Projekte werden an je einem Beispiel gezeigt: Schritt wählen, und die Zeichnung folgt.",
+    introduction: "Die ersten fünf Projekte haben je eine eigene Fallstudie. Die letzten vier werden an je einem Beispiel gezeigt: Schritt wählen, und die Zeichnung folgt.",
+    otherProjects: "Weitere Projekte",
     navigationLabel: "Navigation der Projektseite",
     indexLabel: "Alle Projekte",
     home: "Startseite",
@@ -29,7 +33,8 @@ export const projectsCopy: Record<Locale, ProjectsCopy> = {
   },
   it: {
     heading: "Progetti",
-    introduction: "NL2MAP, SE4G e Landslide hanno ciascuno un caso studio. Gli altri progetti sono mostrati con un esempio ciascuno: scegli un passaggio e il disegno lo segue.",
+    introduction: "I primi cinque progetti hanno ciascuno un caso studio. Gli ultimi quattro sono mostrati con un esempio ciascuno: scegli un passaggio e il disegno lo segue.",
+    otherProjects: "Altri progetti",
     navigationLabel: "Navigazione della pagina dei progetti",
     indexLabel: "Tutti i progetti",
     home: "Home",

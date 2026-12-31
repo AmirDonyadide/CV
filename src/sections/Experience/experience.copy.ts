@@ -4,6 +4,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
   en: {
     heading: "Experience",
     employedAs: "Employed as",
+    months: "{n} months",
     axisLabel: (firstYear, lastYear) => `Time axis drawn to scale, with a line at the start of each year from ${firstYear} to ${lastYear}. The internship in 2021 fell into the BSc in Tehran. The two posts at KIT began together in July 2025, during the MSc in Milan. The post at SAFE began in August 2026 and goes on today.`,
     studies: { milan: "MSc, Milan", tehran: "BSc, Tehran" },
     roles: [
@@ -16,7 +17,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Frankfurt am Main, Germany",
         responsibilities: [
           "Process geospatial and environmental data in reproducible Python workflows.",
-          "Develop a Python pipeline that geocodes company addresses: it parses each address, ranks candidate locations, and records why a match is accepted or left unresolved.",
+          "Prepare company addresses for geocoding and check location data.",
           "Link company locations to environmental and remote-sensing data."
         ],
         focus: ["Python", "Geospatial data engineering", "Environmental data", "Research computing"],
@@ -66,6 +67,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
   de: {
     heading: "Erfahrung",
     employedAs: "Angestellt als",
+    months: "{n} Monate",
     axisLabel: (firstYear, lastYear) => `Maßstäbliche Zeitachse mit einer Linie am Beginn jedes Jahres von ${firstYear} bis ${lastYear}. Das Praktikum 2021 fiel in das Bachelorstudium in Teheran. Die beiden Stellen am KIT begannen gemeinsam im Juli 2025, während des Masterstudiums in Mailand. Die Stelle bei SAFE begann im August 2026 und dauert an.`,
     studies: { milan: "MSc, Mailand", tehran: "BSc, Teheran" },
     roles: [
@@ -78,7 +80,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Frankfurt am Main, Deutschland",
         responsibilities: [
           "Geo- und Umweltdaten in reproduzierbaren Python-Workflows verarbeiten.",
-          "Python-Pipeline zur Geokodierung von Unternehmensadressen entwickeln: Sie parst jede Adresse, bringt Kandidatenstandorte in eine Rangfolge und hält fest, warum ein Treffer übernommen oder offen gelassen wird.",
+          "Unternehmensadressen für die Geokodierung aufbereiten und Standortdaten prüfen.",
           "Unternehmensstandorte mit Umwelt- und Fernerkundungsdaten verknüpfen."
         ],
         focus: ["Python", "Geodaten-Engineering", "Umweltdaten", "Research Computing"],
@@ -128,6 +130,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
   it: {
     heading: "Esperienza",
     employedAs: "Inquadramento:",
+    months: "{n} mesi",
     axisLabel: (firstYear, lastYear) => `Asse temporale in scala, con una linea all’inizio di ogni anno dal ${firstYear} al ${lastYear}. Il tirocinio del 2021 si è svolto durante la laurea triennale a Teheran. I due incarichi al KIT sono iniziati insieme nel luglio 2025, durante la laurea magistrale a Milano. L’incarico presso SAFE è iniziato nell’agosto 2026 ed è in corso.`,
     studies: { milan: "MSc, Milano", tehran: "BSc, Teheran" },
     roles: [
@@ -140,7 +143,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
         location: "Francoforte sul Meno, Germania",
         responsibilities: [
           "Elaboro dati geospaziali e ambientali con workflow Python riproducibili.",
-          "Sviluppo una pipeline Python per il geocoding di indirizzi aziendali: analizza ogni indirizzo, ordina le posizioni candidate e registra perché una corrispondenza viene accettata o lasciata irrisolta.",
+          "Preparo indirizzi aziendali per il geocoding e verifico i dati di localizzazione.",
           "Collego sedi aziendali a dati ambientali e di telerilevamento."
         ],
         focus: ["Python", "Data engineering geospaziale", "Dati ambientali", "Research computing"],

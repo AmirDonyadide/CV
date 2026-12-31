@@ -1,5 +1,5 @@
-import { polygonPath, type XY } from "../../geometry/polygon.ts";
-import { arriving, leaving, leg, mix, type SceneModel } from "../progress.ts";
+import { polygonArea, polygonPath, type XY } from "../../geometry/polygon.ts";
+import { arriving, leaving, leg, mix, span, type SceneModel } from "../progress.ts";
 
 // 1B. One building whose outline carries six small offsets. Simplifying moves
 // every offset back onto the wall it sits on; the large recess is part of the
@@ -34,13 +34,21 @@ function offsetCorners(offset: Offset, amount: number): XY[] {
     : [[wx, offset.from], [wx + out, offset.from], [wx + out, offset.to], [wx, offset.to]];
 }
 
-/** The outline with its offsets at `amount` of their depth: 1 is the detailed outline, 0 the simplified one. */
-export function outlineAt(amount: number): XY[] {
+/**
+ * The outline with its offsets at `amount` of their depth: 1 is the detailed outline, 0 the simplified one. A list
+ * gives every offset its own amount, in the order the outline is walked.
+ */
+export function outlineAt(amount: number | readonly number[]): XY[] {
   return mainShape.flatMap((corner, wall) => {
-    const offset = offsets.find((item) => item.wall === wall);
-    return offset ? [corner, ...offsetCorners(offset, amount)] : [corner];
+    const index = offsets.findIndex((item) => item.wall === wall);
+    return index < 0 ? [corner] : [corner, ...offsetCorners(offsets[index], typeof amount === "number" ? amount : amount[index])];
   });
 }
+
+/** What is left of each offset while they collapse, one after another. */
+export const offsetAmounts = (apply: number) => offsets.map((_, index) => 1 - span(apply, index / offsets.length, (index + 0.8) / offsets.length));
+/** Corners of the outline: an offset that has reached its wall has none of its own any more. */
+export const cornersAt = (amounts: readonly number[]) => mainShape.length + 4 * amounts.filter((amount) => amount > 0).length;
 
 export const detailedOutline = outlineAt(1);
 export const detailedPath = polygonPath(detailedOutline);
@@ -54,22 +62,27 @@ export const offsetPatches = offsets.map((offset) => polygonPath(offsetCorners(o
 
 export const cornerCounts = { detailed: detailedOutline.length, simplified: mainShape.length, offsets: offsets.length };
 
+/** What the simplification does to the building's area, in percent: some offsets stood out from their walls, one was cut in. */
+export const simplifiedAreaChange = (polygonArea(mainShape) / polygonArea(detailedOutline) - 1) * 100;
+
 /** Stops: detailed boundary, read the instruction, identify small offsets, retain the main shape. */
 export const simplifyModel: SceneModel = (progress) => {
   const read = leg(progress, 0);
   const mark = leg(progress, 1);
   const apply = leg(progress, 2);
+  const amounts = offsetAmounts(apply);
   return {
     // The placeholder is gone before the instruction stands in its place.
     placeholder: { opacity: leaving(read) },
     prompt: { opacity: arriving(read) },
     operation: { opacity: mark },
-    outline: { d: polygonPath(outlineAt(1 - apply)) },
+    outline: { d: polygonPath(outlineAt(amounts)) },
     marks: { opacity: mark * (1 - apply) },
     previous: { opacity: mix(0, 0.9, apply) },
-    simplified: { opacity: apply },
-    "count-before": { opacity: leaving(apply) },
-    "count-after": { opacity: arriving(apply) },
+    // The result is drawn over the outline once every offset has gone, and its area is known only then.
+    simplified: { opacity: span(apply, 0.95, 1) },
+    corners: { text: String(cornersAt(amounts)) },
+    "area-after": { opacity: span(apply, 0.95, 1) },
     "key-offset": { "--lit": mark * (1 - apply) },
     "key-simplified": { "--lit": apply },
     "key-previous": { "--lit": apply },

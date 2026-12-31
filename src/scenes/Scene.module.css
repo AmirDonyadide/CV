@@ -44,6 +44,7 @@
 .tag,
 .key,
 .readout,
+.readings,
 .label,
 .step,
 .promptMark,
@@ -68,6 +69,7 @@
 .stage {
   position: relative;
   overflow: hidden;
+  aspect-ratio: var(--stage-ratio);
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
 }
@@ -371,6 +373,12 @@
   stroke-width: 1;
 }
 
+.readCell {
+  fill: none;
+  stroke: #f2f4f3;
+  stroke-width: 2;
+}
+
 .centreDot {
   stroke: #7c888e;
   stroke-width: 3;
@@ -445,6 +453,10 @@
 
 .labelAccent {
   color: var(--accent);
+}
+
+.labelFollowed {
+  color: var(--target);
 }
 
 /* A numbered label: the number always shows, the name only where the stage is wide enough for it. */
@@ -554,6 +566,32 @@
   align-items: center;
   gap: 0.5rem 1.4rem;
   padding-top: 0.8rem;
+  color: var(--muted);
+}
+
+/* What is measured in the drawing: the main number, and at most one more that says what it leaves open. */
+.readings {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.35rem 1.1rem;
+  margin-left: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.readings b {
+  font-weight: 400;
+}
+
+.readings .readout {
+  margin-left: 0;
+}
+
+/* It stands before the main number, so that number keeps the end of the line whether this one shows or not. */
+.support {
+  order: -1;
   color: var(--muted);
 }
 
@@ -1185,6 +1223,13 @@
   white-space: nowrap;
 }
 
+/* Below this width the parts of a wide drawing stand one below the other (narrowSceneSizes in scenes.registry.ts). */
+@container (max-width: 30.99875rem) {
+  .stage {
+    aspect-ratio: var(--stage-ratio-narrow, var(--stage-ratio));
+  }
+}
+
 @container (max-width: 30rem) {
   .labelName {
     display: none;
@@ -1203,8 +1248,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .readout {
+  .readout,
+  .readings {
     margin-left: 0;
+  }
+
+  .readings {
+    justify-content: flex-start;
+  }
+
+  .support {
+    order: 0;
   }
 
   .readout > span {

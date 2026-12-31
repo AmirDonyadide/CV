@@ -83,6 +83,9 @@ const slopeAt = (x: number, y: number) => {
   return hypot(heightAt(x + step, y) - heightAt(x - step, y), heightAt(x, y + step) - heightAt(x, y - step)) / (2 * step);
 };
 
+/** Slope of the drawn ground in the middle of a cell, in degrees. */
+export const slopeOf = ({ column, row }: Cell) => Math.round((Math.atan(slopeAt(xOf(column + 0.5), yOf(row + 0.5))) * 180) / Math.PI);
+
 /** The drawing rule behind the classes: steep ground scores higher, and a little more so high up. Made up for this picture. */
 function classOf(column: number, row: number): SusceptibilityClass {
   const [x, y] = [xOf(column + 0.5), yOf(row + 0.5)];

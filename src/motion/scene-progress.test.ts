@@ -8,6 +8,7 @@ import { reflowModel } from "../scenes/additional/reflow.model.ts";
 import { exposureModel } from "../scenes/landslide/exposure.model.ts";
 import { LAYERS_PREVIEW_PROGRESS, layersModel } from "../scenes/landslide/layers.model.ts";
 import { profileModel } from "../scenes/landslide/profile.model.ts";
+import { compareWalk, dashboardModel, inspectWalk, linkedWalk } from "../scenes/forecast/dashboard.model.ts";
 import { aggregateModel } from "../scenes/nl2map/aggregate.model.ts";
 import { REMOVE_PREVIEW_PROGRESS, removeModel } from "../scenes/nl2map/remove.model.ts";
 import { simplifyModel } from "../scenes/nl2map/simplify.model.ts";
@@ -15,8 +16,11 @@ import { NODE_ATTRIBUTE, nodeProps, paintFrame } from "../scenes/paint.ts";
 import {
   DRAW_DASH, DRAW_DASH_ARRAY, SCENE_STOPS, clampProgress, drawOffset, leg, nearestStop, span, type SceneFrame, type SceneModel,
 } from "../scenes/progress.ts";
+import { addressModel } from "../scenes/safe/address.model.ts";
+import { precisionModel } from "../scenes/safe/precision.model.ts";
+import { requestsModel } from "../scenes/safe/requests.model.ts";
 import { registerSceneController, sceneControllerFor, type SceneController } from "../scenes/sceneControllers.ts";
-import { homePreviews, sceneIds, sceneModules, type SceneId } from "../scenes/scenes.registry.ts";
+import { projectPreviews, sceneIds, sceneModules, type SceneId } from "../scenes/scenes.registry.ts";
 import { compareModel } from "../scenes/se4g/compare.model.ts";
 import { INDICATOR_PREVIEW_PROGRESS, indicatorModel } from "../scenes/se4g/indicator.model.ts";
 import { locateModel } from "../scenes/se4g/locate.model.ts";
@@ -25,6 +29,12 @@ import { activeStoryIndex, storyProgress } from "./storyProgress.ts";
 
 /** One progress function per scene. The record is exhaustive: a scene without a model does not compile. */
 const models: Record<SceneId, SceneModel> = {
+  "safe-address": addressModel(),
+  "safe-requests": requestsModel(),
+  "safe-precision": precisionModel(),
+  "forecast-linked": dashboardModel(linkedWalk, "en"),
+  "forecast-inspect": dashboardModel(inspectWalk, "en"),
+  "forecast-compare": dashboardModel(compareWalk, "en"),
   "nl2map-remove": removeModel,
   "nl2map-simplify": simplifyModel,
   "nl2map-aggregate": aggregateModel,
@@ -97,8 +107,8 @@ test("a drawn-on line is hidden at the start and complete at the end at any draw
   }
 });
 
-test("all thirteen scenes have a progress function", () => {
-  assert.equal(sceneIds.length, 13);
+test("all nineteen scenes have a progress function", () => {
+  assert.equal(sceneIds.length, 19);
   assert.deepEqual(new Set(Object.keys(models)), new Set(sceneIds));
 });
 
@@ -150,7 +160,7 @@ for (const id of sceneIds) {
 
 test("each scene is drawn by the module the registry names, loaded on its own", () => {
   const renderer = readFileSync(new URL("../scenes/SceneRenderer.tsx", import.meta.url), "utf8");
-  assert.equal(new Set(Object.values(sceneModules)).size, 13);
+  assert.equal(new Set(Object.values(sceneModules)).size, 19);
   for (const id of sceneIds) {
     const module = sceneModules[id];
     assert.ok(existsSync(new URL(`../scenes/${module}.tsx`, import.meta.url)), `${module}.tsx is missing`);
@@ -158,11 +168,11 @@ test("each scene is drawn by the module the registry names, loaded on its own", 
     assert.ok(renderer.includes(`"${id}": () => import("./${module}")`), `${id} is not loaded from ${module}`);
   }
   // No drawing is imported statically by the renderer, which every page loads.
-  assert.doesNotMatch(renderer, /^import .* from "\.\/(?:nl2map|se4g|landslide|additional)\//m);
+  assert.doesNotMatch(renderer, /^import .* from "\.\/(?:safe|forecast|nl2map|se4g|landslide|additional)\//m);
 });
 
 test("homepage previews show their scene's result", () => {
-  assert.deepEqual(homePreviews, { nl2map: "nl2map-remove", se4g: "se4g-indicator", landslide: "landslide-layers" });
+  assert.deepEqual(projectPreviews, { "safe-geocoding": "safe-address", "forecast-sites": "forecast-linked", nl2map: "nl2map-remove", se4g: "se4g-indicator", landslide: "landslide-layers" });
   for (const progress of [REMOVE_PREVIEW_PROGRESS, INDICATOR_PREVIEW_PROGRESS, LAYERS_PREVIEW_PROGRESS]) assert.equal(progress, 1);
 });
 
@@ -310,11 +320,11 @@ test("two texts that stand in the same place are never on screen together", () =
     ["nl2map-remove", ["placeholder", "prompt"]],
     ["nl2map-remove", ["count-before", "count-after"]],
     ["nl2map-simplify", ["placeholder", "prompt"]],
-    ["nl2map-simplify", ["count-before", "count-after"]],
     ["nl2map-aggregate", ["placeholder", "prompt"]],
     ["nl2map-aggregate", ["count-before", "count-after"]],
-    ["se4g-locate", ["view-region", "view-town"]],
+    ["se4g-locate", ["view-region", "view-town", "count"]],
     ["se4g-indicator", ["panel-idle", "panel-title"]],
+    ["landslide-layers", ["offset-reading", "score-reading"]],
     ["poliyoga-reflow", ["links", "menu"]],
     ["poliyoga-reflow", ["width-wide", "width-medium", "width-narrow"]],
   ];

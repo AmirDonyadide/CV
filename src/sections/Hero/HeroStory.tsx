@@ -68,7 +68,7 @@ export function HeroStory({ locale, onLocaleChange, mainRef, children }: HeroSto
             <div className={styles.stageShell} data-stage-shell>
               <HeroStage label={copy.illustration} initialProgress={initialProgress} />
             </div>
-            <HeroMetadata phases={copy.phases} scrollHint={copy.scrollHint} />
+            <HeroMetadata locale={locale} phases={copy.phases} detour={copy.detour} scrollHint={copy.scrollHint} />
           </div>
         </section>
         {children}

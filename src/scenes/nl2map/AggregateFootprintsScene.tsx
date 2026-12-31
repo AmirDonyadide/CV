@@ -1,9 +1,12 @@
 import { useId } from "react";
 import { aggregateCopy } from "../copy/nl2map-aggregate.copy";
+import { readings } from "../copy/readings.copy";
+import { formatChange } from "../../i18n/formatNumber";
+import { Reading, Readings } from "../Reading";
 import type { SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
-import { aggregateModel, gapArrows, gapPath, leftPath, mergedPath, rightPath } from "./aggregate.model";
+import { aggregateModel, mergedAreaChange, gapArrows, gapPath, leftPath, mergedPath, rightPath } from "./aggregate.model";
 import { PromptBar } from "./PromptBar";
 import { NL2MAP_ROTATION, NL2MAP_ROTATION_CENTRE } from "./remove.model";
 import styles from "../Scene.module.css";
@@ -31,10 +34,13 @@ export default function AggregateFootprintsScene(props: SceneProps) {
           <span className={styles.key}><i className={styles.swatch} />{labels.keyFootprint}</span>
           <span className={styles.key} {...bindHtml("key-gap")}><i className={`${styles.swatch} ${styles.swatchTarget}`} />{labels.keyGap}</span>
           <span className={styles.key} {...bindHtml("key-merged")}><i className={`${styles.swatch} ${styles.swatchResult}`} />{labels.keyMerged}</span>
-          <span className={styles.readout}>
-            <span {...bindHtml("count-before")}>{labels.countBefore}</span>
-            <span {...bindHtml("count-after")}>{labels.countAfter}</span>
-          </span>
+          <Readings>
+            <span className={styles.readout}>
+              <span {...bindHtml("count-before")}>{labels.countBefore}</span>
+              <span {...bindHtml("count-after")}>{labels.countAfter}</span>
+            </span>
+            <Reading support when="count-after" bindHtml={bindHtml} text={readings[props.locale].area} values={{ change: formatChange(mergedAreaChange, props.locale, 1) }} />
+          </Readings>
         </>
       )}
     >

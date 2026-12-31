@@ -2,10 +2,16 @@ import type { AdditionalProjectId } from "../sections/AdditionalWork/additionalW
 import type { ProjectSlug } from "../sections/SelectedWork/selectedWork.types";
 
 /**
- * The thirteen project illustrations. Ids are stable and independent of the
+ * The nineteen project illustrations. Ids are stable and independent of the
  * page language: they name DOM nodes, deep links and the scene controllers.
  */
 export const sceneIds = [
+  "safe-address",
+  "safe-requests",
+  "safe-precision",
+  "forecast-linked",
+  "forecast-inspect",
+  "forecast-compare",
   "nl2map-remove",
   "nl2map-simplify",
   "nl2map-aggregate",
@@ -25,19 +31,23 @@ export type SceneId = (typeof sceneIds)[number];
 
 /** Chapter order of each case study. The first chapter is the page's hero. */
 export const caseStudyChapters: Record<ProjectSlug, readonly [SceneId, SceneId, SceneId]> = {
+  "safe-geocoding": ["safe-address", "safe-requests", "safe-precision"],
+  "forecast-sites": ["forecast-linked", "forecast-inspect", "forecast-compare"],
   nl2map: ["nl2map-remove", "nl2map-simplify", "nl2map-aggregate"],
   se4g: ["se4g-locate", "se4g-compare", "se4g-indicator"],
   landslide: ["landslide-profile", "landslide-layers", "landslide-exposure"],
 };
 
-/** The one scene each featured project shows on the homepage. */
-export const homePreviews: Record<ProjectSlug, SceneId> = {
+/** The one scene a project with a case study is previewed by: on the homepage, if it stands there, and on the Projects page. */
+export const projectPreviews: Record<ProjectSlug, SceneId> = {
+  "safe-geocoding": "safe-address",
+  "forecast-sites": "forecast-linked",
   nl2map: "nl2map-remove",
   se4g: "se4g-indicator",
   landslide: "landslide-layers",
 };
 
-/** The scene of each Additional Work project. */
+/** The scene of each project that has no case study. */
 export const additionalScenes: Record<AdditionalProjectId, SceneId> = {
   landsat: "landsat-ndvi",
   layeralterator: "layeralterator-mask",
@@ -51,6 +61,12 @@ export const additionalScenes: Record<AdditionalProjectId, SceneId> = {
  * a case study by it, so the page's opening illustration arrives with the page.
  */
 export const sceneModules: Record<SceneId, string> = {
+  "safe-address": "safe/AddressDecisionScene",
+  "safe-requests": "safe/SharedRequestsScene",
+  "safe-precision": "safe/PrecisionScene",
+  "forecast-linked": "forecast/LinkedViewsScene",
+  "forecast-inspect": "forecast/InspectScene",
+  "forecast-compare": "forecast/CompareMetricsScene",
   "nl2map-remove": "nl2map/RemoveGarageScene",
   "nl2map-simplify": "nl2map/SimplifyFootprintScene",
   "nl2map-aggregate": "nl2map/AggregateFootprintsScene",
@@ -71,6 +87,12 @@ export const sceneAnchor = (id: SceneId) => `scene-${id}`;
 
 /** Width and height of each drawing, in its own units. The stage keeps this ratio before the drawing loads. */
 export const sceneSizes: Record<SceneId, readonly [width: number, height: number]> = {
+  "safe-address": [720, 440],
+  "safe-requests": [720, 440],
+  "safe-precision": [720, 440],
+  "forecast-linked": [720, 430],
+  "forecast-inspect": [720, 430],
+  "forecast-compare": [720, 430],
   "nl2map-remove": [720, 400],
   "nl2map-simplify": [720, 400],
   "nl2map-aggregate": [720, 400],
@@ -84,4 +106,17 @@ export const sceneSizes: Record<SceneId, readonly [width: number, height: number
   "layeralterator-mask": [720, 400],
   "poliyoga-reflow": [720, 440],
   "classifier-sort": [720, 380],
+};
+
+/**
+ * The same for a figure narrower than 31rem, of the drawings whose parts stand beside each other in a wide
+ * figure and below each other in a narrow one. The other drawings keep their proportions at every width.
+ */
+export const narrowSceneSizes: Partial<Record<SceneId, readonly [width: number, height: number]>> = {
+  "safe-address": [360, 585],
+  "safe-requests": [360, 570],
+  "safe-precision": [360, 500],
+  "forecast-linked": [360, 540],
+  "forecast-inspect": [360, 540],
+  "forecast-compare": [360, 540],
 };

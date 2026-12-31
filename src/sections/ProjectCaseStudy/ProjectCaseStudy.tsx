@@ -92,6 +92,9 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
   const sceneUi = sceneUiCopy[locale];
   // The first chapter is the page's hero; the other two follow in "How it works".
   const [heroScene, ...laterScenes] = caseStudyChapters[slug];
+  // Where data, method and results are those of the example, their headings carry the tag of the drawings.
+  const ofExample = project.demonstration ? <> <span className={styles.exampleTag}>{sceneUi.illustrative}</span></> : null;
+  const hasSources = project.links.length > 0;
   const scrollDriven = laterScenes.filter((id) => !handDriven.has(id));
   const wide = useMediaQuery(WIDE_LAYOUT_QUERY);
   // The first example is held in view while it plays, and the title column is held beside it for as long.
@@ -134,20 +137,22 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
               <h1 id="project-title" tabIndex={-1} itemProp="name">{project.title}</h1>
               <p className={styles.context}>{project.context}</p>
               <p className={styles.summary} itemProp="abstract">{project.summary}</p>
-              <div className={styles.heroLinks}>
-                {project.links.map((link, index) => (
-                  <a
-                    key={link.href}
-                    className={index === 0 ? styles.primaryAction : styles.textAction}
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>{link.label}<NewTabNote locale={locale} /></span>
-                    <Icon name="arrow-up-right" />
-                  </a>
-                ))}
-              </div>
+              {project.links.length > 0 ? (
+                <div className={styles.heroLinks}>
+                  {project.links.map((link, index) => (
+                    <a
+                      key={link.href}
+                      className={index === 0 && !link.ofOthers ? styles.primaryAction : styles.textAction}
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>{link.label}<NewTabNote locale={locale} /></span>
+                      <Icon name="arrow-up-right" />
+                    </a>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -176,7 +181,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
         <div className={styles.caseBody}>
           {/* What came out stands first, with its limits beside it: the rest of the page says how it came about. */}
           <section className={styles.results} aria-labelledby="output-title">
-            <h2 id="output-title" className={styles.sectionTitle}>{ui.results}</h2>
+            <h2 id="output-title" className={styles.sectionTitle}>{ui.results}{ofExample}</h2>
             <Finding finding={project.finding} />
             <ul className={styles.outputList}>
               {project.outputs.map((output) => <li key={output}>{output}</li>)}
@@ -188,7 +193,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             <div>
               <TextSection id="contribution" title={ui.contribution} paragraphs={project.contribution} />
               <section className={styles.stack} aria-labelledby="technology-title">
-                <h2 id="technology-title" className={styles.sectionTitle}>{ui.technology}</h2>
+                <h2 id="technology-title" className={styles.sectionTitle}>{project.technologiesLabel ?? ui.technology}</h2>
                 <p>{project.technologies.join(", ")}</p>
               </section>
             </div>
@@ -196,7 +201,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
 
           <div className={styles.dataMethod}>
             <section aria-labelledby="data-title">
-              <h2 id="data-title" className={styles.sectionTitle}>{ui.data}</h2>
+              <h2 id="data-title" className={styles.sectionTitle}>{ui.data}{ofExample}</h2>
               <dl className={styles.dataList}>
                 {project.data.map((item) => (
                   <div key={item.label}>
@@ -208,7 +213,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             </section>
 
             <section aria-labelledby="method-title">
-              <h2 id="method-title" className={styles.sectionTitle}>{ui.method}</h2>
+              <h2 id="method-title" className={styles.sectionTitle}>{ui.method}{ofExample}</h2>
               <ol className={styles.methodList}>
                 {project.method.map((step, index) => (
                   <li key={step.title}>
@@ -253,18 +258,22 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             </SceneScrollTrack>
           </section>
 
-          <section className={styles.linksSection} aria-labelledby="project-links-title">
-            <div>
-              <h2 id="project-links-title">{ui.projectLinks}</h2>
-              {project.links.map((link) => (
-                <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                  <span>{link.label}<NewTabNote locale={locale} /></span>
-                  <Icon name="arrow-up-right" />
-                </a>
-              ))}
-            </div>
+          {/* A project without sources has no heading for them. The section is then named by the way to the next one. */}
+          <section className={styles.linksSection} aria-labelledby={hasSources ? "project-links-title" : "next-project-title"} data-without-sources={hasSources ? undefined : ""}>
+            {hasSources ? (
+              <div>
+                <h2 id="project-links-title">{ui.projectLinks}</h2>
+                {project.links.map((link) => (
+                  <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+                    <span>{link.label}<NewTabNote locale={locale} /></span>
+                    <Icon name="arrow-up-right" />
+                  </a>
+                ))}
+                {project.linksNote ? <p>{project.linksNote}</p> : null}
+              </div>
+            ) : null}
             <a className={styles.nextProject} href={localizedHref(`/projects/${project.nextSlug}`, locale)}>
-              <span>{ui.nextProject}</span>
+              <span id="next-project-title">{ui.nextProject}</span>
               <strong data-long-word={hasLongWord(project.nextTitle) || undefined}>{project.nextTitle}</strong>
               <Icon name="arrow-right" />
             </a>

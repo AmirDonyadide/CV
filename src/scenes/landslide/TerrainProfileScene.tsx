@@ -1,10 +1,12 @@
-import { useId, type CSSProperties } from "react";
+import { useId, useMemo, type CSSProperties } from "react";
 import { profileCopy } from "../copy/landslide-profile.copy";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
 import type { SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
 import {
-  CHART, MAP, TRANSECT_Y, X_A, X_B, contourPaths, levelLines, profileAreaPath, profileModel, profilePath,
+  CHART, MAP, TRANSECT_Y, X_A, X_B, contourPaths, levelLines, profileAreaPath, profileModelIn, profilePath,
 } from "./profile.model";
 import styles from "../Scene.module.css";
 
@@ -17,7 +19,8 @@ export default function TerrainProfileScene(props: SceneProps) {
   const copy = profileCopy[props.locale];
   const { labels } = copy;
   const reveal = useId();
-  const scene = useScene({ id: "landslide-profile", model: profileModel, initialProgress: props.variant === "preview" ? 1 : 0 });
+  const model = useMemo(() => profileModelIn(props.locale), [props.locale]);
+  const scene = useScene({ id: "landslide-profile", model, initialProgress: props.variant === "preview" ? 1 : 0 });
   const { bind, bindHtml } = scene;
 
   return (
@@ -31,6 +34,10 @@ export default function TerrainProfileScene(props: SceneProps) {
           <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchLine}`} />{labels.keyTransect}</span>
           <span className={styles.key}><i className={styles.swatchPoint} />{labels.keySample}</span>
           <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchRule}`} />{labels.keyLevels}</span>
+          <Readings>
+            <Reading bindHtml={bindHtml} text={readings[props.locale].height} />
+            <Reading support bindHtml={bindHtml} text={readings[props.locale].along} />
+          </Readings>
         </>
       )}
     >

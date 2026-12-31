@@ -1,5 +1,7 @@
 import { useId, useMemo } from "react";
 import { locateCopy } from "../copy/se4g-locate.copy";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
 import { fillSceneCopy, type SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
@@ -28,10 +30,13 @@ export default function LocateVenueScene(props: SceneProps) {
         <>
           <span className={styles.key} {...bindHtml("key-extent")}><i className={`${styles.swatch} ${styles.swatchExtent}`} />{labels.keyExtent}</span>
           <span className={styles.key} {...bindHtml("key-marked")}><i className={`${styles.swatch} ${styles.swatchMarked}`} />{labels.keyMarked}</span>
-          <span className={styles.readout}>
-            <span {...bindHtml("view-region")}>{labels.viewRegion}</span>
-            <span {...bindHtml("view-town")}>{labels.viewTown}</span>
-          </span>
+          <Readings>
+            <span className={styles.readout}>
+              <span {...bindHtml("view-region")}>{labels.viewRegion}</span>
+              <span {...bindHtml("view-town")}>{labels.viewTown}</span>
+              <Reading when="count" bindHtml={bindHtml} text={readings[props.locale].intersecting} values={{ total: counts.total }} />
+            </span>
+          </Readings>
         </>
       )}
     >
@@ -42,7 +47,7 @@ export default function LocateVenueScene(props: SceneProps) {
           <g {...bind("boundaries")}><ValleyBoundaries /></g>
           <g {...bind("extent")}><ScenarioExtent hatchId={hatch} /></g>
           <ValleyBuildings />
-          <g {...bind("marked")}><MarkedBuildings ids={buildingsInExtent} /></g>
+          <MarkedBuildings ids={buildingsInExtent} bind={bind} />
           <g {...bind("other-venues")}>
             {otherVenues.map((at) => <VenueMark key={at.join("-")} at={at} arm={VENUE_ARM * 0.8} quiet />)}
           </g>

@@ -1,0 +1,107 @@
+/* Drawings that are made of a record, a table or a chart beside a map. Their parts stand beside each other in a
+   wide figure and below each other in a narrow one, and their text grows with the figure but never gets smaller
+   than the site's smallest label. */
+
+.panel {
+  position: absolute;
+  inset: 0;
+  color: #c4cbce;
+  font-family: "Manrope", "Helvetica Neue", sans-serif;
+  font-size: max(var(--label-size), 1.74cqi);
+  line-height: 1.35;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.mono {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, "Cascadia Mono", monospace;
+  font-size: max(var(--label-size), 1.58cqi);
+}
+
+/* The name of a block, and the one number that belongs to it at the other end of the line. */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.number {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Several texts that take turns in one place. */
+.turns {
+  display: grid;
+}
+
+.turns > * {
+  grid-area: 1 / 1;
+}
+
+/* A block steps back in colour and not in opacity, so its text can still be read. */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .stepsBack {
+    color: color-mix(in srgb, #dfe6e8 calc(var(--lit, 1) * 100%), var(--faded));
+  }
+}
+
+/* A map that keeps its proportions and is cut at the top and bottom where its place is lower than that. */
+.mapCell {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+}
+
+.canvas > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.canvas svg :is(path, rect, circle, line) {
+  vector-effect: non-scaling-stroke;
+}
+
+.place {
+  position: absolute;
+  top: calc(var(--y) * 1%);
+  left: calc(var(--x) * 1%);
+  white-space: nowrap;
+  color: var(--muted);
+  transform: translate(-50%, -50%);
+  text-shadow: 0 0 2px #0b0d0f, 0 0 4px #0b0d0f, 0 0 7px #0b0d0f;
+}
+
+/* The number of a candidate: a tag on its outline, and not a pin on a place. */
+.badge {
+  display: grid;
+  min-width: 1.6em;
+  height: 1.6em;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: #0b0d0f;
+  color: #c4cbce;
+}
+
+.badge[data-chosen="yes"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}

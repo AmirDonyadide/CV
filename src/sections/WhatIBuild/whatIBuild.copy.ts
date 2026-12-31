@@ -17,7 +17,7 @@ export interface WhatIBuildStage {
   invitation?: string;
 }
 
-/** Texts around the drawing. `{column}`, `{row}` and `{class}` are filled in for the selected cell. */
+/** Texts around the drawing. `{column}`, `{row}`, `{slope}` and `{class}` are filled in for the selected cell. */
 export interface ValleyCopy {
   /** What the drawing shows, for a reader who cannot see it. */
   description: string;
@@ -31,6 +31,8 @@ export interface ValleyCopy {
   /** Name of the marked cell until it has a class. */
   cell: string;
   className: string;
+  /** Second line of that label: where the cell lies, and the input its class depends on most. */
+  input: string;
   hint: string;
   keyboardHint: string;
   /** Names of the two controls that move the marked cell. */
@@ -59,11 +61,12 @@ export const whatIBuildCopy: Record<Locale, WhatIBuildCopy> = {
       higher: "higher",
       cell: "One cell",
       className: "Class {class} of 4",
+      input: "Column {column}, row {row}, slope {slope}°",
       hint: "Click, tap or use the arrow keys to select a cell.",
       keyboardHint: "The arrow keys move the cell. Esc returns to the page.",
       westToEast: "Selected cell, west to east",
       northToSouth: "Selected cell, north to south",
-      position: "Column {column}, row {row}: illustrative class {class} of 4",
+      position: "Column {column}, row {row}: slope {slope}°, illustrative class {class} of 4",
     },
   },
   de: {
@@ -85,11 +88,12 @@ export const whatIBuildCopy: Record<Locale, WhatIBuildCopy> = {
       higher: "höher",
       cell: "Eine Zelle",
       className: "Klasse {class} von 4",
+      input: "Spalte {column}, Zeile {row}, Neigung {slope}°",
       hint: "Zelle anklicken, antippen oder mit den Pfeiltasten auswählen.",
       keyboardHint: "Die Pfeiltasten bewegen die Zelle. Esc führt zurück zur Seite.",
       westToEast: "Ausgewählte Zelle, von West nach Ost",
       northToSouth: "Ausgewählte Zelle, von Nord nach Süd",
-      position: "Spalte {column}, Zeile {row}: illustrative Klasse {class} von 4",
+      position: "Spalte {column}, Zeile {row}: Hangneigung {slope}°, illustrative Klasse {class} von 4",
     },
   },
   it: {
@@ -111,11 +115,12 @@ export const whatIBuildCopy: Record<Locale, WhatIBuildCopy> = {
       higher: "maggiore",
       cell: "Una cella",
       className: "Classe {class} su 4",
+      input: "Colonna {column}, riga {row}, pendenza {slope}°",
       hint: "Seleziona una cella con un clic, un tocco o i tasti freccia.",
       keyboardHint: "I tasti freccia spostano la cella. Esc riporta alla pagina.",
       westToEast: "Cella selezionata, da ovest a est",
       northToSouth: "Cella selezionata, da nord a sud",
-      position: "Colonna {column}, riga {row}: classe illustrativa {class} su 4",
+      position: "Colonna {column}, riga {row}: pendenza {slope}°, classe illustrativa {class} su 4",
     },
   },
 };

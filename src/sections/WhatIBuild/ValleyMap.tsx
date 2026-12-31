@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { fillCellText, type ValleyCopy } from "./whatIBuild.copy";
 import { SPREAD, groundAt, isMap, viewAt } from "./valley.camera";
-import { COLUMNS, FOLLOWED_CELL, ROWS, cellAt, cellBeside, classAt, type Cell } from "./valley.geometry";
+import { COLUMNS, FOLLOWED_CELL, ROWS, cellAt, cellBeside, classAt, slopeOf, type Cell } from "./valley.geometry";
 import { BLEED, CLASS_COLOURS, cssColour, paintValley } from "./valley.paint";
 import styles from "./WhatIBuild.module.css";
 
@@ -29,7 +29,7 @@ const LABEL = { away: 26, least: 5, edge: 4 } as const;
 /** Pixels a finger may move between touching and letting go and still have tapped. */
 const TAP = 8;
 
-const classValues = (cell: Cell) => ({ class: classAt(cell), column: cell.column + 1, row: cell.row + 1 });
+const classValues = (cell: Cell) => ({ class: classAt(cell), slope: slopeOf(cell), column: cell.column + 1, row: cell.row + 1 });
 
 /**
  * The valley and the cell that is followed through it. The picture is painted outside React, for every place
@@ -105,7 +105,8 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
     return () => observer.disconnect();
   }, [paint]);
 
-  const labelText = classed ? fillCellText(copy.className, classValues(cell)) : copy.cell;
+  // The class stands first and the input it depends on most below it: both belong to the one marked cell.
+  const labelText = fillCellText(`${classed ? copy.className : copy.cell}\n${copy.input}`, classValues(cell));
   useLayoutEffect(() => {
     picture.current.cell = cell;
     paint();

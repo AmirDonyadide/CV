@@ -1,10 +1,12 @@
 import { useId } from "react";
 import { layersCopy } from "../copy/landslide-layers.copy";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
 import type { SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
 import {
-  LAYERS_PREVIEW_PROGRESS, builtPath, cornerMarks, forestPath, higherClassPath, landmark, layersModel,
+  LAYERS_PREVIEW_PROGRESS, builtPath, cellCount, cornerMarks, forestPath, higherCells, higherClassPath, landmark, layersModel,
   middleClassPath, planeOutline, slopePath, terrainPath,
 } from "./layers.model";
 import styles from "../Scene.module.css";
@@ -44,6 +46,12 @@ export default function AlignLayersScene(props: SceneProps) {
             <span className={styles.keyPart}><i className={`${styles.swatch} ${styles.swatchSmall} ${styles.swatchScoreMiddle}`} />{labels.keyMiddle}</span>
             <span className={styles.keyPart}><i className={`${styles.swatch} ${styles.swatchSmall} ${styles.swatchTarget}`} />{labels.keyHigher}</span>
           </span>
+          <Readings>
+            <span className={styles.readout}>
+              <Reading when="offset-reading" bindHtml={bindHtml} text={readings[props.locale].offset} />
+              <Reading when="score-reading" bindHtml={bindHtml} text={readings[props.locale].higher} values={{ n: higherCells, total: cellCount }} />
+            </span>
+          </Readings>
         </>
       )}
     >

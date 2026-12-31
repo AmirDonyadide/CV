@@ -1,6 +1,8 @@
 import { useId, useMemo, type CSSProperties } from "react";
 import { formatNumber } from "../../i18n/formatNumber";
 import { ndviCopy } from "../copy/landsat-ndvi.copy";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
 import { fillSceneCopy, type SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
@@ -54,6 +56,9 @@ export default function NdviScene(props: SceneProps) {
           <span className={styles.key} {...bindHtml("key-followed")}><i className={`${styles.swatch} ${styles.swatchSmall} ${styles.swatchFollowed}`} />{labels.keyFollowed}</span>
           <span className={styles.key} {...bindHtml("key-gaps")}><i className={`${styles.swatch} ${styles.swatchSmall} ${styles.swatchNoData}`} />{labels.keyMissing}</span>
           <span className={styles.key} {...bindHtml("key-gaps")}><i className={`${styles.swatch} ${styles.swatchSmall} ${styles.swatchUndefined}`} />{labels.keyUndefined}</span>
+          <Readings>
+            <Reading when="indexed-reading" bindHtml={bindHtml} text={readings[locale].indexed} values={{ total: indexCells.length }} />
+          </Readings>
         </>
       )}
     >
@@ -110,6 +115,12 @@ export default function NdviScene(props: SceneProps) {
       <span className={styles.label} style={at(NDVI_GRID.left[0], 24)}>{labels.red}</span>
       <span className={styles.label} style={at(NDVI_GRID.left[1], 24)}>{labels.nir}</span>
       <span className={`${styles.label} ${styles.labelResult}`} style={at(NDVI_GRID.left[2], 24)}>{labels.index}</span>
+      {/* The followed cell's value in each grid, at the end of the grid's name. */}
+      {[followedCell.red, followedCell.nir, followedIndex].map((value, grid) => (
+        <span key={NDVI_GRID.left[grid]} className={`${styles.label} ${styles.labelEnd}`} style={at(NDVI_GRID.left[grid] + GRID_SPAN, 24)}>
+          <span className={styles.labelFollowed} {...bindHtml("followed")}>{formatNumber(value, locale, 2)}</span>
+        </span>
+      ))}
     </SceneFigure>
   );
 }

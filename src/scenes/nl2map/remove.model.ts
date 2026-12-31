@@ -1,4 +1,4 @@
-import { polygonPath, type XY } from "../../geometry/polygon.ts";
+import { polygonArea, polygonPath, type XY } from "../../geometry/polygon.ts";
 import { arriving, leaving, leg, type SceneModel } from "../progress.ts";
 
 // 1A. Three houses and one detached garage on an invented street. Nothing here
@@ -42,6 +42,12 @@ export const lotLines = "M-80 64H244M268 64H800M468 64V316";
 
 export const housePaths = houses.map((house) => ({ id: house.id, d: polygonPath(house.outline) }));
 export const garagePath = polygonPath(garage);
+
+/** What the removal takes from the drawn building area, in percent: below zero. */
+export const removedAreaChange = (() => {
+  const before = [...houses.map((house) => house.outline), garage].reduce((sum, outline) => sum + polygonArea(outline), 0);
+  return (-polygonArea(garage) / before) * 100;
+})();
 
 /** Progress of the homepage preview: the result, with the removed outline still dashed in. */
 export const REMOVE_PREVIEW_PROGRESS = 1;

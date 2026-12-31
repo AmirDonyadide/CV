@@ -1,6 +1,8 @@
 import { useId, useMemo, type CSSProperties } from "react";
 import { indicatorCopy } from "../copy/se4g-indicator.copy";
 import { DRAW_DASH_ARRAY } from "../progress";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
 import { fillSceneCopy, type SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
@@ -45,6 +47,9 @@ export default function LinkIndicatorScene(props: SceneProps) {
           <span className={styles.key} {...bindHtml("key-selection")}><i className={`${styles.swatch} ${styles.swatchAccent}`} />{labels.keySelection}</span>
           <span className={styles.key} {...bindHtml("key-linked")}><i className={`${styles.swatch} ${styles.swatchMarked}`} />{labels.keyLinked}</span>
           <span className={styles.key}><span className={styles.swatchCells}><i /><i /><i /></span>{labels.keyScenarios}</span>
+          <Readings>
+            <Reading when="linked" bindHtml={bindHtml} text={readings[props.locale].selected} values={{ n: municipalityBuildings.length }} />
+          </Readings>
         </>
       )}
     >

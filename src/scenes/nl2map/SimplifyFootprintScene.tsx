@@ -1,11 +1,14 @@
 import { useId } from "react";
 import { simplifyCopy } from "../copy/nl2map-simplify.copy";
+import { readings } from "../copy/readings.copy";
+import { formatChange } from "../../i18n/formatNumber";
+import { Reading, Readings } from "../Reading";
 import type { SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
 import { PromptBar } from "./PromptBar";
 import { NL2MAP_ROTATION, NL2MAP_ROTATION_CENTRE } from "./remove.model";
-import { detailedPath, offsetMarks, offsetPatches, simplifiedPath, simplifyModel } from "./simplify.model";
+import { detailedPath, offsetMarks, offsetPatches, simplifiedPath, simplifiedAreaChange, simplifyModel } from "./simplify.model";
 import styles from "../Scene.module.css";
 
 const mapTurn = `rotate(${NL2MAP_ROTATION} ${NL2MAP_ROTATION_CENTRE[0]} ${NL2MAP_ROTATION_CENTRE[1]})`;
@@ -32,10 +35,10 @@ export default function SimplifyFootprintScene(props: SceneProps) {
           <span className={styles.key} {...bindHtml("key-offset")}><i className={`${styles.swatch} ${styles.swatchTarget}`} />{labels.keyOffset}</span>
           <span className={styles.key} {...bindHtml("key-simplified")}><i className={`${styles.swatch} ${styles.swatchResult}`} />{labels.keySimplified}</span>
           <span className={styles.key} {...bindHtml("key-previous")}><i className={`${styles.swatch} ${styles.swatchGhost}`} />{labels.keyPrevious}</span>
-          <span className={styles.readout}>
-            <span {...bindHtml("count-before")}>{labels.countBefore}</span>
-            <span {...bindHtml("count-after")}>{labels.countAfter}</span>
-          </span>
+          <Readings>
+            <Reading bindHtml={bindHtml} text={readings[props.locale].corners} />
+            <Reading support when="area-after" bindHtml={bindHtml} text={readings[props.locale].area} values={{ change: formatChange(simplifiedAreaChange, props.locale, 1) }} />
+          </Readings>
         </>
       )}
     >

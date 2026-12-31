@@ -104,6 +104,11 @@ export default function ClassifierScene(props: SceneProps) {
       </span>
       <span className={`${styles.label} ${styles.labelInk}`} style={at(groupBoxes.car.x + 16, groupBoxes.car.y + 18)}>{labels.car}</span>
       <span className={`${styles.label} ${styles.labelInk}`} style={at(groupBoxes["not-car"].x + 16, groupBoxes["not-car"].y + 18)}>{labels.notCar}</span>
+      {(["car", "not-car"] as const).map((group) => (
+        <span key={group} className={`${styles.label} ${styles.labelEnd} ${styles.labelInk}`} style={at(groupBoxes[group].x + groupBoxes[group].width - 16, groupBoxes[group].y + 18)}>
+          <span {...bindHtml(`count-${group}`)} />
+        </span>
+      ))}
     </SceneFigure>
   );
 }

@@ -10,7 +10,7 @@ import {
 } from "../../motion/scrollTrack";
 import { activeStoryIndex, storyProgress } from "../../motion/storyProgress";
 import { SCENE_BOUND_EVENT, SCENE_READY_EVENT, registerReachableScene, registerSceneScrollDriver } from "../../scenes/sceneControllers";
-import { homePreviews } from "../../scenes/scenes.registry";
+import { projectPreviews } from "../../scenes/scenes.registry";
 import type { ProjectSlug } from "./selectedWork.types";
 
 interface UseSelectedWorkTimelineOptions {
@@ -44,7 +44,7 @@ const READING_LINE = 0.52;
  * step while it fades in, plays through the rest, and rests on its result.
  */
 const PLAY_FROM = 0.08;
-const PLAY_TO = 0.84;
+const PLAY_TO = 0.78;
 
 export function useSelectedWorkTimeline({
   sectionRef, layout, reducedMotion, onStageChange, onStoryProgress,
@@ -255,7 +255,7 @@ export function useSelectedWorkTimeline({
         bindStaged();
         section.addEventListener(SCENE_READY_EVENT, bindStaged);
         // The stage mounts one illustration at a time; the page can be taken to any of the three.
-        const forgetReachable = scenes.map((slot, index) => registerReachableScene(homePreviews[slot.dataset.projectScene as ProjectSlug], "preview", {
+        const forgetReachable = scenes.map((slot, index) => registerReachableScene(projectPreviews[slot.dataset.projectScene as ProjectSlug], "preview", {
           scrollToProgress: (progress, behavior = "smooth") => scrollPageTo(storyOffset(index, progress), behavior),
         }));
 

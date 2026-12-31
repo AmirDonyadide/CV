@@ -45,6 +45,10 @@ export const maskCounts = {
   unchanged: rasterCells.filter((cell) => !cell.selected).length,
 };
 
+/** One selected cell to read before and after the change. It stands in the middle of the polygon. */
+export const readCell = rasterCells.filter((cell) => cell.selected)
+  .reduce((nearest, cell) => (Math.hypot(cell.centre[0] - 380, cell.centre[1] - 190) < Math.hypot(nearest.centre[0] - 380, nearest.centre[1] - 190) ? cell : nearest));
+
 const shade = (from: readonly number[], to: readonly number[], t: number) =>
   `rgb(${from.map((value, index) => Math.round(value + (to[index] - value) * Math.min(1, Math.max(0, t)))).join(" ")})`;
 /** A fraction as brightness. */
@@ -72,5 +76,9 @@ export const maskModel: SceneModel = (progress) => {
     "key-selected": { "--lit": select },
     "key-changed": { "--lit": apply },
     count: { opacity: apply },
+    "cell-mark": { opacity: select },
+    // The cell has the value it was given or the changed one, and none in between.
+    "cell-before": { opacity: select > 0.5 && apply <= 0.5 ? 1 : 0 },
+    "cell-after": { opacity: apply > 0.5 ? 1 : 0 },
   };
 };

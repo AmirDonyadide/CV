@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { REDUCED_MOTION_QUERY } from "../../motion/layoutMode";
+import { readings } from "../copy/readings.copy";
 import { compareCopy } from "../copy/se4g-compare.copy";
+import { Reading, Readings } from "../Reading";
 import { sceneControllerFor, sceneScrollDriverFor } from "../sceneControllers";
 import { SCENE_STOPS, type StopIndex } from "../progress";
 import type { SceneProps } from "../scene.types";
@@ -11,7 +13,7 @@ import { useScene } from "../useScene";
 import { COMPARE_OPENING_STOP, DIVIDER_STOPS, compareModel, dividerAt, progressAtDivider } from "./compare.model";
 import { VENUE_ARM } from "./locate.model";
 import { ExtentHatch, MarkedBuildings, ScenarioExtent, ValleyBuildings, ValleyGround, VenueMark } from "./ValleyParts";
-import { VALLEY_SIZE, buildingsInExtent, townView, venue, viewTransform } from "./valley.geometry";
+import { VALLEY_SIZE, buildingsInExtent, municipalityBuildings, townView, venue, viewTransform } from "./valley.geometry";
 import styles from "../Scene.module.css";
 
 const town = viewTransform(townView);
@@ -119,6 +121,10 @@ export default function CompareLayersScene(props: SceneProps) {
           <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchExtent}`} />{labels.keyExtent}</span>
           <span className={styles.key}><i className={`${styles.swatch} ${styles.swatchMarked}`} />{labels.keyMarked}</span>
           {full ? <DragHint locale={props.locale} /> : null}
+          <Readings>
+            <Reading bindHtml={bindHtml} text={readings[props.locale].shown} />
+            <Reading support bindHtml={bindHtml} text={readings[props.locale].sameMarked} values={{ n: buildingsInExtent.length, total: municipalityBuildings.length }} />
+          </Readings>
         </>
       )}
       // The divider for a keyboard and a screen reader: a slider laid over the drawing.

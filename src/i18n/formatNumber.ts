@@ -13,3 +13,7 @@ export function formatNumber(value: number, locale: Locale, fractionDigits = 0):
     .format(value)
     .replace("-", "−");
 }
+
+/** A change with its sign: "+3.8", "−2.8". */
+export const formatChange = (value: number, locale: Locale, fractionDigits = 0): string =>
+  `${value > 0 ? "+" : ""}${formatNumber(value, locale, fractionDigits)}`;

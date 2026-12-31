@@ -1,6 +1,6 @@
-import type { flagshipSlugs } from "../../data/projects";
+import type { caseStudySlugs } from "../../data/projects";
 
-export type ProjectSlug = (typeof flagshipSlugs)[number];
+export type ProjectSlug = (typeof caseStudySlugs)[number];
 
 export interface ProjectEvidenceLink {
   label: string;
@@ -15,6 +15,8 @@ export interface FlagshipProject {
   summary: string;
   role: string;
   technologies: string[];
+  /** Heads that list where it names kinds of work and not tools. */
+  technologiesLabel?: string;
   /** The one checked fact of the project that a reader should not miss. */
   finding: string;
   evidenceLinks: ProjectEvidenceLink[];
@@ -27,11 +29,10 @@ export interface SelectedWorkCopy {
   caseStudyCta: string;
   /** Leads to the page with every project. `{count}` is filled in. */
   allProjects: string;
-  /** Stands under that link, with the `{names}` of the projects that are found there only. */
-  furtherProjects: string;
   fields: {
     role: string;
     technologies: string;
   };
+  /** Every project with a case study, in the order of the inventory (src/data/projects.ts). The homepage shows the first three. */
   projects: FlagshipProject[];
 }

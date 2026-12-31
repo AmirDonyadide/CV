@@ -10,7 +10,7 @@ import { experienceCopy } from "../Experience/experience.copy";
 import { heroCopy } from "../Hero/hero.copy";
 import type { Locale } from "../Hero/hero.types";
 import { journeyCopy } from "../Journey/journey.copy";
-import { selectedWorkCopy } from "../SelectedWork/selectedWork.copy";
+import { homepageProjects } from "../SelectedWork/selectedWork.copy";
 import { technicalStackCopy } from "../TechnicalStack/technicalStack.copy";
 import { quickCvCopy } from "./quickCv.copy";
 import styles from "./QuickCV.module.css";
@@ -29,7 +29,6 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
   const experience = experienceCopy[locale];
   const journey = journeyCopy[locale];
   const stack = technicalStackCopy[locale];
-  const selectedWork = selectedWorkCopy[locale];
   const contact = contactCopy[locale];
   const currentRole = experience.roles[0];
 
@@ -154,7 +153,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
             <h2 className={styles.eyebrow} id="quick-cv-projects">{ui.selectedProjects}</h2>
           </div>
           <div className={styles.projectList}>
-            {selectedWork.projects.map((project) => (
+            {homepageProjects(locale).map((project) => (
               <a className={styles.projectLink} href={localizedHref(`/projects/${project.slug}`, locale)} key={project.slug}>
                 <h3>{project.shortTitle}<Icon className={styles.arrow} name="arrow-right" /></h3>
                 <span className={styles.projectTitle}>{project.title}</span>

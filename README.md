@@ -20,15 +20,15 @@ a page with every project, and flagship project case studies.
   it while a part of the section is held; with reduced motion its three steps are
   chosen with buttons.
 - Scroll-driven Selected Work sequence with one illustrated example and a technical
-  summary each for NL2MAP, SE4G, and landslide susceptibility mapping. The text of
+  summary each for the SAFE Geocoding Pipeline, FORECAST-sites and NL2MAP. The text of
   the project in view is held beside the stage while scroll plays its illustration.
-- One Projects page at `/projects/` with all seven projects: a list to scan, then each
-  project with its drawing. The three flagship projects lead on to their case studies; the
+- One Projects page at `/projects/` with all nine projects: a list to scan, then each
+  project with its drawing. The first five lead on to their case studies; the
   other four are shown by one example with step buttons, and their repository where it is
   public. Selected Work ends with the way there, and its number comes from
   `src/data/projects.ts`. Old links to `#additional-work` lead to that place.
-- Dedicated case studies at `/projects/nl2map`, `/projects/se4g`, and
-  `/projects/landslide`, with route-specific metadata and direct static-host entry pages.
+- Dedicated case studies at `/projects/safe-geocoding`, `/projects/forecast-sites`,
+  `/projects/nl2map`, `/projects/se4g`, and `/projects/landslide`, with route-specific metadata and direct static-host entry pages.
 - Experience beside a time axis drawn to scale, with a line for every year from 2018 to 2027
   and on with the calendar: each job is as long as it lasted, jobs held together stand side by
   side, the current one ends today, and the degrees they fell into stand next to them. A job is
@@ -59,7 +59,7 @@ a page with every project, and flagship project case studies.
 - The Hero's name and actions stand in the HTML itself and are painted before any
   script runs; its scene is drawn with the first render. Later timelines
   initialize only near their sections.
-- Thirteen illustrated examples in place of project imagery: three per case
+- Nineteen illustrated examples in place of project imagery: three per case
   study (the first is the page's hero) and one for each of the other four projects.
   Each is an original inline-SVG drawing of invented geometry with four named
   steps, a key, and a note on what is invented and what the project verified.
@@ -127,14 +127,17 @@ a page with every project, and flagship project case studies.
   `SelectedWork/selectedWork.copy.ts` and, for the projects without a case study, from
   `src/sections/AdditionalWork/additionalWork.copy.ts`.
 - `src/scenes/` contains the illustrated examples. `scenes.registry.ts` lists the
-  thirteen scene ids, their chapter order and their modules; each scene has a
+  nineteen scene ids, their chapter order and their modules; each scene has a
   model (`*.model.ts`, a pure function from one progress value in [0, 1] to
   the drawing's attributes, with stops at 0, 1/3, 2/3 and 1), a drawing
   (`*Scene.tsx`) and its text in `copy/`. `useScene.ts` paints a model's frame
   straight to the DOM and `sceneControllers.ts` exposes `setProgress` for each
   mounted scene; `SceneRenderer.tsx` loads each drawing as its own chunk.
   `SceneScrollTrack.tsx` binds the scenes inside it to the scroll position and
-  holds them in view; `nl2map/SplitMapFigure.tsx` is the before-and-after figure
+  holds them in view; `Reading.tsx` prints what a model measures in its drawing, worded in
+  `copy/readings.copy.ts`, and `SceneInspector.tsx` lets a visitor hold a drawing at a choice
+  of their own. The dashboard of `forecast/` and the records of `safe/` are invented and
+  computed in the page; `nl2map/SplitMapFigure.tsx` is the before-and-after figure
   and `useDividerDrag.ts` the pointer handling it shares with the layer comparison.
 - `src/sections/TechnicalStack/` contains the skill index: which project uses which tool.
 - `src/sections/Contact/` contains the calm final contact composition.

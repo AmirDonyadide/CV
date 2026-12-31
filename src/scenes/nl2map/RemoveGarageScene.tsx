@@ -1,13 +1,16 @@
 import { useId } from "react";
 import { linePath } from "../../geometry/polygon";
+import { formatChange } from "../../i18n/formatNumber";
 import { removeCopy } from "../copy/nl2map-remove.copy";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
 import type { SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
 import { PromptBar } from "./PromptBar";
 import {
   NL2MAP_ROTATION, NL2MAP_ROTATION_CENTRE, REMOVE_PREVIEW_PROGRESS,
-  garageBrackets, garageLink, garagePath, housePaths, lotLines, removeModel, streetLines,
+  garageBrackets, garageLink, garagePath, housePaths, lotLines, removeModel, removedAreaChange, streetLines,
 } from "./remove.model";
 import styles from "../Scene.module.css";
 
@@ -39,10 +42,13 @@ export default function RemoveGarageScene(props: SceneProps) {
           <span className={styles.key}><i className={styles.swatch} />{labels.keyFootprint}</span>
           <span className={styles.key} {...bindHtml("key-target")}><i className={`${styles.swatch} ${styles.swatchTarget}`} />{labels.keyTarget}</span>
           <span className={styles.key} {...bindHtml("key-removed")}><i className={`${styles.swatch} ${styles.swatchGhost}`} />{labels.keyRemoved}</span>
-          <span className={styles.readout}>
-            <span {...bindHtml("count-before")}>{labels.countBefore}</span>
-            <span {...bindHtml("count-after")}>{labels.countAfter}</span>
-          </span>
+          <Readings>
+            <span className={styles.readout}>
+              <span {...bindHtml("count-before")}>{labels.countBefore}</span>
+              <span {...bindHtml("count-after")}>{labels.countAfter}</span>
+            </span>
+            <Reading support when="count-after" bindHtml={bindHtml} text={readings[props.locale].area} values={{ change: formatChange(removedAreaChange, props.locale, 1) }} />
+          </Readings>
         </>
       )}
     >

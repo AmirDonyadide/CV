@@ -203,6 +203,13 @@ export function tileAt(index: number, progress: number): { x: number; y: number;
   return along(route, mix(start, end, local));
 }
 
+/** How many examples of a group have come to rest in it. */
+export const arrivedIn = (group: ExampleGroup, progress: number) => examples.filter((example, index) => {
+  if (example.group !== group) return false;
+  const [tile, target] = [tileAt(index, progress), targetOf(index)];
+  return Math.hypot(tile.x - target[0], tile.y - target[1]) < 0.5;
+}).length;
+
 /** Stops: four examples, through the classifier, two paths, two groups. */
 export const classifierModel: SceneModel = (progress) => {
   const line = leg(progress, 0);
@@ -215,6 +222,8 @@ export const classifierModel: SceneModel = (progress) => {
     // The examples' name recedes a little once they have left their starting places. It can still be read.
     "label-examples": { opacity: 1 - 0.16 * line },
     "key-groups": { "--lit": settle },
+    "count-car": { text: String(arrivedIn("car", progress)) },
+    "count-not-car": { text: String(arrivedIn("not-car", progress)) },
   };
   examples.forEach((example, index) => {
     const tile = tileAt(index, progress);

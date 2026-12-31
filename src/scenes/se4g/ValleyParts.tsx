@@ -35,12 +35,12 @@ export function ValleyBuildings() {
   return <>{valleyPaths.buildings.map((item) => <path key={item.id} className={styles.bodyQuiet} d={item.d} />)}</>;
 }
 
-/** The buildings a scene marks: amber, with a heavier outline and a centre dot as a second cue. */
-export function MarkedBuildings({ ids }: { ids: readonly string[] }) {
+/** The buildings a scene marks: amber, with a heavier outline and a centre dot as a second cue. `bind` lets the scene mark them one by one. */
+export function MarkedBuildings({ ids, bind }: { ids: readonly string[]; bind?: (key: string) => Record<string, unknown> }) {
   return (
     <>
       {buildings.filter((item) => ids.includes(item.id)).map((item) => (
-        <g key={item.id}>
+        <g key={item.id} {...bind?.(`marked-${item.id}`)}>
           <path className={styles.marked} d={valleyPaths.buildings.find((path) => path.id === item.id)?.d} />
           <circle className={styles.targetFill} cx={item.centre[0]} cy={item.centre[1]} r="1.6" />
         </g>

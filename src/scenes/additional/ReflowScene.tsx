@@ -1,5 +1,7 @@
 import { Icon } from "../../components/icons/Icon";
 import { reflowCopy, reflowNames } from "../copy/poliyoga-reflow.copy";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
 import type { SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
@@ -22,11 +24,14 @@ export default function ReflowScene(props: SceneProps) {
       aside={(
         <>
           <span className={styles.key} {...bindHtml("key-cards")}><i className={`${styles.swatch} ${styles.swatchMarked}`} />{labels.keyCards}</span>
-          <span className={styles.readout}>
+          <Readings>
+            <Reading bindHtml={bindHtml} text={readings[props.locale].columns} values={{ cards: reflowNames.classes.length }} />
+            <span className={`${styles.readout} ${styles.support}`}>
             <span {...bindHtml("width-wide")}>{labels.widthWide}</span>
             <span {...bindHtml("width-medium")}>{labels.widthMedium}</span>
             <span {...bindHtml("width-narrow")}>{labels.widthNarrow}</span>
-          </span>
+            </span>
+          </Readings>
         </>
       )}
     >

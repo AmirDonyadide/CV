@@ -1,6 +1,6 @@
 import { isoPlanePoint, type IsoPlane } from "../../geometry/geometry.ts";
 import { linePath, polygonPath, type XY } from "../../geometry/polygon.ts";
-import { leg, round, type SceneModel } from "../progress.ts";
+import { arriving, leaving, leg, round, type SceneModel } from "../progress.ts";
 import { GRID, cells, contours, downslope, landUse, score, scoreClass, slope, summit } from "./terrain.geometry.ts";
 
 // 3A. Three layers of one area as flat planes: terrain, slope and land use.
@@ -97,6 +97,15 @@ export function stackPlacement(progress: number): { x: number; scale: number } {
   return { x: round(BASE.centre.x + (STAGE_CENTRE - BASE.centre.x) * result), scale: round(1 + (RESULT_SCALE - 1) * result) };
 }
 
+/** The widest sideways distance between two planes, in drawing units: nothing is left of it once they are in register. */
+export const widestOffset = (progress: number) => {
+  const shifts = planes.map((plane) => planeOffset(plane, progress)[0]);
+  return Math.round(Math.max(...shifts) - Math.min(...shifts));
+};
+/** Cells of the grid in the higher class of the drawing's own score. */
+export const higherCells = cells.filter((cell) => scoreClass(score(cell.u, cell.v)) === 2).length;
+export const cellCount = cells.length;
+
 /** Progress of the homepage preview: the registered stack with the score on top. */
 export const LAYERS_PREVIEW_PROGRESS = 1;
 
@@ -133,6 +142,10 @@ export const layersModel: SceneModel = (progress) => {
     "label-use": label(2),
     "use-symbols": { opacity: 1 - 0.85 * result },
     result: { opacity: result },
+    offset: { text: String(widestOffset(progress)) },
+    // The readings take turns: once the planes are in register, what is computed on them is of interest.
+    "offset-reading": { opacity: leaving(result) },
+    "score-reading": { opacity: arriving(result) },
     "key-score": { "--lit": result },
   };
 };

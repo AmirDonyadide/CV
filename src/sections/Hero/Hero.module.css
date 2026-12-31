@@ -391,6 +391,18 @@
   transition: opacity 140ms ease 90ms;
 }
 
+.phaseNames em {
+  grid-area: 2 / 1;
+  font-style: normal;
+  opacity: 0;
+  transition: opacity 90ms ease;
+}
+
+.hero[data-phase="2"] .phaseNames em {
+  opacity: 1;
+  transition: opacity 240ms ease 200ms;
+}
+
 /* A scene that stands still has a name, but no steps to count. */
 .hero[data-motion-mode="static"] .phaseMarks {
   display: none;

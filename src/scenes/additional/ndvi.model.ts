@@ -74,6 +74,11 @@ export const cellOrigin = (grid: 0 | 1 | 2, column: number, row: number) => ({
   y: NDVI_GRID.top + row * (NDVI_GRID.cell + NDVI_GRID.gap),
 });
 
+/** The share of the index grid that is on show, as a width, and the cells of it that are complete and have an index. */
+const revealed = (compute: number) => round(GRID_SPAN * compute);
+export const indexedAt = (compute: number) => indexCells.filter((cell) => cell.index.kind === "value"
+  && cell.column * (NDVI_GRID.cell + NDVI_GRID.gap) + NDVI_GRID.cell <= revealed(compute)).length;
+
 /** Stops: two co-registered bands, the index formula, follow one cell, computed index. */
 export const ndviModel: SceneModel = (progress) => {
   const formula = leg(progress, 0);
@@ -84,7 +89,9 @@ export const ndviModel: SceneModel = (progress) => {
     worked: { opacity: follow },
     followed: { opacity: follow },
     "index-one": { opacity: follow },
-    "index-reveal": { width: round(GRID_SPAN * compute) },
+    "index-reveal": { width: revealed(compute) },
+    indexed: { text: String(indexedAt(compute)) },
+    "indexed-reading": { opacity: compute > 0 ? 1 : 0 },
     "key-scale": { "--lit": Math.max(follow * 0.6, compute) },
     "key-gaps": { "--lit": compute },
     "key-followed": { "--lit": follow },

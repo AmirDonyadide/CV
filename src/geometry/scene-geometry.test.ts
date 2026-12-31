@@ -245,8 +245,17 @@ test("2A zooms from the region to the town and keeps what it marks on stage", ()
   // The zoom is over before the extent appears, and the extent is there before anything is marked.
   assert.equal(locateModel(stops[1]).extent.opacity, 0);
   assert.equal(locateModel(stops[2]).extent.opacity, 1);
-  assert.equal(locateModel(stops[2]).marked.opacity, 0);
-  assert.equal(locateModel(stops[3]).marked.opacity, 1);
+  // The buildings are marked one by one, and the count says how many are: whole numbers that only grow.
+  let last = 0;
+  for (const progress of samples) {
+    const frame = locateModel(progress);
+    const shown = buildingsInExtent.filter((id) => frame[`marked-${id}`].opacity === 1).length;
+    assert.equal(frame.marked.text, String(shown));
+    assert.ok(shown >= last);
+    last = shown;
+  }
+  assert.equal(locateModel(stops[2]).marked.text, "0");
+  assert.equal(last, buildingsInExtent.length);
   assert.equal(locateModel(stops[1]).map.transform, locateModel(stops[3]).map.transform, "the map moves after the zoom");
 });
 
@@ -255,7 +264,7 @@ test("2C moves only the divider", () => {
   let previous = -Infinity;
   for (const progress of samples) {
     const frame = compareModel(progress);
-    assert.deepEqual(new Set(Object.keys(frame)), new Set(["divider", "label-base", "label-scenario", "reveal"]));
+    assert.deepEqual(new Set(Object.keys(frame)), new Set(["divider", "label-base", "label-scenario", "reveal", "shown"]));
     const x = dividerAt(progress);
     assert.ok(x >= previous, "the divider moves one way");
     previous = x;

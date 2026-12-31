@@ -2,8 +2,7 @@ import type { LocalizedSceneCopy } from "../scene.types";
 
 type Label =
   | "placeholder" | "prompt" | "operation"
-  | "keyOutline" | "keyOffset" | "keySimplified" | "keyPrevious"
-  | "countBefore" | "countAfter";
+  | "keyOutline" | "keyOffset" | "keySimplified" | "keyPrevious";
 
 export const simplifyCopy: LocalizedSceneCopy<Label> = {
   en: {
@@ -22,8 +21,6 @@ export const simplifyCopy: LocalizedSceneCopy<Label> = {
       keyOffset: "Small offset",
       keySimplified: "Simplified",
       keyPrevious: "Before",
-      countBefore: "30 corners",
-      countAfter: "6 corners",
     },
   },
   de: {
@@ -42,8 +39,6 @@ export const simplifyCopy: LocalizedSceneCopy<Label> = {
       keyOffset: "Kleiner Versatz",
       keySimplified: "Vereinfacht",
       keyPrevious: "Vorher",
-      countBefore: "30 Ecken",
-      countAfter: "6 Ecken",
     },
   },
   it: {
@@ -62,8 +57,6 @@ export const simplifyCopy: LocalizedSceneCopy<Label> = {
       keyOffset: "Piccolo scostamento",
       keySimplified: "Semplificato",
       keyPrevious: "Prima",
-      countBefore: "30 vertici",
-      countAfter: "6 vertici",
     },
   },
 };

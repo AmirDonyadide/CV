@@ -1,0 +1,310 @@
+/* A toolbar, a map beside a chart, and one line that says what is selected. The map and the chart have the same height. */
+.dashboard {
+  display: grid;
+  grid-template-areas: "toolbar toolbar" "map chart" "detail detail";
+  grid-template-columns: 300fr 380fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 5.5%;
+}
+
+.toolbar {
+  display: grid;
+  grid-area: toolbar;
+  grid-template-columns: 1.15fr 1.55fr 0.6fr 0.8fr;
+  gap: 0.2em 1.4em;
+  margin: 0;
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.7em 0 0.6em;
+}
+
+.toolbar dt {
+  color: var(--faded);
+}
+
+.toolbar dd {
+  overflow: hidden;
+  margin: 0;
+  color: #dfe6e8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map {
+  grid-area: map;
+}
+
+.chart {
+  grid-area: chart;
+}
+
+.detail {
+  display: grid;
+  grid-area: detail;
+  grid-template-columns: 300fr 380fr;
+  align-items: baseline;
+  column-gap: 5.5%;
+  min-height: 4.2em;
+  border-top: 1px solid var(--hairline);
+  padding: 0.6em 0 0.5em;
+}
+
+.plantName {
+  color: var(--accent);
+}
+
+.value {
+  color: #f2f4f3;
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: 1.3em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.value[data-kind="absent"] {
+  color: var(--target);
+}
+
+.support {
+  grid-column: 2;
+  min-height: 1.35em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.land {
+  fill: #101518;
+  stroke: #3a454b;
+  stroke-width: 1;
+}
+
+.river {
+  stroke: #28505b;
+  stroke-width: 1.5;
+}
+
+.circle {
+  fill: rgb(159 171 177 / 0.16);
+  stroke: #7c888e;
+  stroke-width: 1;
+  transition: r 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plant {
+  fill: #0b0d0f;
+  stroke: #9aa6ac;
+  stroke-width: 1;
+}
+
+.site[data-chosen="yes"] .circle {
+  fill: rgb(69 191 230 / 0.2);
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.site[data-chosen="yes"] .plant {
+  stroke: #dfe6e8;
+}
+
+/* A plant that does not make the product steps back; one without a value has a dashed ring, and one with a zero a small closed one. */
+.site[data-state="not-made"] .circle {
+  fill: none;
+  stroke: none;
+}
+
+.site[data-state="not-made"][data-chosen="no"] .plant {
+  stroke: #4a575e;
+}
+
+.site[data-state="missing"] .circle {
+  fill: none;
+  stroke: var(--target);
+  stroke-dasharray: 3 3;
+  r: 12px;
+}
+
+/* A zero has no size: its mark is an empty ring, named in the key, and not a small circle. */
+.site[data-state="zero"] .circle {
+  fill: none;
+  stroke: #9aa6ac;
+  r: 11px;
+}
+
+.siteName > span {
+  color: #8d969d;
+}
+
+.siteName > span[data-chosen="yes"] {
+  color: var(--accent);
+}
+
+.siteName > span[data-state="not-made"][data-chosen="no"] {
+  color: var(--faded);
+}
+
+.tick {
+  transform: translate(-100%, -50%);
+}
+
+.cursor {
+  stroke: #56636a;
+  stroke-width: 1;
+}
+
+.lineA,
+.lineB {
+  stroke-width: 2;
+}
+
+.lineA {
+  stroke: #dfe6e8;
+}
+
+.lineA[data-role="reference"] {
+  stroke: #9aa6ac;
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+
+.lineB {
+  stroke: var(--accent);
+}
+
+.dotsA,
+.dotsB {
+  stroke-linecap: round;
+  stroke-width: 6;
+}
+
+.dotsA {
+  stroke: #dfe6e8;
+}
+
+.dotsA[data-role="reference"] {
+  stroke: #9aa6ac;
+  stroke-width: 5;
+}
+
+.dotsB {
+  stroke: var(--accent);
+}
+
+.markerA,
+.markerB {
+  fill: #0b0d0f;
+  stroke: #dfe6e8;
+  stroke-width: 2;
+}
+
+.markerA[data-role="reference"] {
+  stroke: #9aa6ac;
+}
+
+.markerB {
+  stroke: var(--accent);
+}
+
+.bracket {
+  stroke: var(--target);
+  stroke-width: 1.5;
+}
+
+.gap {
+  stroke: var(--target);
+  stroke-width: 1.5;
+}
+
+.swatchA,
+.swatchB {
+  height: 0;
+  border: 0;
+  border-top: 2px solid #dfe6e8;
+  background: none;
+}
+
+.swatchB {
+  border-color: var(--accent);
+}
+
+.swatchA[data-role="reference"] {
+  border-top: 2px dashed #9aa6ac;
+}
+
+.swatchZero {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid #9aa6ac;
+  border-radius: 50%;
+}
+
+.swatchMissing {
+  color: var(--target);
+  font-style: normal;
+}
+
+.swatchSize {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid #7c888e;
+  border-radius: 50%;
+  background: rgb(159 171 177 / 0.16);
+}
+
+@container (max-width: 30.99875rem) {
+  .dashboard {
+    grid-template-areas: "toolbar" "map" "chart" "detail";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 0.8fr) minmax(0, 1fr) auto;
+  }
+
+  /* Both are as high as their row and show everything in them. The land beside the map goes on to the edges. */
+  .dashboard .map > *,
+  .dashboard .chart > * {
+    top: 0;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+
+  .toolbar {
+    grid-template-columns: 1.6fr 1fr;
+  }
+
+  .toolbar > :nth-child(1) {
+    order: 2;
+  }
+
+  .toolbar > :nth-child(2) {
+    order: 1;
+  }
+
+  .toolbar > :nth-child(3) {
+    order: 3;
+  }
+
+  .toolbar > :nth-child(4) {
+    order: 4;
+  }
+
+  .map .plant {
+    transform: scale(1.15);
+  }
+
+  .chart {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .detail {
+    display: block;
+    min-height: 4.6em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle {
+    transition: none;
+  }
+}

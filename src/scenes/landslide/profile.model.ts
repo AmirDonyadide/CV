@@ -1,4 +1,6 @@
 import { linePath, type XY } from "../../geometry/polygon.ts";
+import { formatNumber } from "../../i18n/formatNumber.ts";
+import type { Locale } from "../../sections/Hero/hero.types.ts";
 import { leg, round, type SceneModel } from "../progress.ts";
 import { CONTOUR_LEVELS, ELEVATION_RANGE, TRANSECT, contours, profile, profileElevation } from "./terrain.geometry.ts";
 
@@ -41,7 +43,7 @@ export function sampleShare(progress: number): number {
 }
 
 /** Stops: contour map, sample the transect, follow the ground, complete profile. */
-export const profileModel: SceneModel = (progress) => {
+export const profileModelIn = (locale: Locale): SceneModel => (progress) => {
   const share = sampleShare(progress);
   const x = round(xOf(share));
   const y = round(yOf(profileElevation(share)));
@@ -50,8 +52,13 @@ export const profileModel: SceneModel = (progress) => {
     guide: { d: `M${x} ${round(TRANSECT_Y)}V${y}` },
     "profile-point": { transform: `translate(${x} ${y})` },
     "profile-reveal": { width: x - X_A + 1 },
+    // What the point reads: its height on the scale of the contour levels, and how far along the transect it is.
+    height: { text: formatNumber(profileElevation(share), locale, 2) },
+    along: { text: String(Math.round(share * 100)) },
     ends: { opacity: leg(progress, 2) },
     "ends-a": { "--x": X_A / 7.2, "--y": (CHART.bottom + 18) / 5, opacity: leg(progress, 2) },
     "ends-b": { "--x": X_B / 7.2, "--y": (CHART.bottom + 18) / 5, opacity: leg(progress, 2) },
   };
 };
+
+export const profileModel = profileModelIn("en");

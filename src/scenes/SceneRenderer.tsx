@@ -11,6 +11,12 @@ type SceneModule = { default: SceneComponent };
 // does not compile. Each drawing is its own chunk, so a page loads only the
 // scenes it shows.
 const loaders: Record<SceneId, () => Promise<SceneModule>> = {
+  "safe-address": () => import("./safe/AddressDecisionScene"),
+  "safe-requests": () => import("./safe/SharedRequestsScene"),
+  "safe-precision": () => import("./safe/PrecisionScene"),
+  "forecast-linked": () => import("./forecast/LinkedViewsScene"),
+  "forecast-inspect": () => import("./forecast/InspectScene"),
+  "forecast-compare": () => import("./forecast/CompareMetricsScene"),
   "nl2map-remove": () => import("./nl2map/RemoveGarageScene"),
   "nl2map-simplify": () => import("./nl2map/SimplifyFootprintScene"),
   "nl2map-aggregate": () => import("./nl2map/AggregateFootprintsScene"),

@@ -291,10 +291,10 @@
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: 0.75rem;
   letter-spacing: 0.06em;
-  line-height: 1.2;
+  line-height: 1.35;
   pointer-events: none;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 .cellLabel::after {

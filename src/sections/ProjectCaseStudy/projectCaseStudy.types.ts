@@ -4,6 +4,8 @@ import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
 export interface CaseStudyLink {
   label: string;
   href: string;
+  /** Leads to work of others that the project builds on. It is never the first thing the page offers. */
+  ofOthers?: boolean;
 }
 
 export interface CaseStudyDataItem {
@@ -46,14 +48,20 @@ export interface ProjectCaseStudyCopy {
   summary: string;
   problem: string[];
   contribution: string[];
+  /** Data, method and results describe the example built for this portfolio, and not the work in the role above. Their headings say so. */
+  demonstration?: true;
   data: CaseStudyDataItem[];
   method: CaseStudyMethodStep[];
   finding: CaseStudyFinding;
   outputs: string[];
   technologies: string[];
+  /** Heads that list where it is not the stack of what the page shows. */
+  technologiesLabel?: string;
   /** Introduces the illustrated examples in the "How it works" section. */
   examplesIntro: string;
   links: CaseStudyLink[];
+  /** Says where the links lead, and where they do not. */
+  linksNote?: string;
   nextSlug: ProjectSlug;
   nextTitle: string;
 }

@@ -146,7 +146,7 @@ test("the section says what is invented and what the team did, and claims no pro
     assert.match(stages[2].detail, /OpenLayers/);
     assert.match(map.note, invented[locale]);
     assert.match(map.description, invented[locale]);
-    const filled = fillCellText(map.position, { column: 16, row: 10, class: 4 });
+    const filled = fillCellText(map.position, { column: 16, row: 10, slope: 60, class: 4 });
     assert.ok(!/[{}]|undefined/.test(filled) && /16.*10.*4/.test(filled), filled);
     if (locale !== "en") for (const [key, value] of Object.entries(map)) assert.notEqual(value, whatIBuildCopy.en.map[key as keyof typeof map], `${locale} ${key}`);
   }

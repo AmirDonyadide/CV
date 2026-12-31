@@ -1,0 +1,112 @@
+.inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  padding-top: 0.9rem;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.label {
+  margin-right: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.option,
+.resume {
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 1px solid #5f6c73;
+  background: transparent;
+  color: #c4cbce;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.option:hover,
+.resume:hover:not(:disabled) {
+  border-color: var(--muted);
+  color: var(--paper);
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgb(69 191 230 / 0.09);
+  color: var(--accent);
+}
+
+/* What the drawing follows at the moment: the steps, or the visitor's choice and the way back from it. */
+.mode {
+  display: grid;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.mode > * {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+
+.mode > :not([data-shown]) {
+  visibility: hidden;
+}
+
+.resume {
+  border-color: transparent;
+  padding-inline: 0;
+  color: var(--accent);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.3em;
+}
+
+.resume:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.result {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.range input {
+  width: clamp(8rem, 30cqi, 13rem);
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.range output {
+  min-width: 2.6rem;
+  color: #dfe4e6;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .resume {
+    transition: none;
+  }
+}

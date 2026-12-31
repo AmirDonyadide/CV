@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "
 import type { Locale } from "../sections/Hero/hero.types";
 import type { StopIndex } from "./progress";
 import type { SceneCopy, SceneHeading, SceneProps, SceneVariant } from "./scene.types";
-import { sceneAnchor, sceneSizes, type SceneId } from "./scenes.registry";
+import { narrowSceneSizes, sceneAnchor, sceneSizes, type SceneId } from "./scenes.registry";
 import { sceneTitles, sceneUiCopy } from "./scenes.titles";
 import type { SceneHandle } from "./useScene";
 import styles from "./Scene.module.css";
@@ -33,7 +33,14 @@ export function DragHint({ locale }: { locale: Locale }) {
   );
 }
 
-const stageStyle = (id: SceneId): CSSProperties => ({ aspectRatio: `${sceneSizes[id][0]} / ${sceneSizes[id][1]}` });
+const ratio = ([width, height]: readonly [number, number]) => `${width} / ${height}`;
+const stageStyle = (id: SceneId) => ({ "--stage-ratio": ratio(sceneSizes[id]), "--stage-ratio-narrow": ratio(narrowSceneSizes[id] ?? sceneSizes[id]) }) as CSSProperties;
+
+/** A choice made by hand: in words, and with the way back to the steps. */
+export interface HeldChoice {
+  text: string;
+  release: () => void;
+}
 
 interface SceneFigureProps extends SceneProps {
   id: SceneId;
@@ -47,6 +54,10 @@ interface SceneFigureProps extends SceneProps {
   children: ReactNode;
   /** A control laid over the drawing for a keyboard and a screen reader. The drawing itself stays hidden from the latter. */
   control?: ReactNode;
+  /** Set while a visitor's own choice holds the drawing: what it shows then, and how to let go of it. */
+  held?: HeldChoice | null;
+  /** Buttons with which a visitor chooses what a full example shows. They stand above its steps. */
+  inspector?: ReactNode;
 }
 
 /**
@@ -55,7 +66,7 @@ interface SceneFigureProps extends SceneProps {
  * the text of the current step and a note on what is invented. Both draw a
  * line that follows the scene's progress.
  */
-export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, aside, children, control }: SceneFigureProps) {
+export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, aside, children, control, held = null, inspector }: SceneFigureProps) {
   const ui = sceneUiCopy[locale];
   const titleId = useId();
   const summaryId = useId();
@@ -78,6 +89,8 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
   const announcement = announced && announced.stop === scene.stop && announced.locale === locale ? announced.text : "";
 
   const select = (index: StopIndex) => {
+    // A step is a choice as well: the drawing follows it again, and does not stay with the one made before.
+    held?.release();
     scene.goToStop(index);
     // Only a step the visitor chose is announced; progress set from outside is not.
     const stop = copy.stops[index];
@@ -112,6 +125,7 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
       <figcaption>
         {variant === "full" ? (
           <>
+            {inspector}
             <div className={styles.controls} data-scene-essential>
               <ol className={styles.steps} aria-label={ui.stepsLabel} data-scene-meter>
                 {copy.stops.map((stop, index) => (
@@ -119,7 +133,7 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
                     <button
                       type="button"
                       className={styles.step}
-                      aria-current={index === scene.stop ? "step" : undefined}
+                      aria-current={index === scene.stop && !held ? "step" : undefined}
                       // The visible "01" is part of the name, so the button can be called by what it shows.
                       aria-label={`${ui.stepOf(stopNumbers[index], copy.stops.length)}: ${stop.name}`}
                       onClick={() => select(index as StopIndex)}
@@ -135,13 +149,15 @@ export function SceneFigure({ id, locale, variant, heading, scene, copy, lead, a
                   <p
                     key={stopNumbers[index]}
                     className={styles.stepText}
-                    data-scene-step-text={index === scene.stop ? "" : undefined}
-                    hidden={index !== scene.stop}
+                    data-scene-step-text={index === scene.stop && !held ? "" : undefined}
+                    hidden={index !== scene.stop || held !== null}
                   >
                     <strong>{stop.name}</strong>
                     {stop.text}
                   </p>
                 ))}
+                {/* What holds the drawing now, in the place of the steps. The inspector says it aloud. */}
+                {held ? <p className={styles.stepText} aria-hidden="true"><strong>{ui.yourChoice}</strong>{held.text}</p> : null}
               </div>
             </div>
             <p className={styles.note}>{copy.note}</p>

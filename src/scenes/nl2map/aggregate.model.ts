@@ -1,5 +1,5 @@
 import { arrowPath } from "../../geometry/geometry.ts";
-import { polygonPath, type XY } from "../../geometry/polygon.ts";
+import { polygonArea, polygonPath, type XY } from "../../geometry/polygon.ts";
 import { arriving, leaving, leg, type SceneModel } from "../progress.ts";
 
 // 1C. Two buildings whose facing walls are the same length and a narrow gap
@@ -24,6 +24,9 @@ export const leftPath = polygonPath(leftBuilding);
 export const rightPath = polygonPath(rightBuilding);
 export const gapPath = polygonPath(gap);
 export const mergedPath = polygonPath(mergedFootprint);
+
+/** What bridging the gap adds to the drawn building area, in percent. */
+export const mergedAreaChange = (polygonArea(gap) / (polygonArea(leftBuilding) + polygonArea(rightBuilding))) * 100;
 
 /** Two arrows that close on the gap from either side. */
 export const gapArrows = [

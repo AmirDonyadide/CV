@@ -1,5 +1,5 @@
 import { personName } from "../data/person.ts";
-import { flagshipSlugs, projectIds } from "../data/projects.ts";
+import { caseStudySlugs, projectIds } from "../data/projects.ts";
 import { localeLanguageTags, localeOpenGraphTags, localizedPath, routePathFromLocalized, supportedLocales } from "../i18n/routing.ts";
 import type { Locale } from "../sections/Hero/hero.types.ts";
 import type { ProjectSlug } from "../sections/SelectedWork/selectedWork.types.ts";
@@ -49,10 +49,20 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     projectIndex: {
       title: `Projects | ${personName}`,
-      description: `${projectIds.length} projects by ${personName}: map generalization from language, a flood-risk dashboard, landslide susceptibility, Landsat and raster tools, a web app, and an image classifier.`,
+      description: `${projectIds.length} projects by ${personName}: company address geocoding, a dashboard for industrial model outputs, map generalization from language, flood risk, landslides, raster tools, a web app, and a classifier.`,
       entityName: `Projects by ${personName}`,
     },
     projects: {
+      "safe-geocoding": {
+        title: `SAFE Geocoding Case Study | ${personName}`,
+        description: "Preparing company addresses for geocoding and checking location data at the Leibniz Institute SAFE. With an independent example: one invented address, two possible towns.",
+        entityName: "SAFE Geocoding Pipeline",
+      },
+      "forecast-sites": {
+        title: `FORECAST-sites Case Study | ${personName}`,
+        description: "An interactive dashboard built at KIT’s IIP to explore outputs of FORECAST-sites, the industrial simulation model by Fraunhofer ISI: a map of sites linked with charts.",
+        entityName: "FORECAST-sites · Industrial Data Dashboard",
+      },
       nl2map: {
         title: `NL2MAP Case Study | ${personName}`,
         description: "MSc thesis: predicting map generalization operators and their parameters from short written prompts, then applying them to the geometry. Web study and Python pipeline.",
@@ -92,10 +102,20 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     projectIndex: {
       title: `Projekte | ${personName}`,
-      description: `${projectIds.length} Projekte von ${personName}: Kartengeneralisierung aus Sprache, Hochwasserrisiko-Dashboard, Hangrutschungssuszeptibilität, Landsat- und Rasterwerkzeuge, Webanwendung und Bildklassifikation.`,
+      description: `${projectIds.length} Projekte von ${personName}: Geokodierung von Unternehmensadressen, Dashboard für Industriemodelle, Kartengeneralisierung aus Sprache, Hochwasser, Hangrutschungen, Rasterwerkzeuge, Webanwendung und Klassifikator.`,
       entityName: `Projekte von ${personName}`,
     },
     projects: {
+      "safe-geocoding": {
+        title: `Fallstudie SAFE-Geokodierung | ${personName}`,
+        description: "Unternehmensadressen für die Geokodierung aufbereiten und Standortdaten prüfen, am Leibniz-Institut SAFE. Dazu ein unabhängiges Beispiel: eine erfundene Adresse, zwei mögliche Orte.",
+        entityName: "SAFE Geocoding Pipeline",
+      },
+      "forecast-sites": {
+        title: `Fallstudie FORECAST-sites | ${personName}`,
+        description: "Interaktives Dashboard, entwickelt am IIP des KIT, für Ergebnisse von FORECAST-sites, dem Industriemodell des Fraunhofer ISI: eine Standortkarte, verknüpft mit Diagrammen.",
+        entityName: "FORECAST-sites · Dashboard für Industriedaten",
+      },
       nl2map: {
         title: `Fallstudie NL2MAP | ${personName}`,
         description: "Masterarbeit: Generalisierungsoperatoren und ihre Parameter aus kurzen geschriebenen Prompts vorhersagen und auf die Geometrie anwenden. Webstudie und Python-Pipeline.",
@@ -135,10 +155,20 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     projectIndex: {
       title: `Progetti | ${personName}`,
-      description: `${projectIds.length} progetti di ${personName}: generalizzazione cartografica dal linguaggio, dashboard sul rischio alluvione, suscettibilità alle frane, strumenti Landsat e raster, un’app web e un classificatore di immagini.`,
+      description: `${projectIds.length} progetti di ${personName}: geocoding di indirizzi aziendali, dashboard per un modello industriale, generalizzazione cartografica dal linguaggio, alluvioni, frane, strumenti raster, un’app web e un classificatore.`,
       entityName: `Progetti di ${personName}`,
     },
     projects: {
+      "safe-geocoding": {
+        title: `Caso studio SAFE Geocoding | ${personName}`,
+        description: "Preparare indirizzi aziendali per il geocoding e verificare dati di localizzazione all’Istituto Leibniz SAFE. Con un esempio indipendente: un indirizzo inventato, due località possibili.",
+        entityName: "SAFE Geocoding Pipeline",
+      },
+      "forecast-sites": {
+        title: `Caso studio FORECAST-sites | ${personName}`,
+        description: "Una dashboard interattiva sviluppata all’IIP del KIT per esplorare i risultati di FORECAST-sites, il modello industriale del Fraunhofer ISI: una mappa collegata a grafici.",
+        entityName: "FORECAST-sites · Dashboard di dati industriali",
+      },
       nl2map: {
         title: `Caso studio NL2MAP | ${personName}`,
         description: "Tesi magistrale: predire gli operatori di generalizzazione cartografica e i loro parametri da brevi prompt scritti e applicarli alla geometria. Studio online e pipeline Python.",
@@ -159,11 +189,11 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
 };
 
 /** Every page of the site, without its language. The build, the metadata and the route matching all read this list. */
-export const pageRoutes: readonly string[] = ["/", "/cv", "/projects", ...flagshipSlugs.map((slug) => `/projects/${slug}`)];
+export const pageRoutes: readonly string[] = ["/", "/cv", "/projects", ...caseStudySlugs.map((slug) => `/projects/${slug}`)];
 
 export function projectSlugFromRoute(routePath: string): ProjectSlug | null {
   const slug = routePath.match(/^\/projects\/([^/]+)\/?$/)?.[1];
-  return flagshipSlugs.find((item) => item === slug) ?? null;
+  return caseStudySlugs.find((item) => item === slug) ?? null;
 }
 
 export function seoPageForRoute(locale: Locale, routePath: string): SeoPageContent {

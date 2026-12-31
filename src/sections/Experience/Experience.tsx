@@ -2,6 +2,8 @@ import { useRef } from "react";
 import type { Locale } from "../Hero/hero.types";
 import { ExperienceAxis } from "./ExperienceAxis";
 import { experienceCopy } from "./experience.copy";
+import { jobPeriods, monthsOf } from "./experience.geometry";
+import type { ExperienceRole } from "./experience.types";
 import { useExperienceTimeline } from "./useExperienceTimeline";
 import styles from "./Experience.module.css";
 
@@ -12,6 +14,12 @@ interface ExperienceProps {
 export function Experience({ locale }: ExperienceProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const copy = experienceCopy[locale];
+
+  // How long the bar on the axis is, in words. A job that goes on has no length yet.
+  const length = (id: ExperienceRole["id"]) => {
+    const months = monthsOf(jobPeriods[id]);
+    return months === null ? null : <span>{copy.months.replace("{n}", String(months))}</span>;
+  };
 
   useExperienceTimeline({ sectionRef });
 
@@ -36,7 +44,7 @@ export function Experience({ locale }: ExperienceProps) {
               aria-current={role.current ? "true" : undefined}
               aria-labelledby={`${role.id}-experience-title`}
             >
-              <time>{role.date}</time>
+              <p className={styles.period}><time>{role.date}</time>{length(role.id)}</p>
               <h3 id={`${role.id}-experience-title`}>{role.role}</h3>
               <p className={styles.organization}>{role.organization}</p>
               {role.employment && <p className={styles.employment}>{copy.employedAs} {role.employment}</p>}

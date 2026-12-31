@@ -1,7 +1,12 @@
+import { homeProjects } from "../../data/projects.ts";
 import type { Locale } from "../Hero/hero.types";
-import type { SelectedWorkCopy } from "./selectedWork.types";
+import type { FlagshipProject, SelectedWorkCopy } from "./selectedWork.types";
+
+/** The simulation model behind the dashboard. It is the work of Fraunhofer ISI and not of this site's author. */
+export const FORECAST_MODEL = "https://github.com/fraunhofer-isi/forecast-sites";
 
 const technologies = {
+  safe: ["Python"],
   nl2map: ["Python", "Scikit-learn", "GeoPandas", "Shapely"],
   se4g: ["Python", "Dash", "Flask", "Plotly", "Folium", "GeoPandas", "PostgreSQL / PostGIS"],
   landslide: ["QGIS", "Random Forest", "Remote sensing", "Python", "OpenLayers", "WebGIS"],
@@ -17,9 +22,34 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     illustrationsLabel: "Project illustrations",
     caseStudyCta: "View project",
     allProjects: "View all {count} projects",
-    furtherProjects: "Also there: {names}",
     fields: { role: "Role", technologies: "Stack" },
     projects: [
+      {
+        slug: "safe-geocoding",
+        shortTitle: "SAFE Geocoding Pipeline",
+        title: "Locating company addresses",
+        context: "Leibniz Institute SAFE · Geospatial data engineering",
+        role: "Geospatial Data Engineer",
+        technologies: technologies.safe,
+        technologiesLabel: "Skills",
+        finding: "In the example, two towns share a street and a number. The postcode tells them apart, and the unit stays unresolved.",
+        evidenceLinks: [],
+        summary: "At SAFE, I work on preparing company addresses for geocoding and checking location data. The example here is independent of that work: I built it for this portfolio, with invented addresses."
+      },
+      {
+        slug: "forecast-sites",
+        shortTitle: "FORECAST-sites",
+        title: "Industrial data dashboard",
+        context: "IIP, Karlsruhe Institute of Technology · Interactive dashboard development",
+        role: "Dashboard developer · Model by Fraunhofer ISI",
+        technologies: ["Interactive map", "Linked charts", "Exploration of model outputs"],
+        technologiesLabel: "Focus",
+        finding: "I built the dashboard. The model behind the outputs is by Fraunhofer ISI, and I did not design the scenarios.",
+        evidenceLinks: [
+          { label: "Underlying model · Fraunhofer ISI", href: FORECAST_MODEL }
+        ],
+        summary: "At KIT’s IIP, I built an interactive dashboard for exploring outputs from Fraunhofer ISI’s FORECAST-sites model. The interface connects industrial sites on a map with charts that update as users change their selection."
+      },
       {
         slug: "nl2map",
         shortTitle: "NL2MAP",
@@ -68,9 +98,34 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     illustrationsLabel: "Projektillustrationen",
     caseStudyCta: "Projekt ansehen",
     allProjects: "Alle {count} Projekte ansehen",
-    furtherProjects: "Auch dort: {names}",
     fields: { role: "Rolle", technologies: "Stack" },
     projects: [
+      {
+        slug: "safe-geocoding",
+        shortTitle: "SAFE Geocoding Pipeline",
+        title: "Firmenadressen verorten",
+        context: "Leibniz-Institut SAFE · Geodaten-Engineering",
+        role: "Data Engineer für Geodaten",
+        technologies: technologies.safe,
+        technologiesLabel: "Kenntnisse",
+        finding: "Im Beispiel gibt es Straße und Hausnummer in zwei Orten. Die Postleitzahl unterscheidet sie, und die Einheit bleibt offen.",
+        evidenceLinks: [],
+        summary: "Bei SAFE arbeite ich daran, Unternehmensadressen für die Geokodierung aufzubereiten und Standortdaten zu prüfen. Das Beispiel hier ist davon unabhängig: Ich habe es für dieses Portfolio entwickelt, mit erfundenen Adressen."
+      },
+      {
+        slug: "forecast-sites",
+        shortTitle: "FORECAST-sites",
+        title: "Dashboard für Industriedaten",
+        context: "IIP, Karlsruher Institut für Technologie · Entwicklung interaktiver Dashboards",
+        role: "Dashboard-Entwickler · Modell vom Fraunhofer ISI",
+        technologies: ["Interaktive Karte", "Verknüpfte Diagramme", "Erkundung von Modellergebnissen"],
+        technologiesLabel: "Schwerpunkte",
+        finding: "Ich habe das Dashboard entwickelt. Das Modell hinter den Ergebnissen stammt vom Fraunhofer ISI, und die Szenarien habe ich nicht entworfen.",
+        evidenceLinks: [
+          { label: "Zugrunde liegendes Modell · Fraunhofer ISI", href: FORECAST_MODEL }
+        ],
+        summary: "Am IIP des KIT habe ich ein interaktives Dashboard entwickelt, mit dem sich Ergebnisse des Modells FORECAST-sites vom Fraunhofer ISI erkunden lassen. Es verbindet Industriestandorte auf einer Karte mit Diagrammen, die der Auswahl folgen."
+      },
       {
         slug: "nl2map",
         shortTitle: "NL2MAP",
@@ -119,9 +174,34 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     illustrationsLabel: "Illustrazioni dei progetti",
     caseStudyCta: "Vedi il progetto",
     allProjects: "Vedi tutti e {count} i progetti",
-    furtherProjects: "Lì trovi anche: {names}",
     fields: { role: "Ruolo", technologies: "Stack" },
     projects: [
+      {
+        slug: "safe-geocoding",
+        shortTitle: "SAFE Geocoding Pipeline",
+        title: "Localizzare indirizzi aziendali",
+        context: "Istituto Leibniz SAFE · Data engineering geospaziale",
+        role: "Data engineer geospaziale",
+        technologies: technologies.safe,
+        technologiesLabel: "Competenze",
+        finding: "Nell’esempio, due località hanno la stessa via e lo stesso numero. Il codice postale le distingue, e l’unità resta da individuare.",
+        evidenceLinks: [],
+        summary: "Presso SAFE lavoro alla preparazione di indirizzi aziendali per il geocoding e alla verifica dei dati di localizzazione. L’esempio mostrato qui è indipendente da quel lavoro: l’ho realizzato per questo portfolio, con indirizzi inventati."
+      },
+      {
+        slug: "forecast-sites",
+        shortTitle: "FORECAST-sites",
+        title: "Dashboard di dati industriali",
+        context: "IIP, Karlsruhe Institute of Technology · Sviluppo di dashboard interattive",
+        role: "Sviluppatore della dashboard · Modello del Fraunhofer ISI",
+        technologies: ["Mappa interattiva", "Grafici collegati", "Esplorazione dei risultati del modello"],
+        technologiesLabel: "Ambiti",
+        finding: "Ho sviluppato la dashboard. Il modello che ha calcolato i risultati è del Fraunhofer ISI, e gli scenari non li ho progettati io.",
+        evidenceLinks: [
+          { label: "Modello di base · Fraunhofer ISI", href: FORECAST_MODEL }
+        ],
+        summary: "All’IIP del KIT ho sviluppato una dashboard interattiva per esplorare i risultati del modello FORECAST-sites del Fraunhofer ISI. L’interfaccia collega i siti industriali su una mappa a grafici che seguono la selezione dell’utente."
+      },
       {
         slug: "nl2map",
         shortTitle: "NL2MAP",
@@ -166,3 +246,7 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     ]
   }
 };
+
+/** The projects of the homepage, in its order. */
+export const homepageProjects = (locale: Locale): FlagshipProject[] =>
+  homeProjects.map((slug) => selectedWorkCopy[locale].projects.find((project) => project.slug === slug) as FlagshipProject);

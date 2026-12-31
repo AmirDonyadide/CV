@@ -50,6 +50,7 @@ export const compareModel: SceneModel = (progress) => {
   const share = x / VALLEY_SIZE.width;
   return {
     reveal: { width: x },
+    shown: { text: String(Math.round(share * 100)) },
     divider: { transform: `translate(${Math.round(x * 100) / 100} 0)` },
     // Each label sits on its own side of the divider and gives way when its side gets too narrow for it.
     "label-scenario": { "--x": (x - 22) / 7.2, "--y": 8, opacity: span(share, 0.24, 0.34) },

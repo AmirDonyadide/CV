@@ -23,6 +23,8 @@ export interface ExperienceCopy {
   heading: string;
   /** Leads into a role's `employment`. */
   employedAs: string;
+  /** Length of a job that is over: `{n}` whole months. */
+  months: string;
   /** What the time axis shows, for a reader who cannot see it. It names the first and the last year that is marked. */
   axisLabel: (firstYear: number, lastYear: number) => string;
   studies: Record<StudyId, string>;

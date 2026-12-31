@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 import { maskCopy } from "../copy/layeralterator-mask.copy";
 import { DRAW_DASH_ARRAY } from "../progress";
+import { readings } from "../copy/readings.copy";
+import { Reading, Readings } from "../Reading";
+import { formatNumber } from "../../i18n/formatNumber";
 import { fillSceneCopy, type SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
 import { useScene } from "../useScene";
 import {
-  CHANGE_PERCENT, MASK_GRID, changedColour, maskCounts, maskModel, maskPath, maskPolygon, otherCentres, rasterCells,
+  CHANGE_PERCENT, MASK_GRID, changedColour, maskCounts, maskModel, maskPath, maskPolygon, otherCentres, rasterCells, readCell,
   selectedCentres, valueColour,
 } from "./mask.model";
 import styles from "../Scene.module.css";
@@ -21,6 +24,7 @@ export default function PolygonMaskScene(props: SceneProps) {
   const { labels } = copy;
   const scene = useScene({ id: "layeralterator-mask", model: maskModel, initialProgress: props.variant === "preview" ? 1 : 0 });
   const { bind, bindHtml } = scene;
+  const before = formatNumber(readCell.value, props.locale, 2);
 
   return (
     <SceneFigure
@@ -34,7 +38,13 @@ export default function PolygonMaskScene(props: SceneProps) {
           <span className={styles.key} {...bindHtml("key-polygon")}><i className={`${styles.swatch} ${styles.swatchPolygon}`} />{labels.keyPolygon}</span>
           <span className={styles.key} {...bindHtml("key-selected")}><i className={styles.swatchDot} />{labels.keySelected}</span>
           <span className={styles.key} {...bindHtml("key-changed")}><i className={`${styles.swatch} ${styles.swatchResult}`} />{labels.keyChanged}</span>
-          <span className={styles.readout}><span {...bindHtml("count")}>{labels.count}</span></span>
+          <Readings>
+            <span className={styles.readout}>
+              <Reading when="cell-before" bindHtml={bindHtml} text={readings[props.locale].oneCell} values={{ before }} />
+              <Reading when="cell-after" bindHtml={bindHtml} text={readings[props.locale].oneCell} values={{ before: `${before} → ${formatNumber(readCell.changed, props.locale, 2)}` }} />
+            </span>
+            <span className={styles.support} {...bindHtml("count")}>{labels.count}</span>
+          </Readings>
         </>
       )}
     >
@@ -56,6 +66,7 @@ export default function PolygonMaskScene(props: SceneProps) {
           <path className={styles.centreDot} d={otherCentres} />
           <path className={`${styles.centreDot} ${styles.centreDotInside}`} d={selectedCentres} />
         </g>
+        <rect className={styles.readCell} x={readCell.x} y={readCell.y} width={SIZE} height={SIZE} {...bind("cell-mark")} />
         <path className={styles.polygonLine} d={maskPath} pathLength="1" strokeDasharray={DRAW_DASH_ARRAY} {...bind("polygon")} />
         <g {...bind("vertices")}>
           {maskPolygon.map(([x, y]) => <circle key={`${x}-${y}`} className={styles.targetNode} cx={x} cy={y} r="4" />)}

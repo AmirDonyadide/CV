@@ -29,6 +29,12 @@ export interface SceneUiCopy {
   chaptersLabel: string;
   /** Under a drawing whose divider the visitor moves. */
   dragHint: string;
+  /** Said while a drawing follows its steps and nothing has been chosen by hand. */
+  follows: string;
+  /** Heads the words of a choice made by hand, where the text of a step stands otherwise. */
+  yourChoice: string;
+  /** Ends a choice made by hand and gives the drawing back to the scroll position and the step buttons. */
+  resume: string;
 }
 
 export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
@@ -42,6 +48,9 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     howItWorks: "How it works",
     chaptersLabel: "Examples on this page",
     dragHint: "Drag to compare",
+    follows: "Follows the steps below",
+    yourChoice: "Your choice",
+    resume: "Back to the walkthrough",
   },
   de: {
     illustrative: "Illustratives Beispiel",
@@ -53,6 +62,9 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     howItWorks: "So funktioniert es",
     chaptersLabel: "Beispiele auf dieser Seite",
     dragHint: "Zum Vergleichen ziehen",
+    follows: "Folgt den Schritten unten",
+    yourChoice: "Ihre Auswahl",
+    resume: "Zurück zum Ablauf",
   },
   it: {
     illustrative: "Esempio illustrativo",
@@ -64,11 +76,38 @@ export const sceneUiCopy: Record<Locale, SceneUiCopy> = {
     howItWorks: "Come funziona",
     chaptersLabel: "Esempi in questa pagina",
     dragHint: "Trascina per confrontare",
+    follows: "Segue i passaggi qui sotto",
+    yourChoice: "La tua scelta",
+    resume: "Torna alla sequenza",
   },
 };
 
 export const sceneTitles: Record<Locale, Record<SceneId, SceneTitle>> = {
   en: {
+    "safe-address": {
+      title: "One address, two towns",
+      summary: "An independent example with an invented address. Two towns have its street and number, and only the postcode tells them apart. The building is found, and the unit stays unresolved.",
+    },
+    "safe-requests": {
+      title: "Several records, one request",
+      summary: "Five invented records lead to seven search forms and three distinct requests. The same text with another postcode stays a request of its own, and every request can be followed back to its records.",
+    },
+    "safe-precision": {
+      title: "Where precision stops",
+      summary: "Three invented results: a confirmed building with a point, a confirmed street without one, and three candidates that nothing tells apart. Beside them, two records that never had a candidate.",
+    },
+    "forecast-linked": {
+      title: "One selection, every view",
+      summary: "An invented dashboard. Choosing a plant on the map changes the chart and the value beside it, the year moves along the series, and a second output data set shows the difference.",
+    },
+    "forecast-inspect": {
+      title: "No value is not zero",
+      summary: "The same dashboard with a gap in one series, a true zero in another, and a total that says how many plants reported.",
+    },
+    "forecast-compare": {
+      title: "Compare like with like",
+      summary: "Two output data sets compared by energy demand, production cost and investment. Unit and scale change together, and where a comparison is not possible the dashboard says so.",
+    },
     "nl2map-remove": {
       title: "Remove a detached garage",
       summary: "A prompt asks to remove garages. The example marks one detached garage, removes it and leaves the three houses exactly where they were.",
@@ -123,6 +162,30 @@ export const sceneTitles: Record<Locale, Record<SceneId, SceneTitle>> = {
     },
   },
   de: {
+    "safe-address": {
+      title: "Eine Adresse, zwei Orte",
+      summary: "Ein unabhängiges Beispiel mit einer erfundenen Adresse. Straße und Hausnummer gibt es in zwei Orten, und nur die Postleitzahl unterscheidet sie. Das Gebäude wird gefunden, die Einheit bleibt offen.",
+    },
+    "safe-requests": {
+      title: "Mehrere Datensätze, eine Anfrage",
+      summary: "Fünf erfundene Datensätze führen zu sieben Suchformen und drei verschiedenen Anfragen. Derselbe Text mit einer anderen Postleitzahl bleibt eine eigene Anfrage, und jede Anfrage lässt sich zu ihren Datensätzen zurückverfolgen.",
+    },
+    "safe-precision": {
+      title: "Wo die Genauigkeit endet",
+      summary: "Drei erfundene Ergebnisse: ein bestätigtes Gebäude mit Punkt, eine bestätigte Straße ohne Punkt und drei Kandidaten, die nichts unterscheidet. Daneben zwei Datensätze, die nie einen Kandidaten hatten.",
+    },
+    "forecast-linked": {
+      title: "Eine Auswahl, alle Ansichten",
+      summary: "Ein erfundenes Dashboard. Wer auf der Karte ein Werk wählt, ändert das Diagramm und den Wert daneben; das Jahr wandert entlang der Reihe, und ein zweiter Ergebnisdatensatz zeigt die Differenz.",
+    },
+    "forecast-inspect": {
+      title: "Kein Wert ist nicht null",
+      summary: "Dasselbe Dashboard mit einer Lücke in einer Reihe, einer echten Null in einer anderen und einer Summe, die sagt, wie viele Werke gemeldet haben.",
+    },
+    "forecast-compare": {
+      title: "Gleiches mit Gleichem vergleichen",
+      summary: "Zwei Ergebnisdatensätze im Vergleich nach Energiebedarf, Produktionskosten und Investitionen. Einheit und Skala wechseln gemeinsam, und wo kein Vergleich möglich ist, sagt es das Dashboard.",
+    },
     "nl2map-remove": {
       title: "Eine freistehende Garage entfernen",
       summary: "Ein Prompt verlangt, Garagen zu entfernen. Das Beispiel markiert eine freistehende Garage, entfernt sie und lässt die drei Häuser genau an ihrem Platz.",
@@ -177,6 +240,30 @@ export const sceneTitles: Record<Locale, Record<SceneId, SceneTitle>> = {
     },
   },
   it: {
+    "safe-address": {
+      title: "Un indirizzo, due località",
+      summary: "Un esempio indipendente con un indirizzo inventato. La sua via e il suo numero esistono in due località, e solo il codice postale le distingue. L’edificio viene individuato, l’unità resta irrisolta.",
+    },
+    "safe-requests": {
+      title: "Più record, una richiesta",
+      summary: "Cinque record inventati portano a sette forme di ricerca e a tre richieste distinte. Lo stesso testo con un altro codice postale resta una richiesta a sé, e ogni richiesta si può ricondurre ai suoi record.",
+    },
+    "safe-precision": {
+      title: "Dove si ferma la precisione",
+      summary: "Tre risultati inventati: un edificio confermato con un punto, una via confermata senza punto e tre candidati che nulla distingue. Accanto, due record che non hanno mai avuto un candidato.",
+    },
+    "forecast-linked": {
+      title: "Una selezione, tutte le viste",
+      summary: "Una dashboard inventata. Scegliere un impianto sulla mappa cambia il grafico e il valore accanto; l’anno scorre lungo la serie e un secondo insieme di risultati mostra la differenza.",
+    },
+    "forecast-inspect": {
+      title: "Nessun valore non è zero",
+      summary: "La stessa dashboard con una lacuna in una serie, un vero zero in un’altra e un totale che dice quanti impianti hanno fornito un valore.",
+    },
+    "forecast-compare": {
+      title: "Confrontare grandezze uguali",
+      summary: "Due insiemi di risultati confrontati per domanda di energia, costo di produzione e investimenti. Unità e scala cambiano insieme e, dove il confronto non è possibile, la dashboard lo dice.",
+    },
     "nl2map-remove": {
       title: "Rimuovere un garage isolato",
       summary: "Un prompt chiede di rimuovere i garage. L’esempio evidenzia un garage isolato, lo rimuove e lascia le tre case esattamente dov’erano.",

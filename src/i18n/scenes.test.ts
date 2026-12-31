@@ -8,6 +8,11 @@ import { profileCopy } from "../scenes/copy/landslide-profile.copy.ts";
 import { maskCopy } from "../scenes/copy/layeralterator-mask.copy.ts";
 import { aggregateCopy } from "../scenes/copy/nl2map-aggregate.copy.ts";
 import { removeCopy } from "../scenes/copy/nl2map-remove.copy.ts";
+import { compareMetricsCopy, inspectCopy, linkedCopy } from "../scenes/copy/forecast.copy.ts";
+import { readings } from "../scenes/copy/readings.copy.ts";
+import { addressCopy } from "../scenes/copy/safe-address.copy.ts";
+import { precisionCopy } from "../scenes/copy/safe-precision.copy.ts";
+import { requestsCopy } from "../scenes/copy/safe-requests.copy.ts";
 import { simplifyCopy } from "../scenes/copy/nl2map-simplify.copy.ts";
 import { reflowCopy, reflowNames } from "../scenes/copy/poliyoga-reflow.copy.ts";
 import { compareCopy } from "../scenes/copy/se4g-compare.copy.ts";
@@ -18,8 +23,9 @@ import { splitCounts } from "../scenes/nl2map/split.model.ts";
 import { followedCell, followedIndex } from "../scenes/additional/ndvi.model.ts";
 import { fillSceneCopy, type LocalizedSceneCopy, type SceneCopy } from "../scenes/scene.types.ts";
 import {
-  additionalScenes, caseStudyChapters, homePreviews, sceneAnchor, sceneIds, type SceneId,
+  additionalScenes, caseStudyChapters, projectPreviews, sceneAnchor, sceneIds, type SceneId,
 } from "../scenes/scenes.registry.ts";
+import { caseStudySlugs } from "../data/projects.ts";
 import { sceneTitles, sceneUiCopy } from "../scenes/scenes.titles.ts";
 import { additionalWorkCopy } from "../sections/AdditionalWork/additionalWork.copy.ts";
 import type { Locale } from "../sections/Hero/hero.types.ts";
@@ -31,6 +37,12 @@ import { supportedLocales } from "./routing.ts";
 
 /** The text of every scene. The record is exhaustive: a scene without copy does not compile. */
 const copies: Record<SceneId, LocalizedSceneCopy> = {
+  "safe-address": addressCopy,
+  "safe-requests": requestsCopy,
+  "safe-precision": precisionCopy,
+  "forecast-linked": linkedCopy,
+  "forecast-inspect": inspectCopy,
+  "forecast-compare": compareMetricsCopy,
   "nl2map-remove": removeCopy,
   "nl2map-simplify": simplifyCopy,
   "nl2map-aggregate": aggregateCopy,
@@ -48,6 +60,9 @@ const copies: Record<SceneId, LocalizedSceneCopy> = {
 
 /** Values the scenes fill in from their geometry. A placeholder outside this list would be shown as typed. */
 const placeholders: Partial<Record<SceneId, readonly string[]>> = {
+  "safe-address": ["agreeing", "chosen", "compared", "conflict", "fields", "filled", "match", "missing", "n", "place", "postcode", "rival", "rivalPostcode", "spaces", "street", "town", "unit", "verdicts"],
+  "safe-requests": ["apart", "formCount", "forms", "id", "n", "postcode", "requests", "rowIds", "rows", "served", "text"],
+  "safe-precision": ["all", "candidates", "cell", "n", "name", "outcome", "place", "points", "requests"],
   "se4g-compare": ["scenario", "base"],
   "se4g-locate": ["n", "total"],
   "se4g-indicator": ["n"],
@@ -58,12 +73,12 @@ const placeholders: Partial<Record<SceneId, readonly string[]>> = {
 
 /**
  * Labels that read the same in every language: band and index names, the
- * worked formula made of placeholders, and "Polygon", which is also German.
+ * worked formula made of placeholders, and words that German or Italian share.
  */
-const sharedLabels = new Set(["NIR", "NDVI", "({nir} − {red}) / ({nir} + {red}) = {ndvi}", "Polygon"]);
+const sharedLabels = new Set(["NIR", "NDVI", "({nir} − {red}) / ({nir} + {red}) = {ndvi}", "Polygon", "Record"]);
 
 const translations: Locale[] = ["de", "it"];
-const slugs = ["nl2map", "se4g", "landslide"] as const;
+const slugs = caseStudySlugs;
 const strings = (copy: SceneCopy) => [...copy.stops.flatMap((stop) => [stop.name, stop.text]), copy.note, ...Object.values(copy.labels)];
 const slots = (text: string) => new Set(text.match(/\{\w+\}/g) ?? []);
 const sameMembers = (actual: readonly string[], expected: readonly string[], message: string) => {
@@ -71,16 +86,18 @@ const sameMembers = (actual: readonly string[], expected: readonly string[], mes
   assert.deepEqual(new Set(actual), new Set(expected), message);
 };
 
-test("thirteen scenes have unique ids and anchors", () => {
-  assert.equal(sceneIds.length, 13);
-  assert.equal(new Set(sceneIds).size, 13);
-  assert.equal(new Set(sceneIds.map(sceneAnchor)).size, 13);
+test("nineteen scenes have unique ids and anchors", () => {
+  assert.equal(sceneIds.length, 19);
+  assert.equal(new Set(sceneIds).size, 19);
+  assert.equal(new Set(sceneIds.map(sceneAnchor)).size, 19);
   for (const id of sceneIds) assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)+$/, "ids are plain, language-independent slugs");
   sameMembers(Object.keys(copies), sceneIds, "scenes with copy");
 });
 
 test("chapters are in the approved order and every scene is placed once", () => {
   assert.deepEqual(caseStudyChapters, {
+    "safe-geocoding": ["safe-address", "safe-requests", "safe-precision"],
+    "forecast-sites": ["forecast-linked", "forecast-inspect", "forecast-compare"],
     nl2map: ["nl2map-remove", "nl2map-simplify", "nl2map-aggregate"],
     se4g: ["se4g-locate", "se4g-compare", "se4g-indicator"],
     landslide: ["landslide-profile", "landslide-layers", "landslide-exposure"],
@@ -91,12 +108,12 @@ test("chapters are in the approved order and every scene is placed once", () => 
     poliyoga: "poliyoga-reflow",
     classifier: "classifier-sort",
   });
-  // Nine chapters and four additional scenes are the thirteen, each once.
+  // Fifteen chapters and four additional scenes are the nineteen, each once.
   const placed = [...slugs.flatMap((slug) => caseStudyChapters[slug]), ...Object.values(additionalScenes)];
   sameMembers(placed, sceneIds, "scenes placed on a page");
-  // The homepage shows one scene per project, each a chapter of its own case study.
-  assert.deepEqual(slugs.map((slug) => homePreviews[slug]), ["nl2map-remove", "se4g-indicator", "landslide-layers"]);
-  for (const slug of slugs) assert.ok(caseStudyChapters[slug].includes(homePreviews[slug]));
+  // A project is previewed by one scene, a chapter of its own case study.
+  assert.deepEqual(slugs.map((slug) => projectPreviews[slug]), ["safe-address", "forecast-linked", "nl2map-remove", "se4g-indicator", "landslide-layers"]);
+  for (const slug of slugs) assert.ok(caseStudyChapters[slug].includes(projectPreviews[slug]));
   // The scene and project lists do not depend on the page language.
   for (const locale of supportedLocales) {
     sameMembers(Object.keys(sceneTitles[locale]), sceneIds, `${locale} scene titles`);
@@ -163,6 +180,18 @@ test("placeholders match in every language and are all filled", () => {
   // An unknown placeholder is left as typed, so it shows up in a review instead of vanishing.
   assert.equal(fillSceneCopy(copies["se4g-indicator"].en, {}).stops[3].text.includes("{n}"), copies["se4g-indicator"].en.stops[3].text.includes("{n}"));
   assert.equal(fillSceneCopy({ ...removeCopy.en, note: "{a} and {b}" }, { a: 1 }).note, "1 and {b}");
+});
+
+test("the measurements beside the drawings are worded in every language, with the same numbers in them", () => {
+  for (const locale of supportedLocales) {
+    sameMembers(Object.keys(readings[locale]), Object.keys(readings.en), `${locale} readings`);
+    for (const [name, text] of Object.entries(readings[locale])) {
+      const english = readings.en[name as keyof typeof readings.en];
+      assert.deepEqual(slots(text), slots(english), `${locale} ${name}`);
+      assert.ok(slots(text).size > 0, `${name} holds no number`);
+      if (locale !== "en") assert.notEqual(text, english, `${locale} ${name} is still English`);
+    }
+  }
 });
 
 test("the controls of an example are named in every language", () => {
@@ -258,7 +287,7 @@ test("Landslide keeps susceptibility, exposure, hazard and risk apart", () => {
     const { split, counts, statement } = projectCaseStudies[locale].landslide.finding;
     assert.deepEqual(split?.map(({ value }) => value), [118, 195 - 118]);
     assert.equal(counts, undefined);
-    for (const text of [statement, selectedWorkCopy[locale].projects[2].finding]) assert.match(text, /\b118\b.*\b195\b/);
+    for (const text of [statement, selectedWorkCopy[locale].projects.find(({ slug }) => slug === "landslide")?.finding ?? ""]) assert.match(text, /\b118\b.*\b195\b/);
   }
   // The score is an uncalibrated classifier output, not the probability of an event.
   const notProbability: Record<Locale, RegExp> = {

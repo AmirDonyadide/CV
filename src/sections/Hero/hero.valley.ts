@@ -424,6 +424,10 @@ export const routePoints: readonly XY[] = routePlan.map(([x, y, z]) => onLand(x,
 const routeLengths = routePoints.map((_, index) => (index === 0 ? 0 : Math.hypot(routePoints[index][0] - routePoints[index - 1][0], routePoints[index][1] - routePoints[index - 1][1])));
 export const ROUTE_LENGTH = routeLengths.reduce((sum, length) => sum + length, 0);
 
+/** How many times as long as the straight line the route is, measured on the plan and not on the picture. */
+export const DETOUR = routePlan.slice(1).reduce((sum, [x, y], index) => sum + Math.hypot(x - routePlan[index][0], y - routePlan[index][1]), 0)
+  / Math.hypot(DESTINATION[0] - START[0], DESTINATION[1] - START[1]);
+
 /** The place a share of the way along the route. */
 export function alongRoute(share: number): XY {
   let left = Math.min(1, Math.max(0, share)) * ROUTE_LENGTH;

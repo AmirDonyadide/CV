@@ -149,7 +149,7 @@
 }
 
 .flagship h2,
-.further h2 {
+.further h3 {
   overflow-wrap: anywhere;
   margin: 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
@@ -170,7 +170,16 @@
   }
 }
 
-.further h2 {
+.otherProjects {
+  margin: 0 0 clamp(1.75rem, 3vw, 2.5rem);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.9rem, 3.4vw, 3.6rem);
+  font-weight: 410;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.further h3 {
   font-size: clamp(1.6rem, 2.1vw, 2.3rem);
 }
 
