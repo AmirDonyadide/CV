@@ -1185,16 +1185,6 @@
   white-space: nowrap;
 }
 
-/* A drawing that is shown small inside a wide figure (the example rail in a low
-   window) carries its short labels and its key, as a narrow figure does below. */
-[data-compact-drawing] .labelName {
-  display: none;
-}
-
-[data-compact-drawing] .key.keyNarrow {
-  display: inline-flex;
-}
-
 @container (max-width: 30rem) {
   .labelName {
     display: none;

@@ -1,9 +1,10 @@
-import { useLayoutEffect } from "react";
-import { hashTargetId } from "../../motion/hashTarget";
-import { goToPlace, keepReadingPlace } from "../../motion/placeKeeper";
-import { openingMove, placeInState, stateWithPlace, type SavedPlace } from "../../motion/readingPlace";
-import { restoresPreviousPosition } from "../../motion/scrollMemory";
-import { sceneScrollDriverFor } from "../../scenes/sceneControllers";
+import { useLayoutEffect, type MouseEvent } from "react";
+import { sceneScrollDriverFor } from "../scenes/sceneControllers";
+import { hashTargetId } from "./hashTarget";
+import { REDUCED_MOTION_QUERY } from "./layoutMode";
+import { goToPlace, keepReadingPlace } from "./placeKeeper";
+import { openingMove, placeInState, stateWithPlace, stateWithoutPlace, type SavedPlace } from "./readingPlace";
+import { restoresPreviousPosition } from "./scrollMemory";
 
 /** Milliseconds for which a page that has just opened is kept at its place while its examples load. */
 const SETTLE_TIME = 4000;
@@ -17,6 +18,22 @@ export function goToTarget(target: HTMLElement, behavior: ScrollBehavior) {
   const driver = sceneScrollDriverFor(target);
   if (driver) driver.scrollToProgress(0, behavior);
   else target.scrollIntoView({ behavior });
+}
+
+/**
+ * Follows a link to a part of the same page. A new history entry is made for it: the place noted in the
+ * one before stays with that one, and Back leads there. A link to the part the address names already makes
+ * none, as in the browser. A modified click opens the link elsewhere and is left to the browser.
+ */
+export function followPageLink(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  if (hashTargetId(window.location.hash) !== id) window.history.pushState(stateWithoutPlace(window.history.state), "", `#${id}`);
+  goToTarget(target, window.matchMedia(REDUCED_MOTION_QUERY).matches ? "auto" : "smooth");
+  // As with a link the browser follows itself, the keyboard goes on from there.
+  target.focus({ preventScroll: true });
 }
 
 function returningVisit(): boolean {
@@ -35,7 +52,7 @@ function keepInHistory(place: SavedPlace) {
 }
 
 /**
- * Opens a case study where its visitor expects it, and keeps note of where
+ * Opens a page about the projects where its visitor expects it, and keeps note of where
  * they are while they read.
  *
  * The page is rendered after the document has loaded, so the browser can
@@ -53,7 +70,7 @@ function keepInHistory(place: SavedPlace) {
  * loses its place in the browser's back/forward cache, which brings a reader
  * back faster and more exactly than anything done here.
  */
-export function useCaseStudyPlace(articleRef: React.RefObject<HTMLElement | null>) {
+export function usePagePlace(articleRef: React.RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const article = articleRef.current;
     if (!article) return;

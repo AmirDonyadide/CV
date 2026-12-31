@@ -1,12 +1,14 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { NewTabNote } from "../../components/a11y/NewTabNote";
 import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
+import { PageFooter } from "../../components/page-frame/PageFooter";
+import { PageNavigation } from "../../components/page-frame/PageNavigation";
 import { localizedHref } from "../../i18n/routing";
-import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY } from "../../motion/layoutMode";
-import { stateWithoutPlace } from "../../motion/readingPlace";
+import { WIDE_LAYOUT_QUERY } from "../../motion/layoutMode";
 import { watchHeldFocus } from "../../motion/revealHeldFocus";
 import { useMediaQuery } from "../../motion/useMediaQuery";
+import { followPageLink, usePagePlace } from "../../motion/usePagePlace";
 import { SceneBoundary, SceneExample, loadScene } from "../../scenes/SceneRenderer";
 import { SceneScrollTrack, type TrackMode } from "../../scenes/SceneScrollTrack";
 import { caseStudyChapters, sceneAnchor, type SceneId } from "../../scenes/scenes.registry";
@@ -14,10 +16,8 @@ import { sceneTitles, sceneUiCopy } from "../../scenes/scenes.titles";
 import type { Locale } from "../Hero/hero.types";
 import type { ProjectSlug } from "../SelectedWork/selectedWork.types";
 import type { CaseStudyFinding } from "./projectCaseStudy.types";
-import { CaseStudyNavigation } from "./CaseStudyNavigation";
 import { caseStudyUiCopy, projectCaseStudies } from "./projectCaseStudy.copy";
 import { useCaseStudyMotion } from "./useCaseStudyMotion";
-import { goToTarget, useCaseStudyPlace } from "./useCaseStudyPlace";
 import styles from "./ProjectCaseStudy.module.css";
 
 interface ProjectCaseStudyProps {
@@ -94,7 +94,6 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
   const [heroScene, ...laterScenes] = caseStudyChapters[slug];
   const scrollDriven = laterScenes.filter((id) => !handDriven.has(id));
   const wide = useMediaQuery(WIDE_LAYOUT_QUERY);
-  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   // The first example is held in view while it plays, and the title column is held beside it for as long.
   const [heroHold, setHeroHold] = useState<{ mode: TrackMode; height: number; limit: number }>({ mode: "static", height: 0, limit: 0 });
   const measureHero = useCallback((mode: TrackMode, height: number, limit: number) => {
@@ -103,20 +102,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
 
   useCaseStudyMotion({ articleRef });
   // Opens the page at the part its address names, or where a returning reader was.
-  useCaseStudyPlace(articleRef);
-
-  const followChapterLink = (event: MouseEvent<HTMLAnchorElement>, id: SceneId) => {
-    // A modified click opens the link elsewhere and is left to the browser.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const figure = document.getElementById(sceneAnchor(id));
-    if (!figure) return;
-    event.preventDefault();
-    // A new history entry: the place noted in this one stays with this one.
-    window.history.pushState(stateWithoutPlace(window.history.state), "", `#${sceneAnchor(id)}`);
-    goToTarget(figure, reducedMotion ? "auto" : "smooth");
-    // As with a link the browser follows itself, the keyboard goes on from the example.
-    figure.focus({ preventScroll: true });
-  };
+  usePagePlace(articleRef);
 
   // The title column is held beside the first example. In a low window its links hang below the
   // window for as long: a link that takes the focus there is brought into view.
@@ -129,7 +115,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
   return (
     <div className={styles.pageShell}>
       <SkipLink locale={locale} targetId="project-title" />
-      <CaseStudyNavigation copy={ui} locale={locale} onLocaleChange={onLocaleChange} />
+      <PageNavigation locale={locale} onLocaleChange={onLocaleChange} label={ui.navigationLabel} back={{ href: "/projects", label: ui.allWork }} />
 
       <main ref={articleRef} className={styles.article} itemScope itemType="https://schema.org/CreativeWork">
         <div className={styles.progress} aria-hidden="true"><i /></div>
@@ -177,7 +163,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             <ol>
               {laterScenes.map((id) => (
                 <li key={id}>
-                  <a href={`#${sceneAnchor(id)}`} onClick={(event) => followChapterLink(event, id)}>
+                  <a href={`#${sceneAnchor(id)}`} onClick={(event) => followPageLink(event, sceneAnchor(id))}>
                     {sceneTitles[locale][id].title}
                     <Icon name="arrow-down" />
                   </a>
@@ -285,13 +271,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
           </section>
         </div>
 
-        <footer className={styles.caseFooter}>
-          <div className={styles.footerLinks}>
-            <a href={localizedHref("/#projects", locale)}>{ui.backToWork}</a>
-            <a href={localizedHref("/#contact", locale)}>{ui.contact}</a>
-          </div>
-          <span>Amirhossein Donyadidegan</span>
-        </footer>
+        <PageFooter locale={locale} back={{ href: "/projects", label: ui.allWork }} />
       </main>
     </div>
   );

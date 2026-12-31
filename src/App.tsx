@@ -33,6 +33,11 @@ const ProjectCaseStudy = lazy(async () => {
   if (slug) await module.loadHeroScene(slug).catch(() => undefined);
   return { default: module.ProjectCaseStudy };
 });
+const ProjectsPage = lazy(async () => {
+  const module = await import("./sections/Projects/ProjectsPage");
+  await module.loadFirstScene().catch(() => undefined);
+  return { default: module.ProjectsPage };
+});
 const NotFound = lazy(() =>
   import("./sections/NotFound/NotFound").then((module) => ({
     default: module.NotFound,
@@ -54,6 +59,7 @@ export default function App() {
   const routePath = routePathFromLocalized(window.location.pathname);
   const projectSlug = projectSlugFromRoute(routePath);
   const isQuickCv = /^\/cv\/?$/.test(routePath);
+  const isProjectIndex = /^\/projects\/?$/.test(routePath);
 
   const changeLocale = useCallback((nextLocale: Locale) => {
     if (nextLocale === locale) return;
@@ -142,7 +148,7 @@ export default function App() {
   }, [locale, routePath]);
 
   // On the homepage a reader stays where they are when the window crosses a breakpoint, a tablet
-  // is turned or the motion preference changes. A case study keeps its own place (useCaseStudyPlace).
+  // is turned or the motion preference changes. The pages about the projects keep their own place (usePagePlace).
   useEffect(() => {
     const home = homeRef.current;
     if (!home) return;
@@ -157,6 +163,16 @@ export default function App() {
       <PageBoundary locale={locale} part="page">
         <Suspense fallback={fallback}>
           <QuickCV locale={locale} onLocaleChange={changeLocale} />
+        </Suspense>
+      </PageBoundary>
+    );
+  }
+
+  if (isProjectIndex) {
+    return (
+      <PageBoundary locale={locale} part="page">
+        <Suspense fallback={fallback}>
+          <ProjectsPage locale={locale} onLocaleChange={changeLocale} />
         </Suspense>
       </PageBoundary>
     );

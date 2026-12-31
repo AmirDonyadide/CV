@@ -378,11 +378,7 @@ const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
 export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
   en: {
     navigationLabel: "Case study navigation",
-    homeLabel: "Amir Donyadide — home",
-    allWork: "All work",
-    contact: "Contact",
-    quickCv: "Quick CV",
-    languageLabel: "Language",
+    allWork: "All projects",
     problem: "Problem",
     contribution: "My role",
     data: "Data",
@@ -390,16 +386,11 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     results: "Results & limits",
     technology: "Stack",
     projectLinks: "Sources",
-    nextProject: "Next project",
-    backToWork: "All work"
+    nextProject: "Next project"
   },
   de: {
     navigationLabel: "Navigation der Fallstudie",
-    homeLabel: "Amir Donyadide – Startseite",
     allWork: "Alle Projekte",
-    contact: "Kontakt",
-    quickCv: "Kurzprofil",
-    languageLabel: "Sprache",
     problem: "Aufgabe",
     contribution: "Meine Rolle",
     data: "Daten",
@@ -407,16 +398,11 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     results: "Ergebnisse & Grenzen",
     technology: "Stack",
     projectLinks: "Quellen",
-    nextProject: "Nächstes Projekt",
-    backToWork: "Alle Projekte"
+    nextProject: "Nächstes Projekt"
   },
   it: {
     navigationLabel: "Navigazione del caso studio",
-    homeLabel: "Amir Donyadide — home",
     allWork: "Tutti i progetti",
-    contact: "Contatti",
-    quickCv: "CV in breve",
-    languageLabel: "Lingua",
     problem: "Problema",
     contribution: "Il mio ruolo",
     data: "Dati",
@@ -424,8 +410,7 @@ export const caseStudyUiCopy: Record<Locale, CaseStudyUiCopy> = {
     results: "Risultati e limiti",
     technology: "Stack",
     projectLinks: "Fonti",
-    nextProject: "Prossimo progetto",
-    backToWork: "Tutti i progetti"
+    nextProject: "Prossimo progetto"
   }
 };
 

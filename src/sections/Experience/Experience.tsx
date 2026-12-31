@@ -39,6 +39,7 @@ export function Experience({ locale }: ExperienceProps) {
               <time>{role.date}</time>
               <h3 id={`${role.id}-experience-title`}>{role.role}</h3>
               <p className={styles.organization}>{role.organization}</p>
+              {role.employment && <p className={styles.employment}>{copy.employedAs} {role.employment}</p>}
               {role.location && <p className={styles.location}>{role.location}</p>}
               <ul className={styles.responsibilities}>
                 {role.responsibilities.map((responsibility) => (

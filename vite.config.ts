@@ -2,8 +2,9 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { cvFiles, formerCvFile } from "./src/data/cv.ts";
 import { localizedPath, supportedLocales } from "./src/i18n/routing.ts";
-import { caseStudyChapters, sceneModules } from "./src/scenes/scenes.registry.ts";
+import { caseStudyChapters, homePreviews, sceneModules } from "./src/scenes/scenes.registry.ts";
 import { localizedRouteHtml } from "./src/seo/routeHtml.ts";
 import { socialPreviewFiles } from "./src/seo/socialPreview.ts";
 import { absoluteLocalizedUrl, languageAlternates, pageRoutes, projectSlugFromRoute } from "./src/seo/seo.data.ts";
@@ -22,6 +23,7 @@ interface BuiltChunk {
 function routeModules(routePath: string): string[] {
   if (routePath === "/") return [];
   if (routePath === "/cv") return ["src/sections/QuickCV/QuickCV.tsx"];
+  if (routePath === "/projects") return ["src/sections/Projects/ProjectsPage.tsx", `src/scenes/${sceneModules[homePreviews.nl2map]}.tsx`];
   const slug = projectSlugFromRoute(routePath);
   // A case study opens on its first chapter's illustration, so that drawing is fetched with the page.
   const hero = slug ? caseStudyChapters[slug][0] : undefined;
@@ -117,13 +119,15 @@ function writePortfolioFiles(): Plugin {
         writeFileSync(resolve(dir, fileName), content);
       }
 
-      // The CV, the fonts' licence and the link previews are the only files copied as they are; the fonts themselves are
+      // The CVs, the fonts' licence and the link previews are the only files copied as they are; the fonts themselves are
       // written by Vite, under the one address that the page's styles and preloads share. The projects'
       // source imagery stays in the checkout and is never published;
       // src/geometry/published-media.test.ts and the media check after the build guard that.
       mkdirSync(resolve(dir, "assets/fonts"), { recursive: true });
       copyFileSync(resolve("assets/fonts/OFL-Geologica.txt"), resolve(dir, "assets/fonts/OFL-Geologica.txt"));
-      copyFileSync(resolve("assets/amirhossein-donyadidegan-cv.pdf"), resolve(dir, "assets/amirhossein-donyadidegan-cv.pdf"));
+      // One CV per language, by name. The address the German one used to have goes on answering with the German one of today.
+      for (const file of Object.values(cvFiles)) copyFileSync(resolve(file), resolve(dir, file));
+      copyFileSync(resolve(cvFiles.de), resolve(dir, formerCvFile));
       copyFileSync(resolve("CNAME"), resolve(dir, "CNAME"));
       // The pictures for shared links, by name: the only raster images there are. The folder is never copied as a whole.
       mkdirSync(resolve(dir, "assets/social"), { recursive: true });

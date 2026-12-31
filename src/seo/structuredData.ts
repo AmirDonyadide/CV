@@ -1,11 +1,14 @@
 import { contactDetails } from "../data/contact.ts";
+import { personName } from "../data/person.ts";
+import { additionalWorkCopy } from "../sections/AdditionalWork/additionalWork.copy.ts";
 import { localeLanguageTags, supportedLocales } from "../i18n/routing.ts";
 import { experienceCopy } from "../sections/Experience/experience.copy.ts";
 import { heroCopy } from "../sections/Hero/hero.copy.ts";
 import type { Locale } from "../sections/Hero/hero.types.ts";
 import { journeyCopy } from "../sections/Journey/journey.copy.ts";
+import { selectedWorkCopy } from "../sections/SelectedWork/selectedWork.copy.ts";
 import { technicalStackCopy } from "../sections/TechnicalStack/technicalStack.copy.ts";
-import { absoluteLocalizedUrl, isKnownPortfolioRoute, personName, projectSlugFromRoute, seoPageForRoute, siteOrigin } from "./seo.data.ts";
+import { absoluteLocalizedUrl, isKnownPortfolioRoute, projectSlugFromRoute, seoPageForRoute, siteOrigin } from "./seo.data.ts";
 
 // What the pages say about themselves to search engines (schema.org). Everything in here also stands on
 // the page. The build writes it into the HTML; the browser needs this module only for a change of language.
@@ -23,7 +26,6 @@ const person = (locale: Locale) => ({
   "@type": "Person",
   "@id": personId,
   name: personName,
-  alternateName: "Amir Donyadide",
   url: `${siteOrigin}/`,
   jobTitle: heroCopy[locale].role,
   description: heroCopy[locale].tagline,
@@ -34,6 +36,12 @@ const person = (locale: Locale) => ({
   alumniOf: journeyCopy[locale].degrees.map((degree) => ({ "@type": "CollegeOrUniversity", name: degree.institution.replace(/, [^,]+$/, "") })),
   knowsAbout: technicalStackCopy[locale].groups.flatMap((group) => group.skills),
 });
+
+/** All projects in their order: a case study by its own address, any other project by its place on the page. */
+const projectList = (locale: Locale, pageUrl: string) => [
+  ...selectedWorkCopy[locale].projects.map((project) => ({ name: project.title, description: project.summary, url: absoluteLocalizedUrl(`/projects/${project.slug}`, locale) })),
+  ...additionalWorkCopy[locale].projects.map((project) => ({ name: project.title, description: project.description, url: `${pageUrl}#${project.id}` })),
+].map((item, index) => ({ "@type": "ListItem", position: index + 1, ...item }));
 
 /** The description of a page, or `null` for a page that does not exist. */
 export function structuredDataForRoute(locale: Locale, routePath: string) {
@@ -51,6 +59,19 @@ export function structuredDataForRoute(locale: Locale, routePath: string) {
       "@graph": [
         website,
         { "@type": "CreativeWork", name: page.entityName, description: page.description, ...shared, ...(slug === "nl2map" ? { author } : { contributor: author }) },
+      ],
+    };
+  }
+
+  if (/^\/projects\/?$/.test(routePath)) {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        website,
+        {
+          "@type": "CollectionPage", name: page.entityName, description: page.description, ...shared, about: { "@type": "Person", "@id": personId, name: personName, url: `${siteOrigin}/` },
+          mainEntity: { "@type": "ItemList", itemListElement: projectList(locale, url) },
+        },
       ],
     };
   }

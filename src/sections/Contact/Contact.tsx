@@ -1,6 +1,8 @@
 import { NewTabNote } from "../../components/a11y/NewTabNote";
 import { Icon } from "../../components/icons/Icon";
 import { contactDetails } from "../../data/contact";
+import { cvHref } from "../../data/cv";
+import { personName } from "../../data/person";
 import type { Locale } from "../Hero/hero.types";
 import { contactCopy } from "./contact.copy";
 import styles from "./Contact.module.css";
@@ -34,7 +36,7 @@ export function Contact({ locale }: ContactProps) {
             </a>
           </li>
           <li>
-            <a href={contactDetails.cv.href} download>
+            <a href={cvHref(locale)} download>
               <span>{copy.downloadCv} <small>{copy.downloadDetail}</small></span>
               <Icon name="download" />
             </a>
@@ -43,7 +45,7 @@ export function Contact({ locale }: ContactProps) {
       </nav>
 
       <footer className={styles.footer}>
-        <span>Amirhossein Donyadidegan</span>
+        <span>{personName}</span>
         <span>{copy.footer}</span>
       </footer>
     </section>

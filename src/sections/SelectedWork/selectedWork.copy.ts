@@ -16,6 +16,8 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     heading: "Selected Work",
     illustrationsLabel: "Project illustrations",
     caseStudyCta: "View project",
+    allProjects: "View all {count} projects",
+    furtherProjects: "Also there: {names}",
     fields: { role: "Role", technologies: "Stack" },
     projects: [
       {
@@ -65,6 +67,8 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     heading: "Ausgewählte Projekte",
     illustrationsLabel: "Projektillustrationen",
     caseStudyCta: "Projekt ansehen",
+    allProjects: "Alle {count} Projekte ansehen",
+    furtherProjects: "Auch dort: {names}",
     fields: { role: "Rolle", technologies: "Stack" },
     projects: [
       {
@@ -114,6 +118,8 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     heading: "Progetti selezionati",
     illustrationsLabel: "Illustrazioni dei progetti",
     caseStudyCta: "Vedi il progetto",
+    allProjects: "Vedi tutti e {count} i progetti",
+    furtherProjects: "Lì trovi anche: {names}",
     fields: { role: "Ruolo", technologies: "Stack" },
     projects: [
       {

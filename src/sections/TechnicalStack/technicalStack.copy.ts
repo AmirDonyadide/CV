@@ -51,7 +51,7 @@ const groups = (titles: [string, string, string, string, string], places: string
 export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
   en: {
     heading: "Skills",
-    intro: "The tools I work with, and the projects on this page that use them.",
+    intro: "The tools I work with, and the projects that use them.",
     groupLabel: "Technical skill groups",
     groups: groups(
       ["Programming", "Geospatial", "Data / ML", "Web", "Engineering"],
@@ -60,7 +60,7 @@ export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
   },
   de: {
     heading: "Kenntnisse",
-    intro: "Die Werkzeuge, mit denen ich arbeite, und die Projekte auf dieser Seite, in denen sie eingesetzt werden.",
+    intro: "Die Werkzeuge, mit denen ich arbeite, und die Projekte, in denen sie eingesetzt werden.",
     groupLabel: "Technische Kompetenzgruppen",
     groups: groups(
       ["Programmierung", "Geoinformatik", "Daten / ML", "Web", "Engineering"],
@@ -69,7 +69,7 @@ export const technicalStackCopy: Record<Locale, TechnicalStackCopy> = {
   },
   it: {
     heading: "Competenze",
-    intro: "Gli strumenti con cui lavoro e i progetti di questa pagina che li usano.",
+    intro: "Gli strumenti con cui lavoro e i progetti che li usano.",
     groupLabel: "Gruppi di competenze tecniche",
     groups: groups(
       ["Programmazione", "Geospaziale", "Dati / ML", "Web", "Engineering"],

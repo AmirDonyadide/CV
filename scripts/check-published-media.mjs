@@ -11,6 +11,9 @@
 // beside a shared link. They must be there, be what they should be, and be
 // named in the pages' sharing metadata and nowhere else in the HTML and CSS.
 //
+// The same holds for documents: the three CVs are published, one per language,
+// and no other PDF or office file.
+//
 //   node scripts/check-published-media.mjs [dist]
 //
 // Exit 0: clean. Exit 1: something was found. Exit 2: the check could not run.
@@ -26,10 +29,11 @@ const dist = resolve(process.argv[2] ?? join(root, "dist"));
 /** Source material kept in the checkout. No copy of any file in these folders may be published. */
 const sourceFolders = ["assets/projects", "scripts/data", "src/components/project-visuals"];
 
-/** Formats the site does not publish at all. To publish one on purpose, list its path in `allowed`. */
+/** Formats the site does not publish at all. To publish one on purpose, list its path in `allowed` or `documents`. */
 const mediaExtensions = new Set([
   ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".bmp", ".tif", ".tiff", ".ico", ".heic",
   ".mp4", ".webm", ".mov", ".m4v", ".ogv", ".geojson", ".gpkg", ".shp",
+  ".pdf", ".doc", ".docx", ".odt", ".rtf", ".tex", ".zip",
 ]);
 /**
  * Files inside the build that may be media: the link previews of src/seo/socialPreview.ts, by path and
@@ -39,6 +43,17 @@ const allowed = new Map([
   ["assets/social/amir-donyadide-v1-en.png", "cb5716c9099eb8e17ed118b96e1091f7ee8a0e7309dba60ed9ef849459a8e13b"],
   ["assets/social/amir-donyadide-v1-de.png", "83d31333cd65621333feb6b68e9d872d075f2363359d5e9bb08b7b72b59f3783"],
   ["assets/social/amir-donyadide-v1-it.png", "d054dd64ed378021cb0ed7f821425c892962c8071c0746396409dbaba2b0b0b6"],
+]);
+const germanCv = "79b0f9038ccfd5a0720660c1708f2280e4a86e5a58641b31eefb83c2e5f7bf3e";
+/**
+ * The CVs of src/data/cv.ts, by path and SHA-256. A new CV gets new entries here, once every page of it has been
+ * read. The last path is the one the German CV had before: it answers old links with the same file.
+ */
+const documents = new Map([
+  ["assets/Amir-Donyadide-CV-EN.pdf", "0199872ab0c4bc6a11587f2b2e0acef538c9ce1e2c0b34467a9b603dd0b237cb"],
+  ["assets/Amir-Donyadide-CV-DE.pdf", germanCv],
+  ["assets/Amir-Donyadide-CV-IT.pdf", "cc8cc4926e71a96adf33b953a3da946b365ef557642edfeebf9ec3ec0befa813"],
+  ["assets/amirhossein-donyadidegan-cv.pdf", germanCv],
 ]);
 /** The tags that may name a preview. */
 const previewTag = /<meta (?:property="og:image"|name="twitter:image") content="https:\/\/amirdonyadide\.com\/([^"]+)" ?\/?>/g;
@@ -90,6 +105,7 @@ function main() {
   const findings = [];
   const files = walk(dist);
   for (const name of allowed.keys()) if (!existsSync(join(dist, name))) findings.push(`${name}: the link preview is missing`);
+  for (const name of documents.keys()) if (!existsSync(join(dist, name))) findings.push(`${name}: the CV is missing`);
   let textFiles = 0;
   for (const path of files) {
     const name = unix(relative(dist, path));
@@ -97,8 +113,9 @@ function main() {
     const bytes = readFileSync(path);
 
     if (name.startsWith("assets/projects/")) findings.push(`${name}: published from the source folders`);
-    if (mediaExtensions.has(extension) && !allowed.has(name)) findings.push(`${name}: a ${extension} file is published`);
+    if (mediaExtensions.has(extension) && !allowed.has(name) && !documents.has(name)) findings.push(`${name}: a ${extension} file is published`);
     if (allowed.has(name) && allowed.get(name) !== digest(bytes)) findings.push(`${name}: not the approved link preview`);
+    if (documents.has(name) && documents.get(name) !== digest(bytes)) findings.push(`${name}: not the approved CV`);
     const copyOf = sourceByDigest.get(digest(bytes));
     if (copyOf) findings.push(`${name}: a copy of ${copyOf}`);
 
@@ -125,7 +142,7 @@ function main() {
   console.log(`Compared with ${sources.length} retained source files, ${sourceNames.length} names and ${fingerprints.length} path-data samples.`);
   if (sources.length === 0) console.log("NOTE no retained source files were found, so only names of formats and folders were checked.");
   if (findings.length === 0) {
-    console.log(`Clean: no retired project media, and no raster or video file but the ${allowed.size} link previews.`);
+    console.log(`Clean: no retired project media, no raster or video file but the ${allowed.size} link previews, and no document but the CVs.`);
     return 0;
   }
   console.log(`${findings.length} finding(s):`);

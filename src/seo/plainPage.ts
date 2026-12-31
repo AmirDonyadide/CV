@@ -1,4 +1,7 @@
 import { contactDetails } from "../data/contact.ts";
+import { cvHref } from "../data/cv.ts";
+import { personName } from "../data/person.ts";
+import { furtherProjectNames, projectIds } from "../data/projects.ts";
 import { localeLanguageTags, localizedHref, supportedLocales } from "../i18n/routing.ts";
 import { additionalWorkCopy } from "../sections/AdditionalWork/additionalWork.copy.ts";
 import { contactCopy } from "../sections/Contact/contact.copy.ts";
@@ -9,13 +12,14 @@ import type { Locale } from "../sections/Hero/hero.types.ts";
 import { journeyCopy } from "../sections/Journey/journey.copy.ts";
 import { caseStudyUiCopy, projectCaseStudies } from "../sections/ProjectCaseStudy/projectCaseStudy.copy.ts";
 import type { CaseStudyFinding } from "../sections/ProjectCaseStudy/projectCaseStudy.types.ts";
+import { projectsCopy } from "../sections/Projects/projects.copy.ts";
 import { quickCvCopy } from "../sections/QuickCV/quickCv.copy.ts";
 import { selectedWorkCopy } from "../sections/SelectedWork/selectedWork.copy.ts";
 import type { ProjectSlug } from "../sections/SelectedWork/selectedWork.types.ts";
 import { technicalStackCopy } from "../sections/TechnicalStack/technicalStack.copy.ts";
 import { whatIBuildCopy } from "../sections/WhatIBuild/whatIBuild.copy.ts";
 import { recoveryCopy } from "./recovery.copy.ts";
-import { personName, projectSlugFromRoute, seoContent } from "./seo.data.ts";
+import { projectSlugFromRoute, seoContent } from "./seo.data.ts";
 import { replaceParts } from "./template.ts";
 
 // The plain page: what an address says before any script has run, as HTML. The build writes it into
@@ -28,24 +32,24 @@ const link = (href: string, label: string, attributes = "") => `<a href="${text(
 const paragraphs = (values: readonly string[]) => values.map((value) => `<p>${text(value)}</p>`).join("");
 const list = (items: readonly string[], tag: "ul" | "ol" = "ul") => `<${tag}>${items.map((item) => `<li>${item}</li>`).join("")}</${tag}>`;
 const section = (heading: string, content: string, id?: string) => `<section${id ? ` id="${id}"` : ""}><h2>${text(heading)}</h2>${content}</section>`;
-const cvLink = (locale: Locale) => link(contactDetails.cv.href, seoContent[locale].downloadCv);
+const cvLink = (locale: Locale) => link(cvHref(locale), seoContent[locale].downloadCv);
 
 /** The way to the other pages, and to this page in the other languages. */
 function navigation(locale: Locale, routePath: string): string {
-  const ui = caseStudyUiCopy[locale];
+  const [ui, hero] = [caseStudyUiCopy[locale], heroCopy[locale]];
   const pages = [
     ...(routePath === "/" ? [] : [link(localizedHref("/", locale), quickCvCopy[locale].storyMode)]),
-    link(localizedHref("/#projects", locale), ui.allWork),
-    ...(routePath === "/cv" ? [] : [link(localizedHref("/cv", locale), ui.quickCv)]),
-    link(localizedHref("/#contact", locale), ui.contact),
+    ...(routePath === "/projects" ? [] : [link(localizedHref("/projects", locale), ui.allWork)]),
+    ...(routePath === "/cv" ? [] : [link(localizedHref("/cv", locale), hero.quickCv)]),
+    link(localizedHref("/#contact", locale), hero.contact),
   ];
   const languages = supportedLocales.filter((item) => item !== locale)
     .map((item) => link(localizedHref(routePath, item), item.toUpperCase(), ` hreflang="${localeLanguageTags[item]}" lang="${localeLanguageTags[item]}"`));
   return `<nav>${[...pages, ...languages].join(" ")}</nav>`;
 }
 
-const role = ({ date, role: title, organization, location }: ExperienceRole, detail: readonly string[]) =>
-  `<h3>${text(title)}</h3><p>${text([organization, location, date].filter(Boolean).join(" · "))}</p>${paragraphs(detail)}`;
+const role = (locale: Locale, { date, role: title, employment, organization, location }: ExperienceRole, detail: readonly string[]) =>
+  `<h3>${text(title)}</h3><p>${text([organization, employment && `${experienceCopy[locale].employedAs} ${employment}`, location, date].filter(Boolean).join(" · "))}</p>${paragraphs(detail)}`;
 
 const education = (locale: Locale) => list([
   ...[...journeyCopy[locale].degrees].reverse().map((degree) => `<strong>${text(degree.title)}</strong><br>${text(`${degree.institution} · ${degree.date}`)}<br>${text(`${journeyCopy[locale].thesisLabel}: ${degree.thesis}`)}`),
@@ -65,19 +69,42 @@ const contact = (locale: Locale) => list([
 ]);
 const introduction = (locale: Locale) => `<h1>${personName}</h1><p>${text(heroCopy[locale].role)}</p><p>${text(heroCopy[locale].tagline)}</p>`;
 
+/** From the homepage's projects on to all of them. Links to the section that used to follow there lead to this place. */
+const allProjects = (locale: Locale) => {
+  const copy = selectedWorkCopy[locale];
+  return `<p id="additional-work"><strong>${link(localizedHref("/projects", locale), copy.allProjects.replace("{count}", String(projectIds.length)))}</strong></p>`
+    + `<p>${text(copy.furtherProjects.replace("{names}", Object.values(furtherProjectNames).join(", ")))}</p>`;
+};
+
 /** The homepage. Its sections carry the ids that the page's own links and other sites point at. */
 function home(locale: Locale): string {
-  const [build, work, more, experience] = [whatIBuildCopy[locale], selectedWorkCopy[locale], additionalWorkCopy[locale], experienceCopy[locale]];
+  const [build, work, experience] = [whatIBuildCopy[locale], selectedWorkCopy[locale], experienceCopy[locale]];
   return introduction(locale)
     + section(build.heading, `<p>${text(build.question)}</p><p>${text(build.supporting)}</p>${list(build.stages.map(({ name, detail }) => `<strong>${text(name)}</strong>: ${text(detail)}`), "ol")}`, "work")
     + section(work.heading, work.projects.map((project) => (
       `<h3>${link(localizedHref(`/projects/${project.slug}`, locale), project.title)}</h3><p>${text(project.context)}</p><p>${text(project.summary)}</p><p>${text(project.finding)}</p><p>${text(`${work.fields.role}: ${project.role}`)}</p>`
-    )).join(""), "projects")
-    + section(more.heading, list(more.projects.map((project) => `<strong>${project.href ? link(project.href, project.title) : text(project.title)}</strong>: ${text(project.description)}`)), "additional-work")
-    + section(experience.heading, experience.roles.map((item) => role(item, item.responsibilities)).join(""), "experience")
+    )).join("") + allProjects(locale), "projects")
+    + section(experience.heading, experience.roles.map((item) => role(locale, item, item.responsibilities)).join(""), "experience")
     + section(journeyCopy[locale].heading, education(locale), "journey")
     + section(technicalStackCopy[locale].heading, `<p>${text(technicalStackCopy[locale].intro)}</p>${skillIndex(locale)}`, "technical-stack")
     + section(contactCopy[locale].heading, `<p>${text(contactCopy[locale].invitation)}</p>${contact(locale)}`, "contact");
+}
+
+/** Every project. Each stands under the id by which the designed page leads to it. */
+function projectIndex(locale: Locale): string {
+  const [work, further] = [selectedWorkCopy[locale], additionalWorkCopy[locale]];
+  const outside = (links: readonly { href: string; label: string }[]) => links.map(({ href, label }) => link(href, label)).join(" · ");
+  return `<h1>${text(projectsCopy[locale].heading)}</h1>`
+    + work.projects.map((project) => section(
+      `${project.shortTitle}: ${project.title}`,
+      `<p>${text(project.context)}</p><p>${text(project.summary)}</p><p>${text(project.technologies.join(", "))}</p><p>${link(localizedHref(`/projects/${project.slug}`, locale), work.caseStudyCta)} · ${outside(project.evidenceLinks)}</p>`,
+      project.slug,
+    )).join("")
+    + further.projects.map((project) => section(
+      project.title,
+      `<p>${text(project.type)}</p><p>${text(project.description)}</p><p>${text(project.technologies.join(", "))}</p><p>${project.href ? link(project.href, further.openProject) : text(project.context ?? "")}</p>`,
+      project.id,
+    )).join("");
 }
 
 /** What the results open with, its counts written out. */
@@ -102,7 +129,7 @@ function quickCv(locale: Locale): string {
   const [ui, work, { roles }] = [quickCvCopy[locale], selectedWorkCopy[locale], experienceCopy[locale]];
   return introduction(locale)
     + section(ui.contact, contact(locale))
-    + section(ui.currentExperience, roles.map((item) => role(item, item.current ? item.responsibilities.slice(0, 1) : [])).join(""))
+    + section(ui.currentExperience, roles.map((item) => role(locale, item, item.current ? item.responsibilities.slice(0, 1) : [])).join(""))
     + section(ui.education, education(locale))
     + section(ui.coreTechnologies, skills(locale))
     + section(ui.selectedProjects, list(work.projects.map((project) => `${link(localizedHref(`/projects/${project.slug}`, locale), project.title)}<br>${text(project.context)}`)));
@@ -119,6 +146,7 @@ function contentFor(locale: Locale, routePath: string | null): string {
   if (routePath === null) return notFound();
   if (routePath === "/") return home(locale);
   if (routePath === "/cv") return quickCv(locale);
+  if (routePath === "/projects") return projectIndex(locale);
   const slug = projectSlugFromRoute(routePath);
   if (slug) return caseStudy(locale, slug);
   throw new Error(`${routePath} has no plain page yet.`);

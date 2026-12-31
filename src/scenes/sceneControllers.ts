@@ -71,8 +71,8 @@ const reachable = new Map<string, SceneScrollDriver>();
 const reachableKey = (id: SceneId, variant: string) => `${id} ${variant}`;
 
 /**
- * Makes a scene reachable while its drawing is not on the page: a stage or a
- * rail shows one example at a time, but the page can be taken to any of them.
+ * Makes a scene reachable while its drawing is not on the page: the stage
+ * shows one example at a time, but the page can be taken to any of them.
  */
 export function registerReachableScene(id: SceneId, variant: string, driver: SceneScrollDriver) {
   const key = reachableKey(id, variant);

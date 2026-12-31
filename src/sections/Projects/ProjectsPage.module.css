@@ -1,0 +1,357 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  background: var(--graphite);
+}
+
+.main {
+  padding: clamp(8.5rem, 17vh, 10.5rem) var(--page-gutter) clamp(3rem, 5vw, 5rem);
+}
+
+/* The two columns of the page: the drawing and its text stand in them as they do in Selected Work. */
+.heading,
+.flagship {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+  column-gap: clamp(3.25rem, 6vw, 7rem);
+}
+
+.heading {
+  align-items: end;
+  padding-bottom: clamp(2.25rem, 4vh, 3rem);
+}
+
+.heading h1 {
+  overflow-wrap: break-word;
+  min-width: 0;
+  margin: 0;
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: var(--section-title-size);
+  font-weight: 410;
+  line-height: 0.95;
+  letter-spacing: var(--section-title-tracking);
+  text-transform: uppercase;
+}
+
+.heading p {
+  max-width: 46ch;
+  margin: 0;
+  color: #bcc3c6;
+  font-size: clamp(0.95rem, 1.1vw, 1.08rem);
+  line-height: 1.6;
+}
+
+/* All projects at a glance. A row leads to its project further down. */
+.index ol {
+  margin: 0 0 clamp(4.5rem, 10vh, 6.5rem);
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+  list-style: none;
+}
+
+.index li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 0.9fr) 1rem;
+  align-items: baseline;
+  gap: 0.15rem 2rem;
+  padding: 0.72rem 0;
+  border-bottom: 1px solid var(--hairline);
+  color: #a7aeb2;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.index a {
+  color: var(--paper);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.index a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.index a:focus-visible {
+  outline: 0;
+}
+
+.index a:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.index svg {
+  --icon-size: 1rem;
+  align-self: center;
+  color: #56636a;
+  transition: color 160ms ease;
+}
+
+.indexTools {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.index li:hover :is(a, svg),
+.index li:focus-within :is(a, svg) {
+  color: var(--accent);
+}
+
+.flagship,
+.further {
+  scroll-margin-top: 3rem;
+}
+
+.flagship {
+  grid-template-areas: "figure head" "figure body";
+  padding-bottom: clamp(4.5rem, 10vh, 6.5rem);
+}
+
+/* The text is as high as it is, and stands in the middle beside its drawing. */
+.flagshipHead {
+  grid-area: head;
+  align-self: end;
+  /* The title is sized from its column, so a long German word stays whole. */
+  container-type: inline-size;
+}
+
+.flagshipBody {
+  grid-area: body;
+  align-self: start;
+}
+
+.flagshipFigure {
+  grid-area: figure;
+  align-self: center;
+  min-width: 0;
+}
+
+.shortTitle,
+.kind,
+.note {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shortTitle {
+  margin: 0 0 0.72rem;
+  color: var(--accent);
+  font-size: 0.82rem;
+}
+
+.flagship h2,
+.further h2 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-weight: 420;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.flagship h2 {
+  --title-size: clamp(1.9rem, 2.75vw, 3.1rem);
+  font-size: var(--title-size);
+}
+
+@supports (font-size: 1cqi) {
+  .flagship h2:lang(de) {
+    font-size: min(var(--title-size), 11.2cqi);
+  }
+}
+
+.further h2 {
+  font-size: clamp(1.6rem, 2.1vw, 2.3rem);
+}
+
+.kind {
+  margin: 0.95rem 0 0;
+  color: var(--muted);
+  font-size: var(--label-size);
+  line-height: 1.5;
+}
+
+.description {
+  max-width: 56ch;
+  margin: 1.35rem 0 0;
+  color: #bcc3c6;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.6;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  list-style: none;
+}
+
+.tools li:not(:last-child)::after {
+  margin: 0 0.5rem;
+  color: #56636a;
+  content: "·";
+  /* A separator for the eye: with an empty alternative it is not read out between the words. */
+  content: "·" / "";
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.4rem;
+}
+
+.links a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.links svg {
+  --icon-size: 1rem;
+}
+
+.caseStudyLink {
+  padding: 0 0.9rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.outsideLink {
+  border-bottom: 1px solid #566066;
+  color: #dfe4e6;
+}
+
+.links a:hover,
+.links a:focus-visible {
+  color: var(--accent);
+}
+
+.caseStudyLink:hover {
+  background: rgb(69 191 230 / 0.08);
+}
+
+.note {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--label-size);
+}
+
+/* Two beside each other. Their texts share one row and their drawings the next, so the drawings begin on one line. */
+.furtherProjects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(3.25rem, 6vw, 7rem);
+}
+
+.further {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: auto auto;
+  grid-template-rows: subgrid;
+  gap: 2.25rem;
+  min-width: 0;
+  padding: clamp(2rem, 4vh, 2.75rem) 0 clamp(3.5rem, 7vh, 5rem);
+  border-top: 1px solid var(--hairline);
+}
+
+/* The width from which Selected Work on the homepage mounts its stage as well (layoutMode.ts). */
+@media (max-width: 68.74875em) {
+  .heading,
+  .flagship {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heading {
+    row-gap: 1.5rem;
+  }
+
+  /* The project is named before its drawing, so the drawing is never seen without context. */
+  .flagship {
+    grid-template-areas: "head" "figure" "body";
+    padding: clamp(2rem, 4vh, 2.75rem) 0 3.5rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .flagshipFigure {
+    margin-top: 1.75rem;
+  }
+
+  .index ol {
+    margin-bottom: 4rem;
+  }
+}
+
+@media (max-width: 53.18625em) {
+  .furtherProjects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .further {
+    grid-row: auto;
+    grid-template-rows: auto auto;
+    padding-bottom: 3.5rem;
+  }
+
+  .index li {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) 1rem;
+  }
+
+  .indexTools {
+    display: none;
+  }
+}
+
+@media (max-width: 38.81125em) {
+  .main {
+    padding-top: 8.25rem;
+  }
+
+  .index li {
+    grid-template-columns: minmax(0, 1fr) 1rem;
+  }
+
+  .index li > span {
+    grid-row: 2;
+    font-size: 0.875rem;
+  }
+
+  .index svg {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .flagship h2 {
+    --title-size: clamp(1.8rem, 8vw, 2.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index a,
+  .index svg,
+  .links a {
+    transition: none;
+  }
+}

@@ -36,8 +36,6 @@ export const glyphs = {
   "arrow-down": { d: "M12 3.5v17M7.5 15l4.5 5.5 4.5-5.5" },
   /** Saves a file: the arrow lands on a baseline. */
   download: { d: "M12 3.5v12.5M7.5 10.5l4.5 5.5 4.5-5.5M4.5 20.5h15" },
-  /** Opens or closes content in place. */
-  "chevron-down": { d: "M6 9.5l6 5.5 6-5.5" },
   menu: { d: "M4 8h16M4 16h16" },
   close: { d: "M6 6l12 12M18 6L6 18" },
 

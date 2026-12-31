@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { SkipLink } from "../../components/a11y/SkipLink";
-import { contactDetails } from "../../data/contact";
+import { cvHref } from "../../data/cv";
 import { contactCopy } from "../Contact/contact.copy";
 import { heroCopy } from "./hero.copy";
 import { phaseAt } from "./hero.model";
@@ -61,7 +61,7 @@ export function HeroStory({ locale, onLocaleChange, mainRef, children }: HeroSto
           <div ref={viewportRef} className={styles.viewport}>
             <HeroIdentity
               copy={copy}
-              cvHref={contactDetails.cv.href}
+              cvHref={cvHref(locale)}
               cvDetail={contactCopy[locale].downloadDetail}
               onExploreWork={() => navigateTo("projects")}
             />

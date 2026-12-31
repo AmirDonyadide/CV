@@ -141,7 +141,7 @@
   min-width: 0;
 }
 
-/* The name is sized from its own column, so "Donyadidegan" always fits it. */
+/* The name is sized from its own column, so its longer half always fits it. */
 .identity {
   container-type: inline-size;
 }

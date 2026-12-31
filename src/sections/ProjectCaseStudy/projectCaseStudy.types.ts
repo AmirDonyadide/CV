@@ -60,11 +60,7 @@ export interface ProjectCaseStudyCopy {
 
 export interface CaseStudyUiCopy {
   navigationLabel: string;
-  homeLabel: string;
   allWork: string;
-  contact: string;
-  quickCv: string;
-  languageLabel: string;
   problem: string;
   contribution: string;
   data: string;
@@ -73,7 +69,6 @@ export interface CaseStudyUiCopy {
   technology: string;
   projectLinks: string;
   nextProject: string;
-  backToWork: string;
 }
 
 export type CaseStudiesByLocale = Record<Locale, Record<ProjectSlug, ProjectCaseStudyCopy>>;

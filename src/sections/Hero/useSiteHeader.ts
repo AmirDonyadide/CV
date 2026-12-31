@@ -18,7 +18,6 @@ interface SiteHeaderView {
 /** Page sections in document order, mapped to the navigation entry that owns them. */
 const sectionTargets: ReadonlyArray<readonly [sectionId: string, target: HeroNavigationTarget]> = [
   ["projects", "projects"],
-  ["additional-work", "projects"],
   ["experience", "experience"],
   ["journey", "journey"],
   ["technical-stack", "technical-stack"],

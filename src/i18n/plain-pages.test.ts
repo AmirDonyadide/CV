@@ -2,15 +2,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { contactDetails } from "../data/contact.ts";
+import { cvHref } from "../data/cv.ts";
+import { personName } from "../data/person.ts";
+import { projectIds } from "../data/projects.ts";
 import { heroCopy } from "../sections/Hero/hero.copy.ts";
 import { projectCaseStudies } from "../sections/ProjectCaseStudy/projectCaseStudy.copy.ts";
+import { projectsCopy } from "../sections/Projects/projects.copy.ts";
 import { localizedPrepaint, plainPage } from "../seo/plainPage.ts";
-import { absoluteLocalizedUrl, isKnownPortfolioRoute, languageAlternates, pageRoutes, personName, projectSlugFromRoute, siteOrigin } from "../seo/seo.data.ts";
+import { absoluteLocalizedUrl, isKnownPortfolioRoute, languageAlternates, pageRoutes, projectSlugFromRoute, siteOrigin } from "../seo/seo.data.ts";
 import { recoveryCopy } from "../seo/recovery.copy.ts";
 import { structuredDataForRoute } from "../seo/structuredData.ts";
 import { localeFromPath, localizedPath, routePathFromLocalized, supportedLocales } from "./routing.ts";
 
-const routes = ["/", "/cv", "/projects/nl2map", "/projects/se4g", "/projects/landslide"];
+const routes = ["/", "/cv", "/projects", "/projects/nl2map", "/projects/se4g", "/projects/landslide"];
 const pages = supportedLocales.flatMap((locale) => routes.map((route) => ({ locale, route, html: plainPage(locale, route) })));
 const all = (html: string, pattern: RegExp) => Array.from(html.matchAll(pattern), ([, value]) => value);
 
@@ -20,7 +24,7 @@ test("every address has a plain page with one heading of its own", () => {
   const headings = new Set<string>();
   for (const { locale, route, html } of pages) {
     const slug = projectSlugFromRoute(route);
-    assert.deepEqual(all(html, /<h1>([^<]*)<\/h1>/g), [slug ? projectCaseStudies[locale][slug].title : personName], `${locale} ${route}`);
+    assert.deepEqual(all(html, /<h1>([^<]*)<\/h1>/g), [slug ? projectCaseStudies[locale][slug].title : route === "/projects" ? projectsCopy[locale].heading : personName], `${locale} ${route}`);
     assert.ok(all(html, /<h2>([^<]+)<\/h2>/g).length >= 5, `${locale} ${route} says little`);
     assert.doesNotMatch(html, /undefined|\[object|null/);
     assert.ok(!html.includes(contactDetails.phone.href) && !html.includes(contactDetails.phone.display), "the phone number is not for the plain page");
@@ -29,15 +33,28 @@ test("every address has a plain page with one heading of its own", () => {
     headings.add(`${locale} ${all(html, /<main>([\s\S]{200})/g)}`);
     const ids = all(html, / id="([^"]+)"/g);
     assert.equal(new Set(ids).size, ids.length);
-    assert.equal(ids.length > 0, route === "/", "only the homepage is linked to by section");
+    assert.equal(ids.length > 0, route === "/" || route === "/projects", "only the homepage and the list of projects are linked to by section");
+    // The CV of the page's language is the only one it offers.
+    assert.deepEqual([...new Set(all(html, /href="(\/assets\/[^"]+)"/g))], route === "/" || route === "/cv" ? [cvHref(locale)] : []);
   }
-  assert.ok(headings.size >= 12);
+  assert.ok(headings.size >= 15);
 });
 
 test("the plain homepage has every section that the navigation leads to", () => {
   for (const locale of supportedLocales) {
     const ids = all(plainPage(locale, "/"), / id="([^"]+)"/g);
     for (const id of ["work", "projects", "experience", "journey", "technical-stack", "contact"]) assert.ok(ids.includes(id), id);
+  }
+});
+
+test("the plain list of projects has all of them, each under the id the designed page leads to", () => {
+  for (const locale of supportedLocales) {
+    assert.deepEqual(all(plainPage(locale, "/projects"), / id="([^"]+)"/g), [...projectIds]);
+    // The homepage leads there, also from the place its second section of projects had.
+    const home = plainPage(locale, "/");
+    assert.match(home, new RegExp(`<p id="additional-work"><strong><a href="${localizedPath("/projects", locale)}">[^<]*\\b${projectIds.length}\\b`));
+    const list = JSON.stringify(structuredDataForRoute(locale, "/projects"));
+    assert.equal(list.match(/"@type":"ListItem"/g)?.length, projectIds.length);
   }
 });
 

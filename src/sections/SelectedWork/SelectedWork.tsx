@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { flushSync } from "react-dom";
 import { newTabLabels } from "../../components/a11y/a11y.copy";
 import { Icon } from "../../components/icons/Icon";
+import { furtherProjectNames, projectIds } from "../../data/projects";
 import { localizedHref } from "../../i18n/routing";
 import { createFollower, type Follower } from "../../motion/follower";
 import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY, selectedWorkLayout } from "../../motion/layoutMode";
@@ -212,6 +213,14 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
         </div>
       </div>
 
+      {/* The other projects used to follow here. Links to their section still lead to this place, and it leads on to them. */}
+      <div id="additional-work" className={styles.allProjects}>
+        <a href={localizedHref("/projects", locale)}>
+          <span>{copy.allProjects.replace("{count}", String(projectIds.length))}</span>
+          <Icon name="arrow-right" />
+        </a>
+        <p>{copy.furtherProjects.replace("{names}", Object.values(furtherProjectNames).join(", "))}</p>
+      </div>
     </section>
   );
 }

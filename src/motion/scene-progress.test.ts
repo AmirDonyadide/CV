@@ -20,7 +20,7 @@ import { homePreviews, sceneIds, sceneModules, type SceneId } from "../scenes/sc
 import { compareModel } from "../scenes/se4g/compare.model.ts";
 import { INDICATOR_PREVIEW_PROGRESS, indicatorModel } from "../scenes/se4g/indicator.model.ts";
 import { locateModel } from "../scenes/se4g/locate.model.ts";
-import { additionalWorkPanel, nextOpenExample, railScrollsExamples, selectedWorkLayout, shownExample } from "./layoutMode.ts";
+import { selectedWorkLayout } from "./layoutMode.ts";
 import { activeStoryIndex, storyProgress } from "./storyProgress.ts";
 
 /** One progress function per scene. The record is exhaustive: a scene without a model does not compile. */
@@ -278,43 +278,6 @@ test("Selected Work mounts the stage only when it is wide and motion is allowed"
   assert.equal(selectedWorkLayout(true, true), "stacked");
   assert.equal(selectedWorkLayout(false, false), "stacked");
   assert.equal(selectedWorkLayout(false, true), "stacked");
-});
-
-test("an Additional Work example opens beside the list when wide and in place when narrow", () => {
-  assert.equal(additionalWorkPanel(true), "rail");
-  assert.equal(additionalWorkPanel(false), "inline");
-  // Beside the list one example is always shown: the first, until another is chosen.
-  assert.equal(shownExample("rail", null, "landsat"), "landsat");
-  assert.equal(shownExample("rail", "poliyoga", "landsat"), "poliyoga");
-  assert.equal(nextOpenExample("rail", "landsat", "poliyoga"), "poliyoga");
-  assert.equal(nextOpenExample("rail", "poliyoga", "poliyoga"), "poliyoga", "the rail never empties");
-  // In place nothing is open at first, a button opens its example and the same button closes it.
-  assert.equal(shownExample("inline", null, "landsat"), null);
-  assert.equal(nextOpenExample("inline", null, "classifier"), "classifier");
-  assert.equal(nextOpenExample("inline", "classifier", "classifier"), null);
-  assert.equal(nextOpenExample("inline", "classifier", "landsat"), "landsat");
-});
-
-test("scroll picks the Additional Work example only beside the list, with motion allowed and room for an example", () => {
-  assert.equal(railScrollsExamples("rail", false, true), true);
-  // With reduced motion the visitor picks the example, and in place a card opens its own.
-  assert.equal(railScrollsExamples("rail", true, true), false);
-  assert.equal(railScrollsExamples("inline", false, true), false);
-  assert.equal(railScrollsExamples("inline", true, true), false);
-  // In a low window the rail could not show an example whole for as long as it is held.
-  assert.equal(railScrollsExamples("rail", false, false), false);
-});
-
-test("the chosen example survives a change of layout in both directions", () => {
-  // Narrow, open the classifier example, then widen: the rail shows it.
-  let open: string | null = nextOpenExample("inline", shownExample("inline", null, "landsat"), "classifier");
-  assert.equal(shownExample("rail", open, "landsat"), "classifier");
-  // Wide with nothing chosen shows the first project; narrowing closes it again.
-  assert.equal(shownExample("inline", null, "landsat"), null);
-  // Wide, choose PoliYoga, then narrow: it stays open in place and its button closes it.
-  open = nextOpenExample("rail", shownExample("rail", null, "landsat"), "poliyoga");
-  assert.equal(shownExample("inline", open, "landsat"), "poliyoga");
-  assert.equal(nextOpenExample("inline", shownExample("inline", open, "landsat"), "poliyoga"), null);
 });
 
 test("the active story and the progress within it are read separately", () => {

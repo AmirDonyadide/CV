@@ -123,14 +123,14 @@ test("arrows that end a row of text line up on the right", () => {
 });
 
 test("arrows that mean different things do not share an outline", () => {
-  const outlines = ["arrow-right", "arrow-up-right", "arrow-down", "download", "chevron-down"].map(
+  const outlines = ["arrow-right", "arrow-up-right", "arrow-down", "download"].map(
     (name) => glyphs[name as keyof typeof glyphs].d,
   );
   assert.equal(new Set(outlines).size, outlines.length);
 });
 
 test("glyphs are centred on the grid to within one unit", () => {
-  for (const name of ["arrow-right", "arrow-down", "chevron-down", "menu", "close", "machine-learning"] as const) {
+  for (const name of ["arrow-right", "arrow-down", "menu", "close", "machine-learning"] as const) {
     const glyph: Glyph = glyphs[name];
     const points = [
       ...subpaths(glyph.d).flat(),

@@ -2,6 +2,8 @@ import { NewTabNote } from "../../components/a11y/NewTabNote";
 import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
 import { contactDetails } from "../../data/contact";
+import { cvHref } from "../../data/cv";
+import { personName } from "../../data/person";
 import { localizedHref } from "../../i18n/routing";
 import { contactCopy } from "../Contact/contact.copy";
 import { experienceCopy } from "../Experience/experience.copy";
@@ -19,6 +21,7 @@ interface QuickCVProps {
 }
 
 const locales: Locale[] = ["en", "de", "it"];
+const [firstName, lastName] = personName.split(" ");
 
 export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
   const ui = quickCvCopy[locale];
@@ -51,7 +54,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
                 </button>
               ))}
             </div>
-            <a className={styles.downloadLink} href={contactDetails.cv.href} download>
+            <a className={styles.downloadLink} href={cvHref(locale)} download>
               <span className={styles.downloadLabel}>
                 {ui.downloadCv}{" "}
                 <span className={styles.downloadDetail}>{contact.downloadDetail}</span>
@@ -65,7 +68,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
       <main className={styles.main}>
         <section className={styles.identity} aria-labelledby="quick-cv-name">
           <p className={styles.eyebrow}>{ui.profileLabel}</p>
-          <h1 id="quick-cv-name" tabIndex={-1}>Amirhossein<br />Donyadidegan</h1>
+          <h1 id="quick-cv-name" tabIndex={-1}>{firstName}<br />{lastName}</h1>
           <p className={styles.role}>{hero.role}</p>
           <p className={styles.tagline}>{hero.tagline}</p>
 
@@ -94,7 +97,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
             <p className={styles.date}>{currentRole.date}</p>
             <h3 id="quick-cv-current-role">{currentRole.role}</h3>
             <p className={styles.organization}>{currentRole.organization}</p>
-            {currentRole.location && <p className={styles.location}>{currentRole.location}</p>}
+            <p className={styles.location}>{[currentRole.employment, currentRole.location].filter(Boolean).join(" · ")}</p>
             <p className={styles.currentSummary}>{currentRole.responsibilities[0]}</p>
             <p className={styles.focus}>{currentRole.focus.join(" · ")}</p>
           </article>
@@ -106,7 +109,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
                 <p className={styles.date}>{role.date}</p>
                 <h3>{role.role}</h3>
                 <p className={styles.organization}>{role.organization}</p>
-                {role.location && <p className={styles.location}>{role.location}</p>}
+                {(role.employment || role.location) && <p className={styles.location}>{[role.employment, role.location].filter(Boolean).join(" · ")}</p>}
               </li>
             ))}
           </ol>
@@ -163,7 +166,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
 
       <footer className={styles.footer}>
         <span>{ui.footer}</span>
-        <a href={contactDetails.cv.href} download>{ui.downloadCv}</a>
+        <a href={cvHref(locale)} download>{ui.downloadCv}</a>
       </footer>
     </div>
   );

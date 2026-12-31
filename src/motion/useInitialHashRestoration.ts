@@ -103,7 +103,7 @@ export function useInitialHashRestoration() {
           window.scrollTo({
             top: resolveRestoredScroll({
               storedScroll,
-              targetTop: holding ? holding.end - 1 : target ? target.getBoundingClientRect().top + window.scrollY : null,
+              targetTop: holding ? holding.end - 1 : target ? target.getBoundingClientRect().top + window.scrollY - (Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0) : null,
               maximumScroll: document.documentElement.scrollHeight - window.innerHeight,
             }),
             behavior: "auto",

@@ -1,11 +1,11 @@
 # Spatial Systems Portfolio
 
-Personal CV and portfolio website for Amirhossein Donyadidegan, positioned as a
+Personal CV and portfolio website for Amir Donyadide, positioned as a
 Geospatial Data & Software Engineer. The current implementation slice contains
 the approved cinematic Hero, navigation, “What I Build” workflow, Selected Work,
-an editorial Additional Work index, the jobs beside a time axis drawn to scale, an education
+the jobs beside a time axis drawn to scale, an education
 route, an index of tools and the projects that use them, a Contact section led by the address, a recruiter-first Quick CV,
-and flagship project case studies.
+a page with every project, and flagship project case studies.
 
 ## Features
 
@@ -22,16 +22,19 @@ and flagship project case studies.
 - Scroll-driven Selected Work sequence with one illustrated example and a technical
   summary each for NL2MAP, SE4G, and landslide susceptibility mapping. The text of
   the project in view is held beside the stage while scroll plays its illustration.
+- One Projects page at `/projects/` with all seven projects: a list to scan, then each
+  project with its drawing. The three flagship projects lead on to their case studies; the
+  other four are shown by one example with step buttons, and their repository where it is
+  public. Selected Work ends with the way there, and its number comes from
+  `src/data/projects.ts`. Old links to `#additional-work` lead to that place.
 - Dedicated case studies at `/projects/nl2map`, `/projects/se4g`, and
   `/projects/landslide`, with route-specific metadata and direct static-host entry pages.
-- Experience beside a time axis drawn to scale: each job is as long as it lasted, jobs held
-  together stand side by side, and the degrees they fell into stand next to them.
+- Experience beside a time axis drawn to scale, with a line for every year from 2018 to 2027
+  and on with the calendar: each job is as long as it lasted, jobs held together stand side by
+  side, the current one ends today, and the degrees they fell into stand next to them. A job is
+  headed by the work itself; how the position is classed in employment stands below, smaller.
 - Geographic Journey section connecting verified education in Tehran and Milan
   with MSc exchange study in Karlsruhe and Bonn—without campus photography.
-- Editorial Additional Work index for LandsatToolkit, LayerAlterator, PoliYoga,
-  and verified computer-vision coursework. Every project has its own Example
-  button, separate from its repository link; the example opens beside the list
-  on wide screens and in place under the project on narrow ones.
 - Typography-led Technical Stack grouped into Programming, Geospatial, Data / ML,
   Web, and Engineering, with project-based evidence notes instead of logos.
 - Minimal Contact finale with direct email, LinkedIn, GitHub, and CV actions.
@@ -46,7 +49,10 @@ and flagship project case studies.
 - Every address holds its content as plain, localized HTML, made at build time from the
   same texts as the designed page. It is what a reader without JavaScript gets, and what
   a page falls back to, with a reload button, when one of its scripts does not arrive.
-- Downloadable CV PDF at `assets/amirhossein-donyadidegan-cv.pdf`.
+- One complete downloadable CV per language (`assets/Amir-Donyadide-CV-EN.pdf`, `-DE`, `-IT`),
+  with the same facts in each. Every download offers the one in the page's language
+  (`src/data/cv.ts`). The address of the former German-only PDF still answers, with the German CV
+  of today. The LaTeX sources are kept outside this repository.
 - Locally served Geologica and Manrope webfonts.
 - Inline critical global styles, local font preloads, and route-specific chunk
   hints for faster first rendering without third-party requests.
@@ -54,7 +60,7 @@ and flagship project case studies.
   script runs; its scene is drawn with the first render. Later timelines
   initialize only near their sections.
 - Thirteen illustrated examples in place of project imagery: three per case
-  study (the first is the page's hero) and one per Additional Work project.
+  study (the first is the page's hero) and one for each of the other four projects.
   Each is an original inline-SVG drawing of invented geometry with four named
   steps, a key, and a note on what is invented and what the project verified.
   No screenshot, raster, study stimulus or traced source geometry is published.
@@ -62,18 +68,12 @@ and flagship project case studies.
   through its four steps, and its step buttons scroll to a step instead of
   animating it. Where a figure does not fit the window, and with reduced motion,
   nothing is held and the step buttons work as before.
-- A reader keeps their place. A case study reopens where it was left after a
+- A reader keeps their place. A case study and the Projects page reopen where they were left after a
   reload, Back or Forward (the place is kept with the page's own history entry,
   so two visits to one address each have theirs), and every page stays at the
   text or the example being read, at the step it had, when the window crosses a
   breakpoint, a tablet is turned, the motion preference changes or another
   language is chosen. An example keeps the keyboard focus on its controls there.
-- Additional Work cards can be used anywhere to show their example. Beside the
-  list (from 1100 px, in a window tall enough to show an example whole) scroll
-  picks the example and plays it, and a card used with the keyboard moves the
-  focus to its example; below that width the example opens under its card. The
-  example in play stays the chosen one when the layout changes, and one that was
-  closed by hand stays closed.
 - The layout follows the text size set in the browser: every breakpoint is given
   in em (1 em is 16 px by default; the px values in this file are those), so
   larger text gets the layout of a narrower window instead of running off its edge.
@@ -92,8 +92,7 @@ and flagship project case studies.
 - Every page starts with a link past its header to the main heading, and every
   stop of the Tab key is visible and clear of the header. The menu of the
   narrow header gives the focus back to its button when a language is chosen,
-  and hands it on when the header changes its form. Among the project examples
-  the focus stays with its step when the layout changes (`useExampleFocus.ts`).
+  and hands it on when the header changes its form.
 - Text that steps back while another item leads does so in colour, not in
   opacity (`data-lit` and `--lit` in `global.css`), and keeps a contrast of at
   least 4.5:1. The current language, section or step is never shown by colour alone.
@@ -124,9 +123,9 @@ and flagship project case studies.
   `experience.geometry.ts` holds the months, and a test compares them with the written dates.
 - `src/sections/Journey/` contains the localized education data, abstract SVG
   route, and lightweight responsive journey motion.
-- `src/sections/AdditionalWork/` contains localized secondary-project data, the
-  editorial index rows with their example and repository controls, and
-  `useAdditionalWorkScroll.ts`, which lets scroll pick and play the example beside the list.
+- `src/sections/Projects/` contains the page with every project. It takes its texts from
+  `SelectedWork/selectedWork.copy.ts` and, for the projects without a case study, from
+  `src/sections/AdditionalWork/additionalWork.copy.ts`.
 - `src/scenes/` contains the illustrated examples. `scenes.registry.ts` lists the
   thirteen scene ids, their chapter order and their modules; each scene has a
   model (`*.model.ts`, a pure function from one progress value in [0, 1] to
@@ -140,7 +139,10 @@ and flagship project case studies.
 - `src/sections/TechnicalStack/` contains the skill index: which project uses which tool.
 - `src/sections/Contact/` contains the calm final contact composition.
 - `src/sections/QuickCV/` contains the no-animation, recruiter-focused CV route.
-- `src/data/contact.ts` is the canonical source for public contact and CV links.
+- `src/data/` holds what several pages share: `person.ts` the name used in public,
+  `contact.ts` the contact links, `cv.ts` the CV of each language, and `projects.ts` the
+  inventory of projects.
+- `src/components/page-frame/` contains the header and footer of the Projects page and the case studies.
 - `src/i18n/routing.ts` owns locale-aware URLs and localized route parsing;
   `formatNumber.ts` prints figure values with the page language's separators, and
   `localization.test.ts` keeps the three languages and the `index.html` mirrors in step.
@@ -169,22 +171,22 @@ and flagship project case studies.
   example and its progress, offset) and of the ways back to it; `placeKeeper.ts`
   notes that place once the page has stopped moving, or when the visitor presses
   something, and returns to it after a change of layout or language, and
-  `ProjectCaseStudy/useCaseStudyPlace.ts` keeps it in the history entry of a case
-  study.
+  `usePagePlace.ts` keeps it in the history entry of a case study or the Projects page.
 - `src/geometry/polygon.ts` and `contours.ts` hold the polygon and contour helpers
   the drawings are computed with.
 - `docs/visual-assets-audit.md` records the asset inventory, the earlier
   implementation decisions and the retirement of the project imagery.
 - `scripts/check-published-media.mjs` runs after every build and fails when the
-  output holds any retired project file, a copy of one, a reference to one, or
-  any other raster image or video.
+  output holds any retired project file, a copy of one, a reference to one,
+  any other raster image or video, or any document but the CVs. The link previews and the
+  CVs are pinned there by their SHA-256: a new CV needs a new entry.
 - `src/components/project-visuals/` (two JSON files), `scripts/data/` and
   `scripts/prepare-project-visuals.cjs` are retained source-derived material from
   the earlier project visuals. Nothing imports them and nothing publishes them.
 - `src/styles/global.css` contains shared tokens, fonts, and accessibility rules.
 - `src/components/a11y/` contains the skip link and the note on links that open a
   new tab; `src/i18n/accessibility.test.ts` keeps names, contrast and those notes.
-- `assets/` contains local webfonts and the downloadable CV, which are published,
+- `assets/` contains local webfonts and the three downloadable CVs, which are published,
   and `assets/projects/evidence/`, the projects' original source imagery, which is
   kept for provenance (see its `SOURCES.md`) and is not part of the site.
 
@@ -211,7 +213,7 @@ Run the mathematical geometry tests, the navigation-state tests and the localiza
 The workflow in `.github/workflows/pages.yml` installs the locked dependencies,
 runs the complete quality gate, builds the static route matrix, uploads `dist/`,
 and deploys it through the official GitHub Pages actions. The artifact includes
-the custom-domain `CNAME`, `.nojekyll`, local fonts, and the downloadable CV PDF.
+the custom-domain `CNAME`, `.nojekyll`, local fonts, and the downloadable CVs.
 
 In GitHub, enable Pages with:
 
@@ -223,6 +225,6 @@ type-checking, and the production build pass. Deep routes are emitted as static
 
 ## Current Scope
 
-The approved Hero/navigation, “What I Build,” Selected Work, Additional Work,
-Experience, Journey, Technical Stack, Contact, Quick CV, and three flagship
+The approved Hero/navigation, “What I Build,” Selected Work, Experience, Journey,
+Technical Stack, Contact, Quick CV, the Projects page, and three flagship
 case-study pages are implemented in React.

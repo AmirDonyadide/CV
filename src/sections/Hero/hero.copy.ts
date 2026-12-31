@@ -1,8 +1,9 @@
+import { personName } from "../../data/person.ts";
 import type { HeroCopy, Locale } from "./hero.types";
 
 export const heroCopy: Record<Locale, HeroCopy> = {
   en: {
-    homeLabel: "Amir Donyadide — home",
+    homeLabel: `${personName} — home`,
     languageLabel: "Language",
     navLabel: "Primary navigation",
     work: "Work",
@@ -23,7 +24,7 @@ export const heroCopy: Record<Locale, HeroCopy> = {
     illustration: "Illustration: two places in a mountain valley, close together on the map but separated by a river. The route between them crosses the bridge.",
   },
   de: {
-    homeLabel: "Amir Donyadide – Startseite",
+    homeLabel: `${personName} – Startseite`,
     languageLabel: "Sprache",
     navLabel: "Hauptnavigation",
     work: "Projekte",
@@ -44,7 +45,7 @@ export const heroCopy: Record<Locale, HeroCopy> = {
     illustration: "Illustration: Zwei Orte in einem Bergtal, auf der Karte nah beieinander, aber durch einen Fluss getrennt. Der Weg zwischen ihnen führt über die Brücke.",
   },
   it: {
-    homeLabel: "Amir Donyadide — home",
+    homeLabel: `${personName} — home`,
     languageLabel: "Lingua",
     navLabel: "Navigazione principale",
     work: "Progetti",

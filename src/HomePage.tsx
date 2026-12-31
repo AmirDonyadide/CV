@@ -1,6 +1,5 @@
 import type { Locale } from "./sections/Hero/hero.types";
 import { useInitialHashRestoration } from "./motion/useInitialHashRestoration";
-import { AdditionalWork } from "./sections/AdditionalWork/AdditionalWork";
 import { Contact } from "./sections/Contact/Contact";
 import { Experience } from "./sections/Experience/Experience";
 import { Journey } from "./sections/Journey/Journey";
@@ -19,7 +18,6 @@ export default function HomePage({ locale }: HomePageProps) {
     <>
       <WhatIBuild locale={locale} />
       <SelectedWork locale={locale} />
-      <AdditionalWork locale={locale} />
       <Experience locale={locale} />
       <Journey locale={locale} />
       <TechnicalStack locale={locale} />

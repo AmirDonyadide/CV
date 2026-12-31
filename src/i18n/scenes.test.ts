@@ -176,13 +176,9 @@ test("the controls of an example are named in every language", () => {
       assert.notEqual(ui.stepOf(2, 4), sceneUiCopy.en.stepOf(2, 4));
     }
     // A step button is announced as "Step 2 of 4: name"; the names are the scene's own.
-    const additional = additionalWorkCopy[locale];
-    assert.ok(additional.exampleLabel.trim().length >= 6);
-    assert.notEqual(additional.exampleLabel, additional.openProject, "the two buttons of a project need different names");
     assert.ok(selectedWorkCopy[locale].illustrationsLabel.trim().length >= 6);
   }
   assert.deepEqual(supportedLocales.map((locale) => sceneUiCopy[locale].howItWorks), ["How it works", "So funktioniert es", "Come funziona"]);
-  assert.deepEqual(supportedLocales.map((locale) => additionalWorkCopy[locale].exampleLabel), ["Example", "Beispiel", "Esempio"]);
 });
 
 test("every example says it is illustrative and what is invented", () => {

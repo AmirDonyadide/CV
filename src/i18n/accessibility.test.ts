@@ -6,7 +6,6 @@ import { dividerAfterKey } from "../scenes/dividerKeys.ts";
 import { ndviModel } from "../scenes/additional/ndvi.model.ts";
 import { sceneUiCopy } from "../scenes/scenes.titles.ts";
 import { heroCopy } from "../sections/Hero/hero.copy.ts";
-import { caseStudyUiCopy } from "../sections/ProjectCaseStudy/projectCaseStudy.copy.ts";
 import { quickCvCopy } from "../sections/QuickCV/quickCv.copy.ts";
 import { supportedLocales } from "./routing.ts";
 
@@ -63,7 +62,7 @@ test("a legend that is not lit yet steps back in colour, not in opacity", () => 
 test("a control is named with the words it shows", () => {
   for (const locale of supportedLocales) {
     // The mark in the header reads AMIR, and the step buttons read 01 to 04.
-    for (const copy of [heroCopy[locale], caseStudyUiCopy[locale], quickCvCopy[locale]]) assert.match(copy.homeLabel, /^Amir /, locale);
+    for (const copy of [heroCopy[locale], quickCvCopy[locale]]) assert.match(copy.homeLabel, /^Amir /, locale);
     assert.match(sceneUiCopy[locale].stepOf("01", 4), /\b01\b/, locale);
   }
 });
@@ -85,7 +84,7 @@ test("a divider that can be dragged can be moved with the keyboard as well", () 
 });
 
 test("every page has a way past its header", () => {
-  for (const page of ["Hero/HeroStory", "ProjectCaseStudy/ProjectCaseStudy", "QuickCV/QuickCV", "NotFound/NotFound"]) {
+  for (const page of ["Hero/HeroStory", "ProjectCaseStudy/ProjectCaseStudy", "Projects/ProjectsPage", "QuickCV/QuickCV", "NotFound/NotFound"]) {
     assert.match(read(`sections/${page}.tsx`), /<SkipLink /, page);
   }
   assert.equal(new Set(Object.values(skipLabels)).size, supportedLocales.length);

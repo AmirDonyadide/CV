@@ -3,13 +3,15 @@ import type { ExperienceCopyByLocale } from "./experience.types";
 export const experienceCopy: ExperienceCopyByLocale = {
   en: {
     heading: "Experience",
-    axisLabel: "Time axis from 2018 to today, drawn to scale. The internship in 2021 fell into the BSc in Tehran. The two posts at KIT began together in July 2025, during the MSc in Milan. The post at SAFE began in August 2026.",
+    employedAs: "Employed as",
+    axisLabel: (firstYear, lastYear) => `Time axis drawn to scale, with a line at the start of each year from ${firstYear} to ${lastYear}. The internship in 2021 fell into the BSc in Tehran. The two posts at KIT began together in July 2025, during the MSc in Milan. The post at SAFE began in August 2026 and goes on today.`,
     studies: { milan: "MSc, Milan", tehran: "BSc, Tehran" },
     roles: [
       {
         id: "safe",
         date: "August 2026 – Present",
-        role: "Research Assistant",
+        role: "Geospatial Data Engineer",
+        employment: "Research Assistant",
         organization: "Leibniz Institute for Financial Research SAFE",
         location: "Frankfurt am Main, Germany",
         responsibilities: [
@@ -24,7 +26,8 @@ export const experienceCopy: ExperienceCopyByLocale = {
       {
         id: "iip",
         date: "July 2025 – March 2026",
-        role: "GIS & Data Analyst, Research Assistant",
+        role: "GeoSpatial Developer",
+        employment: "Research Assistant",
         organization: "IIP, Karlsruhe Institute of Technology (KIT)",
         location: "Karlsruhe, Germany",
         responsibilities: [
@@ -38,7 +41,8 @@ export const experienceCopy: ExperienceCopyByLocale = {
       {
         id: "nova",
         date: "July 2025 – December 2025",
-        role: "Web Developer, Research Assistant",
+        role: "Technical Consultant",
+        employment: "Research Assistant",
         organization: "KIT nova",
         location: "Karlsruhe, Germany",
         responsibilities: ["Contributed to web applications, usability, and geospatial visualizations.", "Supported VR/AR projects."],
@@ -61,13 +65,15 @@ export const experienceCopy: ExperienceCopyByLocale = {
   },
   de: {
     heading: "Erfahrung",
-    axisLabel: "Maßstäbliche Zeitachse von 2018 bis heute. Das Praktikum 2021 fiel in das Bachelorstudium in Teheran. Die beiden Stellen am KIT begannen gemeinsam im Juli 2025, während des Masterstudiums in Mailand. Die Stelle bei SAFE begann im August 2026.",
+    employedAs: "Angestellt als",
+    axisLabel: (firstYear, lastYear) => `Maßstäbliche Zeitachse mit einer Linie am Beginn jedes Jahres von ${firstYear} bis ${lastYear}. Das Praktikum 2021 fiel in das Bachelorstudium in Teheran. Die beiden Stellen am KIT begannen gemeinsam im Juli 2025, während des Masterstudiums in Mailand. Die Stelle bei SAFE begann im August 2026 und dauert an.`,
     studies: { milan: "MSc, Mailand", tehran: "BSc, Teheran" },
     roles: [
       {
         id: "safe",
         date: "August 2026 – heute",
-        role: "Research Assistant",
+        role: "Data Engineer für Geodaten",
+        employment: "Research Assistant",
         organization: "Leibniz Institute for Financial Research SAFE",
         location: "Frankfurt am Main, Deutschland",
         responsibilities: [
@@ -82,7 +88,8 @@ export const experienceCopy: ExperienceCopyByLocale = {
       {
         id: "iip",
         date: "Juli 2025 – März 2026",
-        role: "GIS- und Datenanalyst, Hilfswissenschaftler",
+        role: "GIS-Entwickler",
+        employment: "Hilfswissenschaftler",
         organization: "IIP, Karlsruher Institut für Technologie (KIT)",
         location: "Karlsruhe, Deutschland",
         responsibilities: [
@@ -96,7 +103,8 @@ export const experienceCopy: ExperienceCopyByLocale = {
       {
         id: "nova",
         date: "Juli 2025 – Dezember 2025",
-        role: "Webentwickler, Hilfswissenschaftler",
+        role: "Technischer Berater",
+        employment: "Hilfswissenschaftler",
         organization: "KIT nova",
         location: "Karlsruhe, Deutschland",
         responsibilities: ["An Webanwendungen, Benutzerfreundlichkeit und Geovisualisierungen mitgearbeitet.", "VR/AR-Projekte unterstützt."],
@@ -119,13 +127,15 @@ export const experienceCopy: ExperienceCopyByLocale = {
   },
   it: {
     heading: "Esperienza",
-    axisLabel: "Asse temporale in scala dal 2018 a oggi. Il tirocinio del 2021 si è svolto durante la laurea triennale a Teheran. I due incarichi al KIT sono iniziati insieme nel luglio 2025, durante la laurea magistrale a Milano. L’incarico presso SAFE è iniziato nell’agosto 2026.",
+    employedAs: "Inquadramento:",
+    axisLabel: (firstYear, lastYear) => `Asse temporale in scala, con una linea all’inizio di ogni anno dal ${firstYear} al ${lastYear}. Il tirocinio del 2021 si è svolto durante la laurea triennale a Teheran. I due incarichi al KIT sono iniziati insieme nel luglio 2025, durante la laurea magistrale a Milano. L’incarico presso SAFE è iniziato nell’agosto 2026 ed è in corso.`,
     studies: { milan: "MSc, Milano", tehran: "BSc, Teheran" },
     roles: [
       {
         id: "safe",
         date: "agosto 2026 – oggi",
-        role: "Research Assistant",
+        role: "Data engineer geospaziale",
+        employment: "Research Assistant",
         organization: "Leibniz Institute for Financial Research SAFE",
         location: "Francoforte sul Meno, Germania",
         responsibilities: [
@@ -140,7 +150,8 @@ export const experienceCopy: ExperienceCopyByLocale = {
       {
         id: "iip",
         date: "luglio 2025 – marzo 2026",
-        role: "Analista GIS e dati, assistente di ricerca",
+        role: "Sviluppatore GIS",
+        employment: "Assistente di ricerca",
         organization: "IIP, Karlsruhe Institute of Technology (KIT)",
         location: "Karlsruhe, Germania",
         responsibilities: [
@@ -154,7 +165,8 @@ export const experienceCopy: ExperienceCopyByLocale = {
       {
         id: "nova",
         date: "luglio 2025 – dicembre 2025",
-        role: "Sviluppatore web, assistente di ricerca",
+        role: "Consulente tecnico",
+        employment: "Assistente di ricerca",
         organization: "KIT nova",
         location: "Karlsruhe, Germania",
         responsibilities: ["Ho contribuito ad applicazioni web, usabilità e visualizzazioni geospaziali.", "Ho supportato progetti VR/AR."],

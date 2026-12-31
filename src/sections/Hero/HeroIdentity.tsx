@@ -1,3 +1,4 @@
+import { personName } from "../../data/person";
 import type { HeroCopy } from "./hero.types";
 import { Icon } from "../../components/icons/Icon";
 import styles from "./Hero.module.css";
@@ -14,8 +15,7 @@ export function HeroIdentity({ copy, cvHref, cvDetail, onExploreWork }: HeroIden
   return (
     <div className={styles.identity} data-hero-identity>
       <h1 id="hero-title" tabIndex={-1}>
-        <span>Amir</span>
-        <span>Donyadide</span>
+        {personName.split(" ").map((part) => <span key={part}>{part}</span>)}
       </h1>
       <p className={styles.role}>{copy.role}</p>
       <p className={styles.tagline}>{copy.tagline}</p>

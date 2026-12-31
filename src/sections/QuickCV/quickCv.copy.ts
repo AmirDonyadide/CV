@@ -1,3 +1,4 @@
+import { personName } from "../../data/person.ts";
 import type { Locale } from "../Hero/hero.types";
 
 export interface QuickCvCopy {
@@ -21,7 +22,7 @@ export interface QuickCvCopy {
 export const quickCvCopy: Record<Locale, QuickCvCopy> = {
   en: {
     navigationLabel: "Quick CV navigation",
-    homeLabel: "Amir Donyadide — home",
+    homeLabel: `${personName} — home`,
     storyMode: "Portfolio",
     languageLabel: "Language",
     downloadCv: "Download CV",
@@ -34,11 +35,11 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
     coreTechnologies: "Skills",
     selectedProjects: "Selected projects",
     current: "Current",
-    footer: "Full CV · PDF in German",
+    footer: "Full CV · PDF in English",
   },
   de: {
     navigationLabel: "Navigation des Kurzprofils",
-    homeLabel: "Amir Donyadide – Startseite",
+    homeLabel: `${personName} – Startseite`,
     storyMode: "Portfolio",
     languageLabel: "Sprache",
     downloadCv: "Lebenslauf herunterladen",
@@ -55,7 +56,7 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
   },
   it: {
     navigationLabel: "Navigazione del CV in breve",
-    homeLabel: "Amir Donyadide — home",
+    homeLabel: `${personName} — home`,
     storyMode: "Portfolio",
     languageLabel: "Lingua",
     downloadCv: "Scarica il CV",
@@ -68,6 +69,6 @@ export const quickCvCopy: Record<Locale, QuickCvCopy> = {
     coreTechnologies: "Competenze",
     selectedProjects: "Progetti selezionati",
     current: "Attuale",
-    footer: "CV completo · PDF in tedesco",
+    footer: "CV completo · PDF in italiano",
   },
 };

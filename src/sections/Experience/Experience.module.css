@@ -45,7 +45,8 @@
   top: calc(var(--top) * 100%);
 }
 
-/* The first of January of each year. The newest is at the top, so a year lies above its line, and so does its name. */
+/* The first of January of each year. The newest is at the top, so a year lies above its line, and so does its name.
+   The name of the newest stands above the axis itself, in the free height over it. */
 .year {
   right: 0;
   left: 0;
@@ -78,9 +79,23 @@
   transition: background-color 280ms ease, border-color 280ms ease;
 }
 
+/* It goes on: its end is today and not a date, so it stays open. Its name stands below the line of the year that begins next. */
+.job[data-goes-on] {
+  border-top: 0;
+}
+
+.job[data-goes-on] b {
+  top: 0.35rem;
+}
+
 /* Held at the same time as the post at IIP, and so drawn beside it. */
 .job[data-job="nova"] {
   left: calc(58% + 1.1rem);
+}
+
+/* The two posts at KIT ended three months apart: in a low window their names would touch. */
+.job[data-job="nova"] b {
+  top: 0.15rem;
 }
 
 .study b,
@@ -148,12 +163,12 @@
   hyphens: auto;
 }
 
-/* "Hilfswissenschaftler" is about 8.7em wide. Capping the German title at 11%
-   of the column keeps it whole on a 320px screen without touching other sizes. */
+/* The longest German word of a title, "Technischer", is about 6em wide. Capping the title at 13% of
+   the column keeps every word whole on a 320px screen without touching other sizes. */
 @supports (font-size: 1cqi) {
   .story h3:lang(de) {
     hyphens: manual;
-    font-size: min(var(--title-size), 11cqi);
+    font-size: min(var(--title-size), 13cqi);
   }
 }
 
@@ -165,6 +180,8 @@
   line-height: 1.45;
 }
 
+/* How the position is classed, and where it is: what a reader looks up, after the work itself. */
+.employment,
 .location {
   margin: 0.2rem 0 0;
   color: var(--lit-label, var(--muted));

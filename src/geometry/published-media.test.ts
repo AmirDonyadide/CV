@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
+import { cvFiles, formerCvFile } from "../data/cv.ts";
 import { socialPreviewFiles } from "../seo/socialPreview.ts";
 
 // The projects' source imagery was retired from the site: screenshots, rasters,
@@ -59,14 +60,27 @@ test("the link previews are opaque PNG files of 1200 × 630 pixels", () => {
   }
 });
 
-test("the build copies the fonts' licence, the CV, the domain file and the three link previews, and nothing else", () => {
+test("the build copies the fonts' licence, the three CVs, the domain file and the three link previews, and nothing else", () => {
   const config = read("vite.config.ts");
   const copied = [...config.matchAll(/(?:cpSync|copyFileSync)\(\s*resolve\("([^"]+)"\)/g)].map((match) => match[1]);
-  assert.equal(copied.length, 3);
-  assert.deepEqual(new Set(copied), new Set(["CNAME", "assets/amirhossein-donyadidegan-cv.pdf", "assets/fonts/OFL-Geologica.txt"]));
-  assert.equal(config.match(/\b(?:cpSync|copyFileSync|cp|copyFile)\(/g)?.length, 4);
+  assert.deepEqual(copied, ["assets/fonts/OFL-Geologica.txt", "CNAME"]);
+  assert.equal(config.match(/\b(?:cpSync|copyFileSync|cp|copyFile)\(/g)?.length, 5);
+  assert.ok(config.includes("for (const file of Object.values(cvFiles)) copyFileSync(resolve(file), resolve(dir, file));"));
+  assert.ok(config.includes("copyFileSync(resolve(cvFiles.de), resolve(dir, formerCvFile));"));
   assert.ok(config.includes("for (const file of Object.values(socialPreviewFiles)) copyFileSync(resolve(file), resolve(dir, file));"));
   assert.match(config, /publicDir:\s*false/, "a public folder would publish whatever is dropped into it");
+});
+
+test("there is one CV per language, a PDF of its own, and no page leads to the address the CV had before", () => {
+  const files = Object.entries(cvFiles).map(([language, file]) => ({ language, file, text: readFileSync(join(root, file)).toString("latin1") }));
+  assert.deepEqual(files.map(({ language }) => language), ["en", "de", "it"]);
+  for (const { language, file, text } of files) {
+    assert.equal(file, `assets/Amir-Donyadide-CV-${language.toUpperCase()}.pdf`);
+    assert.ok(text.startsWith("%PDF-"), file);
+  }
+  assert.equal(new Set(files.map(({ text }) => text)).size, 3);
+  // No page may lead to the old address: it is there for links that were shared before.
+  for (const path of client) if (path !== join("src", "data", "cv.ts")) assert.ok(!read(path).includes(formerCvFile), path);
 });
 
 test("no module imports from the folder of retired drawings", () => {
@@ -82,12 +96,13 @@ test("no module imports from the folder of retired drawings", () => {
   }
 });
 
-/** Runs the check on a small build that holds the three previews, after a change to it. */
+/** Runs the check on a small build that holds the three previews and the CVs, after a change to it. */
 function checkedBuild(context: TestContext, change: (dist: string) => void = () => {}) {
   const dist = mkdtempSync(join(tmpdir(), "published-media-"));
   context.after(() => rmSync(dist, { recursive: true, force: true }));
   mkdirSync(join(dist, "assets/social"), { recursive: true });
-  for (const file of Object.values(socialPreviewFiles)) copyFileSync(join(root, file), join(dist, file));
+  for (const file of [...Object.values(socialPreviewFiles), ...Object.values(cvFiles)]) copyFileSync(join(root, file), join(dist, file));
+  copyFileSync(join(root, cvFiles.de), join(dist, formerCvFile));
   const url = `https://amirdonyadide.com/${socialPreviewFiles.en}`;
   writeFileSync(join(dist, "index.html"), `<head><meta property="og:image" content="${url}" /><meta name="twitter:image" content="${url}" /></head>`);
   change(dist);
@@ -101,11 +116,16 @@ test("the media check passes with the three link previews in the sharing metadat
   assert.equal(status, 0, stdout);
 });
 
-test("the media check still fails on every other image, and on a preview that is missing, wrong or used elsewhere", (context) => {
+test("the media check still fails on every other image or document, and on a preview or CV that is missing, wrong or used elsewhere", (context) => {
   const preview = readFileSync(join(root, socialPreviewFiles.en));
   const url = `https://amirdonyadide.com/${socialPreviewFiles.en}`;
   const changes: Record<string, (dist: string) => void> = {
     "a .png file is published": (dist) => writeFileSync(join(dist, "assets/social/other.png"), preview),
+    "a .pdf file is published": (dist) => copyFileSync(join(root, cvFiles.en), join(dist, "assets/other.pdf")),
+    "a .tex file is published": (dist) => writeFileSync(join(dist, "assets/cv.tex"), "source"),
+    "CV-IT.pdf: the CV is missing": (dist) => rmSync(join(dist, cvFiles.it)),
+    "CV-DE.pdf: not the approved CV": (dist) => copyFileSync(join(root, cvFiles.en), join(dist, cvFiles.de)),
+    "cv.pdf: not the approved CV": (dist) => copyFileSync(join(root, cvFiles.en), join(dist, formerCvFile)),
     "a .jpg file is published": (dist) => writeFileSync(join(dist, "assets/photo.jpg"), "photo"),
     "the link preview is missing": (dist) => rmSync(join(dist, socialPreviewFiles.it)),
     "de.png: not the approved link preview": (dist) => writeFileSync(join(dist, socialPreviewFiles.de), preview),

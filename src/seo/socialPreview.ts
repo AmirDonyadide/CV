@@ -1,3 +1,4 @@
+import { personName } from "../data/person.ts";
 import { heroCopy } from "../sections/Hero/hero.copy.ts";
 import type { Locale } from "../sections/Hero/hero.types.ts";
 
@@ -12,8 +13,6 @@ export const socialPreviewFiles: Record<Locale, string> = {
   de: "assets/social/amir-donyadide-v1-de.png",
   it: "assets/social/amir-donyadide-v1-it.png",
 };
-
-export const previewName = "Amir Donyadide";
 
 const drawing: Record<Locale, string> = {
   en: "Line drawing of a valley: an arched bridge carries a cyan route across the river, between two mountains.",
@@ -38,4 +37,4 @@ export function socialPreviewTags(locale: Locale, siteOrigin: string): ReadonlyA
 }
 
 /** What the picture says and shows, for a reader who cannot see it. */
-export const socialPreviewAlt = (locale: Locale) => `${previewName}, ${heroCopy[locale].role}. ${drawing[locale]}`;
+export const socialPreviewAlt = (locale: Locale) => `${personName}, ${heroCopy[locale].role}. ${drawing[locale]}`;

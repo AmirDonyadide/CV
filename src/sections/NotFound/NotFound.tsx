@@ -1,4 +1,5 @@
 import { SkipLink } from "../../components/a11y/SkipLink";
+import { personName } from "../../data/person";
 import { coordinateMark } from "../../geometry/coordinateMark";
 import { localizedHref } from "../../i18n/routing";
 import type { Locale } from "../Hero/hero.types";
@@ -26,7 +27,7 @@ const copy: Record<Locale, {
     code: "Coordinate not found · 404",
     heading: "This route ends here.",
     message: "Try the portfolio or Quick CV.",
-    brand: "Amir Donyadide — home",
+    brand: `${personName} — home`,
     home: "Return home",
     quickCv: "Quick CV",
     navigation: "Page not found navigation",
@@ -36,7 +37,7 @@ const copy: Record<Locale, {
     code: "Koordinate nicht gefunden · 404",
     heading: "Diese Route endet hier.",
     message: "Weiter zum Portfolio oder Kurzprofil.",
-    brand: "Amir Donyadide – Startseite",
+    brand: `${personName} – Startseite`,
     home: "Zur Startseite",
     quickCv: "Kurzprofil",
     navigation: "Navigation der Fehlerseite",
@@ -46,7 +47,7 @@ const copy: Record<Locale, {
     code: "Coordinata non trovata · 404",
     heading: "Questo percorso termina qui.",
     message: "Vai al portfolio o al CV in breve.",
-    brand: "Amir Donyadide — home",
+    brand: `${personName} — home`,
     home: "Torna alla home",
     quickCv: "CV in breve",
     navigation: "Navigazione della pagina non trovata",

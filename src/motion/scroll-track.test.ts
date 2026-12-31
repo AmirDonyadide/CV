@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  PLAY_SHARE, approachedProgress, approachedScrollOffset, currentTrack, fitsWindow, followStep, heldProgress, heldScrollOffset,
+  PLAY_SHARE, approachedProgress, approachedScrollOffset, fitsWindow, followStep, heldProgress, heldScrollOffset,
   passingProgress, stuckProgress, passingScrollOffset, playedProgress, sharedIndex, sharedProgress, sharedTrackProgress,
   stretchProgress, trackTravel, windowedProgress, windowedStretch,
   type TrackMetrics,
@@ -12,9 +12,6 @@ const near = (actual: number, expected: number, tolerance = 1e-9) =>
 
 /** A track 1400 px tall whose held part is 600 px and stays 100 px below the top of the window. */
 const track = (top: number, extra: Partial<TrackMetrics> = {}): TrackMetrics => ({ top, height: 1400, held: 600, holdAt: 100, ...extra });
-/** Three tracks of 700 px, one under the other; held parts of 240 px stay at 120 px. */
-const row = (scrolled: number): TrackMetrics[] =>
-  [0, 1, 2].map((index) => ({ top: 400 + index * 700 - scrolled, height: 700, held: 240, holdAt: 120 }));
 
 test("a track plays only while its held part stays in place", () => {
   assert.equal(trackTravel(track(0)), 800);
@@ -82,28 +79,6 @@ test("a figure that is not held plays between two lines of the window", () => {
   for (const progress of [0, 0.3, 1]) {
     const offset = passingScrollOffset(4000, 560, 100, progress);
     near(passingProgress(4000 - offset, 560, 100), progress);
-  }
-});
-
-test("of several tracks in a row, the first that still holds is the one in play", () => {
-  assert.equal(currentTrack(row(0)), 0);
-  assert.equal(currentTrack(row(280)), 0, "the first is in play while it arrives");
-  // The first lets go when its end reaches the end of its held part: 400 + 700 - scrolled = 360.
-  assert.equal(currentTrack(row(739)), 0);
-  assert.equal(currentTrack(row(740)), 1);
-  assert.equal(currentTrack(row(1439)), 1);
-  assert.equal(currentTrack(row(1440)), 2);
-  assert.equal(currentTrack(row(9000)), 2, "after the last one it stays the last");
-  assert.equal(currentTrack([]), 0);
-
-  // The one in play has not finished, every one before it has, and none after it has started.
-  for (let scrolled = 0; scrolled <= 2400; scrolled += 53) {
-    const tracks = row(scrolled);
-    const index = currentTrack(tracks);
-    tracks.forEach((item, position) => {
-      if (position < index) assert.equal(heldProgress(item), 1);
-      if (position > index) assert.equal(heldProgress(item), 0);
-    });
   }
 });
 

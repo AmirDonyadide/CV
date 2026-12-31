@@ -1,3 +1,5 @@
+import { personName } from "./person.ts";
+
 export const contactDetails = {
   email: {
     href: "mailto:donyadideganamir@gmail.com",
@@ -5,7 +7,8 @@ export const contactDetails = {
   },
   linkedIn: {
     href: "https://www.linkedin.com/in/amirhossein-donyadidegan/",
-    display: "amirhossein-donyadidegan",
+    // The address keeps the account's own name; the page shows the name used in public.
+    display: personName,
   },
   github: {
     href: "https://github.com/AmirDonyadide",
@@ -14,8 +17,5 @@ export const contactDetails = {
   phone: {
     href: "tel:+4917624770243",
     display: "+49 176 2477 0243",
-  },
-  cv: {
-    href: "/assets/amirhossein-donyadidegan-cv.pdf",
   },
 } as const;

@@ -86,15 +86,6 @@ export function passingScrollOffset(pageTop: number, enter: number, leave: numbe
 }
 
 /**
- * Of several tracks that follow one another, the one in play: the first whose
- * held part has not been taken away yet. After the last one it stays the last.
- */
-export function currentTrack(tracks: readonly TrackMetrics[]): number {
-  const index = tracks.findIndex((track) => track.top + track.height > track.holdAt + track.held);
-  return index === -1 ? Math.max(0, tracks.length - 1) : index;
-}
-
-/**
  * Share of a scene's stretch of scroll in which it plays. It rests on its last
  * state for the remainder, so a result is on screen for a moment before the
  * page moves on.

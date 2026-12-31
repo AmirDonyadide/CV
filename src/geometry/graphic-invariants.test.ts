@@ -5,7 +5,7 @@ const near = (actual: number, expected: number) =>
 
 // Consumer invariants: catch unrelated coordinate edits that disconnect diagrams.
 import { experienceCopy } from "../sections/Experience/experience.copy.ts";
-import { axisYears, jobPeriods, periodOnAxis, studyPeriods, type Period } from "../sections/Experience/experience.geometry.ts";
+import { jobPeriods, studyPeriods, timeAxis, type Period } from "../sections/Experience/experience.geometry.ts";
 import { journeyCopy } from "../sections/Journey/journey.copy.ts";
 import { journeyNodes } from "../sections/Journey/journey.geometry.ts";
 
@@ -15,16 +15,38 @@ test("the time axis beside the jobs is to scale and says what the dates in the t
   for (const { id, date } of experienceCopy.en.roles) assert.equal(written(jobPeriods[id]), date, id);
   for (const { id, date } of journeyCopy.en.degrees) assert.equal(written(studyPeriods[id]), date, id);
 
-  const year = axisYears[1].top - axisYears[0].top;
-  near(periodOnAxis(jobPeriods.iip).height, (9 / 12) * year);
-  near(periodOnAxis(jobPeriods.fartak).height, (5 / 12) * year);
-  near(periodOnAxis(studyPeriods.milan).height, (31 / 12) * year);
-  // The post that goes on reaches the end of the axis, and nothing stands outside it.
-  assert.equal(periodOnAxis(jobPeriods.safe).top, 0);
-  for (const period of [...Object.values(jobPeriods), ...Object.values(studyPeriods)]) {
-    const { top, height } = periodOnAxis(period);
-    assert.ok(top >= 0 && height > 0 && top + height <= 1);
+  // Before 2027, in it, on its first day and long after: the measure is the same everywhere on the axis.
+  for (const day of [new Date(2026, 9, 1), new Date(2026, 11, 31), new Date(2027, 0, 1), new Date(2027, 6, 15), new Date(2031, 1, 28)]) {
+    const { years, place } = timeAxis(day);
+    const year = years[1].top - years[0].top;
+    years.slice(1).forEach(({ top }, index) => near(top - years[index].top, year));
+    near(place(jobPeriods.iip).height, (9 / 12) * year);
+    near(place(jobPeriods.fartak).height, (5 / 12) * year);
+    near(place(studyPeriods.milan).height, (31 / 12) * year);
+    for (const period of [...Object.values(jobPeriods), ...Object.values(studyPeriods)]) {
+      const { top, height } = place(period);
+      assert.ok(top >= 0 && height > 0 && top + height <= 1);
+    }
   }
+});
+
+const marked = (day: Date) => timeAxis(day).years.map(({ year }) => year);
+
+test("the time axis marks every year from 2018 to 2027 and goes on with the calendar, but no job runs past today", () => {
+  const always = [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+  assert.deepEqual(marked(new Date(2026, 9, 1)), always);
+  assert.deepEqual(marked(new Date(2027, 11, 31)), always);
+  assert.deepEqual(marked(new Date(2028, 0, 1)), [2028, ...always]);
+
+  // In October 2026 three months are left until the line of 2027: the post at SAFE stops short of it by as much.
+  const autumn = timeAxis(new Date(2026, 9, 1));
+  near(autumn.years[0].top, 0);
+  near(autumn.years[always.length - 1].top, 1);
+  near(autumn.place(jobPeriods.safe).top, 3 / (9 * 12));
+  // From 2027 on it crosses that line and ends where the axis ends.
+  const later = timeAxis(new Date(2027, 6, 1));
+  near(later.place(jobPeriods.safe).top, 0);
+  near(later.years[0].top, 6 / (9 * 12 + 6));
 });
 test("straight route legs share their axis", () => {
   near(journeyNodes.tehran.point.y, journeyNodes.milan.point.y);

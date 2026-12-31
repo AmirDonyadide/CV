@@ -47,13 +47,12 @@ const TEXT_IN_VIEW = 0.85;
  * The text blocks that can mark a reader's place. The list has to be the same,
  * in the same order, whenever it is made: before and after the examples have
  * loaded, and in every layout. So it leaves out the examples (their text
- * arrives with their drawing), the rows that hold a whole example besides
- * their text, navigation, and whatever is marked as existing in one layout
- * only (`data-layout-only`). A figure that is none of the examples can be
- * marked as a block of its own (`data-place-mark`).
+ * arrives with their drawing), navigation, and whatever is marked as existing
+ * in one layout only (`data-layout-only`). A figure that is none of the
+ * examples can be marked as a block of its own (`data-place-mark`).
  */
 const textBlocks = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>("h1, h2, h3, p, li:not([data-example-track]), dt, dd, [data-place-mark]"))
+  Array.from(root.querySelectorAll<HTMLElement>("h1, h2, h3, p, li, dt, dd, [data-place-mark]"))
     .filter((block) => block.hasAttribute("data-place-mark") || !block.closest("figure, nav, [data-layout-only]"));
 
 const isSceneId = (id: string): id is SceneId => (sceneIds as readonly string[]).includes(id);
@@ -129,9 +128,9 @@ function storyAt(root: HTMLElement): SavedPlace["story"] {
  * scroll is playing, the example the reader is at, and the plain offset. The
  * block is taken at the reading line, not at the window's top edge: when the
  * text is set in other columns, what stood at the very top may end up far
- * from what was being read. `used` is the example, or the card of one, that
- * the visitor used last, if they have not scrolled on since: that is where
- * they are then, whatever else is in the window.
+ * from what was being read. `used` is the example that the visitor used last,
+ * if they have not scrolled on since: that is where they are then, whatever
+ * else is in the window.
  */
 export function notePlace(root: HTMLElement, used: HTMLElement | null = null): SavedPlace {
   const line = window.innerHeight * READING_LINE;
@@ -150,9 +149,8 @@ export function notePlace(root: HTMLElement, used: HTMLElement | null = null): S
   // What GSAP has pinned (the intro) is not such a place: it keeps its own state.
   const held = nearest && edges[nearest.index].held && heldBlock(blocks[nearest.index]) ? nearest : null;
 
-  // A card may be half out of the window when it is used. An example that is, was scrolled on from.
-  const stillUsed = used && root.contains(used) && (used.dataset.sceneId ? mostlyInWindow(used) : inWindow(used));
-  const usedExample = used && stillUsed ? exampleOf(root, used) : null;
+  // An example that is half out of the window was scrolled on from.
+  const usedExample = used && root.contains(used) && mostlyInWindow(used) ? used : null;
   const at = usedExample ?? figureAt(root, line);
   const example = at ? noteFigure(at) : undefined;
   const figure = at && example && (usedExample || held || !anchor || marksPlace(at, example, line, anchor.top + line)) ? example : undefined;
@@ -223,13 +221,6 @@ function figureAt(root: HTMLElement, line: number): HTMLElement | null {
     if (!nearest || distance < nearest.distance || (distance === nearest.distance && begun && !nearest.begun)) nearest = { figure, distance, begun };
   }
   return nearest?.figure ?? null;
-}
-
-/** The example something the visitor used belongs to: the one it is in, or the one a card shows under it or in the rail. */
-function exampleOf(root: HTMLElement, used: HTMLElement): HTMLElement | null {
-  if (used.dataset.sceneId) return used;
-  return used.querySelector<HTMLElement>("figure[data-scene-id]")
-    ?? root.querySelector<HTMLElement>(`[data-rail-panel="${CSS.escape(used.dataset.exampleTrack ?? "")}"]:not([data-leaving]) figure[data-scene-id]`);
 }
 
 /**
@@ -317,7 +308,7 @@ function sharesHold(figure: HTMLElement, side: HoldSide): boolean {
  * scroll was in the middle of playing is given its nearest step. Returns false
  * when the example is not on the page, or its text marks the place better.
  */
-function showFigure(root: HTMLElement, place: SavedPlace, wanted: number, height: number, maximumScroll: number): boolean {
+function showFigure(root: HTMLElement, place: SavedPlace, wanted: number, maximumScroll: number): boolean {
   if (!place.figure) return false;
   const { id, variant, progress, byHand, side, through = 0 } = place.figure;
   if (!isSceneId(id)) return false;
@@ -331,14 +322,6 @@ function showFigure(root: HTMLElement, place: SavedPlace, wanted: number, height
   // An example that is still the same one has kept its state. One that was mounted anew is given it back.
   const now = progressOf(figure);
   if (progress && !sceneScrollDriverFor(figure) && (now === 0 || place.scene?.id === id)) sceneControllerFor(figure)?.setProgress(SCENE_STOPS[nearestStop(progress)]);
-  // The rail stands beside the whole list. Where scroll does not pick its example, the place is that of the example's card.
-  const card = figure.closest<HTMLElement>("[data-rail-panel]")?.dataset.railPanel;
-  if (card && !sceneScrollDriverFor(figure)) {
-    const row = root.querySelector<HTMLElement>(`[data-example-track="${CSS.escape(card)}"]`);
-    if (place.held || !row) return false;
-    bringTo(layoutTop(row), Math.max(wanted, height * LINE_REACH), maximumScroll);
-    return true;
-  }
   putAt(figure, sameWindow && heldBlock(figure) ? wanted - through : wanted, maximumScroll, side ?? "before");
   return true;
 }
@@ -374,7 +357,7 @@ export function goToPlace(
         return true;
       }
     } else if (route === "figure") {
-      if (place.figure && showFigure(root, place, windowOffset(place.figure.top, place.height, height), height, maximumScroll)) return true;
+      if (place.figure && showFigure(root, place, windowOffset(place.figure.top, place.height, height), maximumScroll)) return true;
     } else if (route === "held" || route === "anchor") {
       const noted = place[route];
       const block = noted ? shownBlock(textBlocks(root), noted.index) : undefined;
@@ -485,7 +468,7 @@ export function keepReadingPlace(root: HTMLElement, onNote?: (place: SavedPlace)
   let passedAt = 0;
   let passedTo = 0;
   let passingSoon = 0;
-  // The example, or the card of one, that was used last, until the visitor scrolls on.
+  // The example that was used last, until the visitor scrolls on.
   let used: HTMLElement | null = null;
   let noting = 0;
   let frame = 0;
@@ -527,13 +510,12 @@ export function keepReadingPlace(root: HTMLElement, onNote?: (place: SavedPlace)
     passedTo = window.scrollY;
     noteSoon();
   };
-  // A step that is chosen, or an example that is opened, where scroll does not play it moves nothing, but it is part of the place.
+  // A step that is chosen where scroll does not play the example moves nothing, but it is part of the place.
   const onUse = (event: Event) => {
     if (!(event.target instanceof Element)) return;
     const figure = event.target.closest<HTMLElement>("figure[data-scene-id]");
-    const card = event.target.closest("[data-example-button]")?.closest<HTMLElement>("[data-example-track]");
-    if (!figure && (!card || event.type === "focusin")) return;
-    used = figure ?? card ?? null;
+    if (!figure) return;
+    used = figure;
     origin = null;
     noteSoon();
   };

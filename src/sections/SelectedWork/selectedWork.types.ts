@@ -1,4 +1,6 @@
-export type ProjectSlug = "nl2map" | "se4g" | "landslide";
+import type { flagshipSlugs } from "../../data/projects";
+
+export type ProjectSlug = (typeof flagshipSlugs)[number];
 
 export interface ProjectEvidenceLink {
   label: string;
@@ -23,6 +25,10 @@ export interface SelectedWorkCopy {
   /** Accessible name of the stage that holds the project illustrations. */
   illustrationsLabel: string;
   caseStudyCta: string;
+  /** Leads to the page with every project. `{count}` is filled in. */
+  allProjects: string;
+  /** Stands under that link, with the `{names}` of the projects that are found there only. */
+  furtherProjects: string;
   fields: {
     role: string;
     technologies: string;

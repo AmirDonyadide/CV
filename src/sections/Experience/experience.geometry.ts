@@ -7,7 +7,7 @@ import type { ExperienceRole, StudyId } from "./experience.types";
 type Month = readonly [year: number, month: number];
 export interface Period {
   from: Month;
-  /** Null while it goes on: it is then drawn to the end of the axis. */
+  /** Null while it goes on: it is then drawn to today and no further. */
   to: Month | null;
 }
 
@@ -23,27 +23,42 @@ export const studyPeriods: Record<StudyId, Period> = {
   tehran: { from: [2018, 9], to: [2022, 7] },
 };
 
-const now = new Date();
-/** The axis ends with this month, so the job that goes on grows with it. It never ends before the last month written here. */
-const AXIS: { from: Month; to: Month } = {
-  from: [2018, 7],
-  to: now.getFullYear() > 2026 ? [now.getFullYear(), now.getMonth() + 1] : [2026, 12],
-};
+/** The years whose beginnings are always marked. From 2027 on the axis goes on with the calendar. */
+const FIRST_YEAR = 2018;
+const LAST_YEAR = 2027;
 
 /** Months from the start of year 0 to the start of a month. */
 const startOf = ([year, month]: Month) => year * 12 + month - 1;
-const axisStart = startOf(AXIS.from);
-const axisLength = startOf(AXIS.to) + 1 - axisStart;
+/** The same measure for a day: the part of its month that is over counts with it. */
+const momentOf = (day: Date) => {
+  const [year, month] = [day.getFullYear(), day.getMonth()];
+  return year * 12 + month + (day.getDate() - 1) / new Date(year, month + 1, 0).getDate();
+};
 
-/** Share of the axis at which a moment stands, counted from the top: the newest is at the top, as in the list of jobs. */
-const shareAt = (month: number) => 1 - (month - axisStart) / axisLength;
-
-/** Where a period stands on the axis, as shares of its height. A period runs from the first day of its first month to the last of its last. */
-export function periodOnAxis({ from, to }: Period): { top: number; height: number } {
-  const top = to ? shareAt(startOf(to) + 1) : 0;
-  return { top, height: shareAt(startOf(from)) - top };
+export interface TimeAxis {
+  /** The marked years, newest first, each with the share of the axis at which its first of January stands. */
+  years: { year: number; top: number }[];
+  /** Where a period stands, as shares of the axis's height. It runs from the first day of its first month to the last of its last, or to today. */
+  place: (period: Period) => { top: number; height: number };
 }
 
-/** The years marked on the axis, each at its first of January. */
-export const axisYears = Array.from({ length: AXIS.to[0] - AXIS.from[0] }, (_, index) => AXIS.to[0] - index)
-  .map((year) => ({ year, top: shareAt(year * 12) }));
+/**
+ * The axis as it is on a day. It begins with 2018 and ends with the later of two moments: the start of 2027,
+ * or today. The stretch between today and the start of 2027 stays empty, because nothing is known about it.
+ */
+export function timeAxis(day: Date): TimeAxis {
+  const today = momentOf(day);
+  const start = FIRST_YEAR * 12;
+  const end = Math.max(LAST_YEAR * 12, today);
+  // Counted from the top: the newest is at the top, as in the list of jobs.
+  const shareAt = (moment: number) => 1 - (moment - start) / (end - start);
+  const lastYear = Math.floor(end / 12);
+
+  return {
+    years: Array.from({ length: lastYear - FIRST_YEAR + 1 }, (_, index) => lastYear - index).map((year) => ({ year, top: shareAt(year * 12) })),
+    place: ({ from, to }) => {
+      const top = shareAt(to ? startOf(to) + 1 : today);
+      return { top, height: shareAt(startOf(from)) - top };
+    },
+  };
+}

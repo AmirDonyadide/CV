@@ -6,7 +6,10 @@ export type StudyId = "milan" | "tehran";
 export interface ExperienceRole {
   id: "safe" | "iip" | "nova" | "fartak";
   date: string;
+  /** The work itself. */
   role: string;
+  /** How the position is classed in employment, where that has another name than the work. It stands below the title, smaller. */
+  employment?: string;
   organization: string;
   location?: string;
   responsibilities: string[];
@@ -18,8 +21,10 @@ export interface ExperienceRole {
 
 export interface ExperienceCopy {
   heading: string;
-  /** What the time axis shows, for a reader who cannot see it. */
-  axisLabel: string;
+  /** Leads into a role's `employment`. */
+  employedAs: string;
+  /** What the time axis shows, for a reader who cannot see it. It names the first and the last year that is marked. */
+  axisLabel: (firstYear: number, lastYear: number) => string;
   studies: Record<StudyId, string>;
   roles: ExperienceRole[];
 }

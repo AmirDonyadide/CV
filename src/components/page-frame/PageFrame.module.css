@@ -1,0 +1,181 @@
+/* What the pages about the projects have in common around their content: the header and the footer. */
+.siteHeader {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.navigation {
+  display: grid;
+  width: 100%;
+  min-height: 5rem;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 0 var(--page-gutter);
+  border-bottom: 1px solid rgba(41, 49, 55, 0.78);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: clamp(0.72rem, 0.82vw, 0.9rem);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.brand,
+.primaryLinks a {
+  text-decoration: none;
+}
+
+.brand {
+  justify-self: start;
+  color: var(--accent);
+  font-weight: 650;
+  letter-spacing: 0.14em;
+}
+
+.primaryLinks {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.primaryLinks a {
+  color: #c5cacc;
+}
+
+.primaryLinks a:hover,
+.primaryLinks a:focus-visible {
+  color: var(--accent);
+}
+
+.brand:hover,
+.brand:focus-visible {
+  color: var(--paper);
+}
+
+.quickCv {
+  display: inline-flex;
+  min-height: 2.45rem;
+  align-items: center;
+  padding: 0 0.8rem;
+  border: 1px solid #3a454b;
+}
+
+.languagePicker {
+  display: flex;
+  justify-self: end;
+}
+
+.languagePicker button {
+  border: 0;
+  padding: 0.55rem 0.42rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--label-size);
+  letter-spacing: 0;
+}
+
+.languagePicker button:hover,
+.languagePicker button:focus-visible {
+  color: var(--paper);
+}
+
+.languagePicker button:focus-visible {
+  outline-offset: 2px;
+}
+
+.languagePicker button.languageActive {
+  color: var(--accent);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.45em;
+}
+
+.footer {
+  display: flex;
+  min-height: 6.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0 var(--page-gutter);
+  border-top: 1px solid var(--hairline);
+  color: var(--muted);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: var(--label-size);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.footerLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.footer a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: #bac1c4;
+  text-decoration: none;
+}
+
+.footer a:hover,
+.footer a:focus-visible {
+  color: var(--accent);
+}
+
+@media (max-width: 49.99875em) {
+  .navigation {
+    min-height: 4.5rem;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    padding: 0 var(--page-gutter);
+    font-size: 0.68rem;
+  }
+
+  .primaryLinks {
+    justify-self: end;
+    gap: 0.8rem;
+  }
+
+  .brand,
+  .primaryLinks a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .quickCv {
+    min-height: 2.25rem;
+    padding: 0 0.65rem;
+  }
+
+  .primaryLinks .quickCv {
+    min-height: 2.25rem;
+  }
+
+  .languagePicker {
+    position: absolute;
+    top: 4.75rem;
+    right: calc(var(--page-gutter) - 0.42rem);
+  }
+
+  .footer {
+    min-height: 5.5rem;
+  }
+}
+
+@media (max-width: 26.31125em) {
+  /* The footer keeps the contact link; the header keeps the way back. */
+  .primaryLinks .contactLink {
+    display: none;
+  }
+
+  .footer span {
+    display: none;
+  }
+}

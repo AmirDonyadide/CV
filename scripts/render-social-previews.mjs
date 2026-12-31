@@ -20,10 +20,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { deflateSync, inflateSync } from "node:zlib";
+import { personName } from "../src/data/person.ts";
 import { contourLines } from "../src/geometry/contours.ts";
 import { heroCopy } from "../src/sections/Hero/hero.copy.ts";
 import { BRIDGE, PLAN_FLAT, deckHeight, drawMountains, drawValley } from "../src/sections/Hero/hero.valley.ts";
-import { previewName, socialPreview, socialPreviewFiles } from "../src/seo/socialPreview.ts";
+import { socialPreview, socialPreviewFiles } from "../src/seo/socialPreview.ts";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const chrome = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -136,7 +137,7 @@ const styles = `
 const roleSizes = { en: 31, de: 31, it: 28.5 };
 
 function drawPreview(locale) {
-  const [first, last] = previewName.toUpperCase().split(" ");
+  const [first, last] = personName.toUpperCase().split(" ");
   const role = heroCopy[locale].role.replaceAll("&", "&amp;");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" fill="none">
 <style>${styles}
