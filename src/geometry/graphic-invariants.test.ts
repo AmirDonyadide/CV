@@ -7,7 +7,7 @@ const near = (actual: number, expected: number) =>
 import { experienceCopy } from "../sections/Experience/experience.copy.ts";
 import { jobPeriods, studyPeriods, timeAxis, type Period } from "../sections/Experience/experience.geometry.ts";
 import { journeyCopy } from "../sections/Journey/journey.copy.ts";
-import { journeyNodes } from "../sections/Journey/journey.geometry.ts";
+import { journeyLabel, journeyNodes } from "../sections/Journey/journey.geometry.ts";
 
 test("the time axis beside the jobs is to scale and says what the dates in the text say", () => {
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -57,6 +57,25 @@ import { journeyArc, journeyRoute, stationShares } from "../sections/Journey/jou
 
 type XY = { x: number; y: number };
 const span = (a: XY, b: XY) => Math.hypot(b.x - a.x, b.y - a.y);
+
+test("education leaders drop to the degree cities and run right to the exchange cities", () => {
+  for (const [city, node] of Object.entries(journeyNodes)) {
+    const label = journeyLabel(node);
+    const { x, y } = node.point;
+    const line = /^M(\d+) (\d+)L(\d+) (\d+)$/.exec(label.leader);
+    assert.ok(line, city);
+    const [, startX, startY, endX, endY] = line.map(Number);
+    assert.deepEqual([startX, startY], [x, y], city);
+    if (city === "tehran" || city === "milan") {
+      assert.deepEqual([endX, endY], [x, y + 82], city);
+      assert.deepEqual([label.x, label.y], [endX, endY], city);
+    } else {
+      near(label.y, y);
+      near(endY, y);
+      assert.ok(endX > x + node.radius && endX < label.x, city);
+    }
+  }
+});
 
 test("the education arc leaves and reaches its two cities alike", () => {
   const [startX, startY, c1x, c1y, c2x, c2y, endX, endY] = (journeyArc.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);

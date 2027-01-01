@@ -11,6 +11,17 @@ export const journeyNodes = {
 const { tehran, milan, karlsruhe, bonn } = journeyNodes;
 const bend = { x: 903, y: 160 };
 
+/** The SVG leader and the HTML city name share an anchor in the route's viewBox. */
+export function journeyLabel(node: (typeof journeyNodes)[keyof typeof journeyNodes]) {
+  const { x, y } = node.point;
+  const end = node.primary ? { x, y: y + 82 } : { x: x + 35, y };
+  return {
+    x: end.x + (node.primary ? 0 : 5),
+    y: end.y,
+    leader: `M${point(node.point)}L${point(end)}`,
+  };
+}
+
 type Point = { readonly x: number; readonly y: number };
 type Curve = readonly [control1: Point, control2: Point, to: Point];
 

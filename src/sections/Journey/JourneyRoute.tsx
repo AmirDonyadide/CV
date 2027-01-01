@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { NodeMask } from "../../geometry/NodeMask";
 import { point } from "../../geometry/geometry";
-import { LINE_LENGTH, journeyArc, journeyNodes, journeyRoute, journeySize } from "./journey.geometry";
+import { LINE_LENGTH, journeyArc, journeyLabel, journeyNodes, journeyRoute, journeySize } from "./journey.geometry";
 import styles from "./Journey.module.css";
 
 interface JourneyRouteProps {
@@ -31,12 +31,8 @@ export function JourneyRoute({ label }: JourneyRouteProps) {
         {Object.values(journeyNodes).map((node) => (
           <path
             key={node.point.x + ":" + node.point.y}
-            className={node.primary ? styles.originDrop : styles.exchangeTick}
-            d={
-              node.primary
-                ? `M${point(node.point)}v82`
-                : `M${node.point.x} ${node.point.y - 36}V${node.point.y + (node.terminal ? 0 : 36)}`
-            }
+            className={styles.leader}
+            d={journeyLabel(node).leader}
           />
         ))}
       </g>

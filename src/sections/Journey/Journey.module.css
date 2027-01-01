@@ -61,14 +61,12 @@
 .routeBase,
 .routeTravelled,
 .geographicArc,
-.originDrop,
-.exchangeTick {
+.leader {
   fill: none;
 }
 
 .geographicArc,
-.originDrop,
-.exchangeTick {
+.leader {
   vector-effect: non-scaling-stroke;
 }
 
@@ -90,8 +88,7 @@
   stroke-dasharray: 8 10;
 }
 
-.originDrop,
-.exchangeTick {
+.leader {
   stroke: var(--leader);
   stroke-width: 1;
 }
@@ -148,12 +145,7 @@
   width: 32%;
 }
 
-.entry[data-location="karlsruhe"] {
-  top: var(--location-y);
-  left: var(--location-x);
-  width: 17%;
-}
-
+.entry[data-location="karlsruhe"],
 .entry[data-location="bonn"] {
   top: var(--location-y);
   left: var(--location-x);
@@ -267,6 +259,13 @@
 .exchangeEntry .city {
   margin-bottom: 0.85rem;
   font-size: clamp(1.2rem, 1.55vw, 1.65rem);
+}
+
+@media (min-width: 70em) {
+  /* The first line is one em high. Centre it on the horizontal leader. */
+  .exchangeEntry .city {
+    margin-top: -0.5em;
+  }
 }
 
 .exchangeEntry h3 {

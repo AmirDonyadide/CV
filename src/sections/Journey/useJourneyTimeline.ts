@@ -87,11 +87,6 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
 
           section.dataset.motionMode = "desktop";
           gsap.set(nodes, { opacity: 0.48 });
-          // A station the route has not reached yet stands back in colour (see global.css) and a little lower.
-          // Each fade names its start as well: GSAP takes a custom property off the element when the page is
-          // measured again, and a fade without a start then left the later stations at full strength.
-          const waiting = { "--lit": 0, y: 12 };
-
           const timeline = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
@@ -112,6 +107,9 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
           stationShares.forEach((share, index) => {
             const reached = TRAVEL.from + share * (TRAVEL.to - TRAVEL.from);
             const at = Math.max(0, reached - 0.05);
+            // Exchange names stay level with their leaders even before the route reaches them.
+            // Set --lit explicitly so a refresh restores the waiting colour.
+            const waiting = { "--lit": 0, y: nodes[index].hasAttribute("data-primary") ? 12 : 0 };
             timeline
               .to(nodes[index], { opacity: 1, duration: 0.06 }, at)
               .fromTo(entries[index], waiting, { "--lit": 1, y: 0, duration: 0.1 }, at);

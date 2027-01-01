@@ -1,4 +1,4 @@
-import { LINE_LENGTH, journeyNodes, journeySize } from "./journey.geometry";
+import { LINE_LENGTH, journeyLabel, journeyNodes, journeySize } from "./journey.geometry";
 import { TimelineRail } from "../../geometry/TimelineRail";
 import { useRef, type CSSProperties } from "react";
 import type { Locale } from "../Hero/hero.types";
@@ -29,10 +29,10 @@ function JourneyDate({ value }: JourneyDateProps) {
 }
 
 function locationStyle(id: keyof typeof journeyNodes): CSSProperties {
-  const node = journeyNodes[id];
+  const { x, y } = journeyLabel(journeyNodes[id]);
   return {
-    '--location-x': `${(node.point.x + (node.primary ? 0 : 40)) / journeySize.width * 100}%`,
-    '--location-y': `${(node.point.y + (node.primary ? 82 : node.terminal ? 5 : -12)) / journeySize.height * 100}%`,
+    '--location-x': `${x / journeySize.width * 100}%`,
+    '--location-y': `${y / journeySize.height * 100}%`,
   } as CSSProperties;
 }
 
