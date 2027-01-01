@@ -33,15 +33,15 @@
   --band-low: #161c20;
   --band-high: #e2e8ea;
   --index-below: #223a46;
-  --index-below-end: #45a0cd;
+  --index-below-end: #3d88ab;
   --index-low: #3a3c3a;
-  --index-low-end: #8c8470;
+  --index-low-end: #7d7664;
   --index-high: #3a685c;
-  --index-high-end: #66dbc4;
+  --index-high-end: #58bda9;
   --value-low: #141a1e;
   --value-high: #96a2a8;
   --changed-low: #1a3e3a;
-  --changed-high: #66dbc4;
+  --changed-high: #58bda9;
   --cell-edge: transparent;
 
   container-type: inline-size;
@@ -119,18 +119,18 @@
   --divider: #0a4358;
   --handle: #f8f7f2;
   --handle-held: #d6e6ec;
-  --band-low: #52636d;
+  --band-low: #75858d;
   --band-high: #fdfcf8;
-  --index-below: #a9cbd9;
-  --index-below-end: #1b6f9a;
-  --index-low: #d9d2bd;
-  --index-low-end: #a8946a;
-  --index-high: #a5d1bf;
-  --index-high-end: #0b6b5a;
-  --value-low: #4a5b65;
+  --index-below: #bdd6df;
+  --index-below-end: #6ba3ba;
+  --index-low: #e6e0cf;
+  --index-low-end: #cabb93;
+  --index-high: #bcdccd;
+  --index-high-end: #3a8c79;
+  --value-low: #7f9098;
   --value-high: #ffffff;
-  --changed-low: #0e4f45;
-  --changed-high: #8fe0cb;
+  --changed-low: #4f9182;
+  --changed-high: #e4f5ee;
   --cell-edge: #bcbdb4;
 }
 
@@ -273,6 +273,13 @@
   stroke-width: 1.5;
 }
 
+/* A marked row of a panel. It is as large as several buildings, so its wash is half as strong. */
+.markedRow {
+  fill: rgb(var(--target-rgb) / 0.1);
+  stroke: var(--target);
+  stroke-width: 1.5;
+}
+
 .venueRing {
   fill: var(--ground);
   stroke: var(--accent);
@@ -395,8 +402,8 @@
 }
 
 .scoreMiddle {
-  fill: rgb(var(--target-rgb) / 0.16);
-  stroke: rgb(var(--target-rgb) / 0.35);
+  fill: rgb(var(--target-rgb) / 0.11);
+  stroke: rgb(var(--target-rgb) / 0.28);
   stroke-width: 1;
 }
 
@@ -452,6 +459,12 @@
 
 .changedCell {
   stroke: var(--result);
+  stroke-width: 1;
+}
+
+/* A selected cell has a fine edge and keeps its value: many strong frames beside each other said more than the polygon. */
+.selectedCell {
+  stroke: var(--target);
   stroke-width: 1;
 }
 
@@ -759,8 +772,8 @@
 }
 
 .swatchScoreMiddle {
-  border-color: rgb(var(--target-rgb) / 0.5);
-  background: rgb(var(--target-rgb) / 0.18);
+  border-color: rgb(var(--target-rgb) / 0.45);
+  background: rgb(var(--target-rgb) / 0.13);
 }
 
 .swatchRule {
@@ -1001,10 +1014,10 @@
   transform: rotate(45deg);
 }
 
-/* The mark on a class card: amber outline, a little outside the card. */
+/* The mark on a class card: its own edge turns amber. */
 .mockCardRing {
   position: absolute;
-  inset: -4px;
+  inset: -1px;
   border: 1.5px solid var(--target);
   pointer-events: none;
 }

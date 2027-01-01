@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSPrope
 import { NewTabNote } from "../../components/a11y/NewTabNote";
 import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
+import { Parts, partsOf } from "../../components/parts/Parts";
 import { PageFooter } from "../../components/page-frame/PageFooter";
 import { PageNavigation } from "../../components/page-frame/PageNavigation";
 import { localizedHref } from "../../i18n/routing";
@@ -135,7 +136,7 @@ export function ProjectCaseStudy({ locale, onLocaleChange, slug }: ProjectCaseSt
             <div className={styles.heroCopy}>
               <p className={styles.caseMeta}>{project.shortTitle}</p>
               <h1 id="project-title" tabIndex={-1} itemProp="name">{project.title}</h1>
-              <p className={styles.context}>{project.context}</p>
+              <div className={styles.context}><Parts items={partsOf(project.context)} /></div>
               <p className={styles.summary} itemProp="abstract">{project.summary}</p>
               {project.links.length > 0 ? (
                 <div className={styles.heroLinks}>

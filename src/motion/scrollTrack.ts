@@ -44,6 +44,11 @@ export function stuckProgress(trackTop: number, trackHeight: number, heldTop: nu
   return travel > 0 ? clamp((heldTop - trackTop) / travel) : 0;
 }
 
+/** How far a held part has come up to the place it is held at: 0 from `approach` pixels below that place on down, 1 once it is there. */
+export function risenProgress({ top, holdAt }: Pick<TrackMetrics, "top" | "holdAt">, approach: number): number {
+  return approach > 0 ? clamp((holdAt + approach - top) / approach) : top <= holdAt ? 1 : 0;
+}
+
 /** The page scroll offset at which a track shows `progress`. `pageTop` is the track's top edge in the page. */
 export function heldScrollOffset(pageTop: number, track: Pick<TrackMetrics, "height" | "held" | "holdAt">, progress: number): number {
   return pageTop - track.holdAt + clamp(progress) * Math.max(0, track.height - track.held);

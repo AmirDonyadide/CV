@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { supportedLocales } from "../i18n/routing.ts";
 import {
-  ALIGN, MARGIN, SPREAD, STEP_STOPS, ZOOM, classShown, groundAt, isMap, layerOffset, middleOf, scaleBar, stepAt, stepShare, viewAt,
+  ALIGN, MARGIN, SPREAD, STEP_STOPS, ZOOM, classShown, groundAt, heldFor, isMap, layerOffset, middleOf, scaleBar, stepAt, stepShare, storyAt, viewAt,
 } from "../sections/WhatIBuild/valley.camera.ts";
 import {
   CELL, COLUMNS, FOLLOWED_CELL, GROUND, RIVER_HALF_WIDTH, ROWS, bridge, cellAt, cellBeside, cellCentre, classAt, contours, crossing, heightAt, houses,
@@ -190,6 +190,24 @@ test("each step shows what it names, and its line is full when the next one begi
     for (const before of [0, 1, 2] as const) if (before < step) assert.equal(stepShare(progress, before), 1);
     for (const after of [0, 1, 2] as const) if (after > step) assert.equal(stepShare(progress, after), 0);
   }
+});
+
+test("the layers align while the map comes up to its place, and the hold tells the rest", () => {
+  assert.equal(storyAt(0, 0), 0);
+  // Where a link to the section arrives: the first step is shown and nothing of the second.
+  const arrived = storyAt(1, 0);
+  assert.equal(layerOffset(arrived), 0);
+  assert.equal(classShown(arrived, 0), 0);
+  let last = -1;
+  for (const [risen, held] of [...moments.map((share) => [share, 0]), ...moments.map((share) => [1, share])]) {
+    const now = storyAt(risen, held);
+    assert.ok(now >= last, "it only goes on");
+    last = now;
+  }
+  assert.equal(storyAt(1, 1), 1);
+  // The finished map is held for a while, and each step is found again where it is shown.
+  assert.ok(heldFor(ZOOM.to) < 0.82);
+  for (const stop of STEP_STOPS) near(storyAt(1, heldFor(stop)), stop);
 });
 
 test("the section says what is invented and what the team did, and claims no probability, hazard or risk", () => {

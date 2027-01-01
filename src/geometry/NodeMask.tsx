@@ -7,15 +7,19 @@ export function NodeMask({
   nodes,
   width,
   height,
+  bleed = 0,
 }: {
   id: string;
   nodes: readonly CircleNode[];
   width: number;
   height: number;
+  /** How far the drawing reaches past its box, on every side. */
+  bleed?: number;
 }) {
+  const area = { x: -bleed, y: -bleed, width: width + 2 * bleed, height: height + 2 * bleed };
   return (
-    <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
-      <rect width={width} height={height} style={{ fill: "white", stroke: "none" }} />
+    <mask id={id} maskUnits="userSpaceOnUse" {...area}>
+      <rect {...area} style={{ fill: "white", stroke: "none" }} />
       {nodes.map(({ point, radius }) => (
         <circle
           key={`${point.x}:${point.y}`}

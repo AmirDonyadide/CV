@@ -47,20 +47,24 @@ interface Palette {
   readonly halo: string;
 }
 
-/** The canvas has its own colours in both themes. They are looked up once, not read from the page for every picture. */
+/**
+ * The canvas has its own colours in both themes. They are looked up once, not read from the page for every picture.
+ * The marked cell leads in every step, so the classes are muted and the highest is the only warm one. The water is
+ * the hero's (--water and --banks in HeroStage.module.css): a river is the same thing on both drawings.
+ */
 export const PALETTES: Readonly<Record<Theme, Palette>> = {
   dark: {
-    classes: [[20, 41, 50], [32, 84, 105], [57, 138, 163], [214, 163, 102]],
+    classes: [[18, 34, 41], [29, 62, 75], [45, 98, 114], [178, 134, 89]],
     shade: [11, 17, 21], light: [38, 54, 63],
     contour: [196, 218, 222], contourOnClasses: [220, 235, 238], grid: "#9cc3cf", sample: "#9cc3cf",
-    river: "#2796bb", bank: "#a6eefd", road: "#e4e2d2", roadEdge: "#0c1418", house: "#b9c6ca", houseEdge: "#0c1418",
+    river: "#154559", bank: "#5fb2c5", road: "#c9c8ba", roadEdge: "#0c1418", house: "#b9c6ca", houseEdge: "#0c1418",
     frame: "#66808a", number: "#8d969d", marked: "#45bfe6", wash: "rgb(69 191 230 / 0.2)", outline: "#ffffff", halo: "#071014",
   },
   light: {
-    classes: [[238, 236, 225], [184, 213, 214], [121, 173, 188], [201, 122, 64]],
+    classes: [[242, 240, 232], [205, 218, 212], [163, 192, 194], [206, 153, 108]],
     shade: [222, 218, 204], light: [252, 251, 246],
     contour: [138, 122, 75], contourOnClasses: [77, 74, 56], grid: "#5c7680", sample: "#5c7680",
-    river: "#4fa6c9", bank: "#17708f", road: "#fffdf6", roadEdge: "#5b625f", house: "#37474f", houseEdge: "#f7f5ee",
+    river: "#a5d3e1", bank: "#237f9d", road: "#fffdf6", roadEdge: "#5b625f", house: "#37474f", houseEdge: "#f7f5ee",
     frame: "#7f8d92", number: "#54636e", marked: "#0b6582", wash: "rgb(11 101 130 / 0.16)", outline: "#0d1c26", halo: "#fffefa",
   },
 };
@@ -156,9 +160,9 @@ function paintContours(context: CanvasRenderingContext2D, view: View, progress: 
   onGround(context, view, (width) => {
     const colour = cssColour(between(palette.contour, palette.contourOnClasses, covered));
     // Far out there are many lines on few pixels: the fine ones step back.
-    context.globalAlpha = (0.62 - 0.26 * view.out) * (1 - 0.3 * covered);
+    context.globalAlpha = (0.62 - 0.32 * view.out) * (1 - 0.3 * covered);
     stroke(context, colour, width(1 - 0.2 * view.out), fine);
-    context.globalAlpha = 0.95 - 0.35 * covered;
+    context.globalAlpha = 0.95 - 0.35 * covered - 0.18 * view.out;
     stroke(context, colour, width(1.7 - 0.5 * view.out), heavy);
   }, [BESIDE.contours[0] * beside, BESIDE.contours[1] * beside]);
 }
@@ -180,7 +184,8 @@ function paintGrid(context: CanvasRenderingContext2D, view: View, progress: numb
     context.moveTo(frame.left, top + row * size);
     context.lineTo(frame.right, top + row * size);
   }
-  context.globalAlpha = (0.42 - 0.27 * view.out) * (1 - 0.25 * covered);
+  // On the whole map the classes show the cells by themselves.
+  context.globalAlpha = (0.42 - 0.34 * view.out) * (1 - 0.25 * covered);
   stroke(context, palette.grid, 1);
   const near = 1 - view.out;
   if (near > 0.02) {

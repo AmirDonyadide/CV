@@ -400,6 +400,7 @@
 }
 
 .technologyGroup dd {
+  --parts-gap: 0.8em;
   margin: 0;
   color: var(--muted);
   font-size: 0.75rem;
@@ -441,6 +442,7 @@
 
 .projectTitle {
   max-width: 23rem;
+  text-wrap: balance;
   margin-top: 0.65rem;
   color: var(--ink-4);
   font-size: 0.875rem;

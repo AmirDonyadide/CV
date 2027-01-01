@@ -66,9 +66,10 @@ export const maskModel: SceneModel = (progress) => {
   const select = leg(progress, 1);
   const apply = leg(progress, 2);
   return {
-    polygon: { "stroke-dashoffset": drawOffset(trace), opacity: trace > 0 ? 1 : 0 },
-    vertices: { opacity: trace },
-    centres: { opacity: select * (1 - 0.6 * apply) },
+    // Once the change is applied, the cells lead and the polygon that chose them steps back.
+    polygon: { "stroke-dashoffset": drawOffset(trace), opacity: trace > 0 ? 1 - 0.45 * apply : 0 },
+    vertices: { opacity: trace * (1 - 0.45 * apply) },
+    centres: { opacity: select * (1 - 0.8 * apply) },
     selection: { opacity: select * (1 - apply) },
     changed: { opacity: apply },
     "key-polygon": { "--lit": trace },

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   PLAY_SHARE, approachedProgress, approachedScrollOffset, fitsWindow, followStep, heldProgress, heldScrollOffset,
-  passingLines, passingProgress, stuckProgress, passingScrollOffset, playedProgress, sharedIndex, sharedProgress, sharedTrackProgress,
+  passingLines, passingProgress, risenProgress, stuckProgress, passingScrollOffset, playedProgress, sharedIndex, sharedProgress, sharedTrackProgress,
   stretchProgress, trackTravel, windowedProgress, windowedStretch,
   type TrackMetrics,
 } from "./scrollTrack.ts";
@@ -23,6 +23,17 @@ test("a tall prompt never starts a passing animation before the map centre enter
 
 /** A track 1400 px tall whose held part is 600 px and stays 100 px below the top of the window. */
 const track = (top: number, extra: Partial<TrackMetrics> = {}): TrackMetrics => ({ top, height: 1400, held: 600, holdAt: 100, ...extra });
+
+const coming = (top: number) => risenProgress({ top, holdAt: 100 }, 400);
+
+test("a held part that comes up to its place says how far it has come", () => {
+  assert.equal(coming(900), 0);
+  assert.equal(coming(500), 0);
+  near(coming(300), 0.5);
+  assert.equal(coming(100), 1);
+  assert.equal(coming(-300), 1);
+  assert.equal(risenProgress({ top: 101, holdAt: 100 }, 0), 0);
+});
 
 test("a track plays only while its held part stays in place", () => {
   assert.equal(trackTravel(track(0)), 800);

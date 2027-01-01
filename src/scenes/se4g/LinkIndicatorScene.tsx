@@ -79,7 +79,7 @@ export default function LinkIndicatorScene(props: SceneProps) {
           ))}
         </g>
         <g {...bind("row-linked")}>
-          <rect className={styles.marked} x={linkedRow.x} y={linkedRow.y} width={linkedRow.width} height={linkedRow.height} />
+          <rect className={styles.markedRow} x={linkedRow.x} y={linkedRow.y} width={linkedRow.width} height={linkedRow.height} />
           {scenarioCells(linkedRow).map((cell) => <rect key={cell.x} className={styles.target} x={cell.x} y={cell.y} width={cell.size} height={cell.size} />)}
         </g>
       </svg>

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useId, useMemo, useState, type CSSProperties } from "react";
 import { dashboardLabels } from "../copy/forecast.copy";
 import type { LocalizedSceneCopy, SceneProps } from "../scene.types";
 import { SceneFigure } from "../SceneFigure";
@@ -40,7 +40,10 @@ export function Dashboard({ id, copy: localized, walk, controls, ...props }: Das
   const labels = dashboardLabels[locale];
   const [byHand, setByHand] = useState<Selection | null>(null);
   const model = useMemo(() => dashboardModel(walk, locale, byHand), [walk, locale, byHand]);
-  const handle = useScene({ id, model, initialProgress: props.variant === "preview" ? 1 : 0 });
+  // The slider stands at the year the drawing shows, also on the way from one step to the next.
+  const [shownYear, setShownYear] = useState<Selection["year"]>(selectionAt(walk, 0).year);
+  const followYear = useCallback((progress: number) => setShownYear(selectionAt(walk, progress).year), [walk]);
+  const handle = useScene({ id, model, initialProgress: props.variant === "preview" ? 1 : 0, onPaint: followYear });
   const { bind, bindHtml, rootRef } = handle;
   const full = props.variant === "full";
   // Of the plants on the map only these examples show one that reported a zero.
@@ -75,7 +78,7 @@ export function Dashboard({ id, copy: localized, walk, controls, ...props }: Das
           {controls.includes("metric") ? <Choice<Metric> label={labels.metric} options={metrics.map((value) => ({ value, label: labels[value] }))} chosen={byHand?.metric ?? null} onChoose={(metric) => choose({ metric })} /> : null}
           {controls.includes("product") ? <Choice<Product> label={labels.product} options={products.map((value) => ({ value, label: labels[value] }))} chosen={byHand?.product ?? null} onChoose={(product) => choose({ product })} /> : null}
           {controls.includes("site") ? <Choice<SiteId> label={labels.plant} options={sites.map(({ id: value, name }) => ({ value, label: name }))} chosen={byHand?.scope === "site" ? byHand.site : null} onChoose={(site) => choose({ site })} /> : null}
-          {controls.includes("year") ? <YearSlider label={labels.year} year={(byHand ?? selectionAt(walk, handle.stop / 3)).year} onChange={(year) => choose({ year })} /> : null}
+          {controls.includes("year") ? <YearSlider label={labels.year} year={byHand?.year ?? shownYear} onChange={(year) => choose({ year })} /> : null}
         </SceneInspector>
       )}
     >

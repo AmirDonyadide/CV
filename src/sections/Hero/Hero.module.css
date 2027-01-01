@@ -45,7 +45,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
-  padding: clamp(1.35rem, 2.7vw, 2.9rem) clamp(1.35rem, 3.2vw, 3.35rem);
+  padding: clamp(1.35rem, 2.7vw, 2.9rem) var(--page-gutter);
   border-bottom: 1px solid transparent;
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -54,11 +54,9 @@
     border-color 200ms ease;
 }
 
-/* Past the hero the header becomes a compact bar that returns on scroll-up.
-   It takes the page gutter there, so the brand shares the sections' left edge. */
+/* Past the hero the header becomes a compact bar that returns on scroll-up. */
 .header[data-past-hero="true"] {
   padding-block: 0.85rem;
-  padding-inline: var(--page-gutter);
   border-bottom-color: var(--hairline);
   background: rgb(var(--ground-rgb) / 0.94);
   backdrop-filter: blur(12px);
@@ -74,7 +72,7 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: clamp(2rem, 4vw, 5rem);
+  gap: clamp(2rem, 6vw - 1.85rem, min(4vw, 5rem));
   min-height: 2.2rem;
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: clamp(0.72rem, 0.82vw, 0.9rem);
@@ -127,10 +125,11 @@
   content: "";
 }
 
+/* Just above the width of the menu button the links move together, so that "Intro überspringen" keeps one line. */
 .desktopLinks {
   display: flex;
   align-items: center;
-  gap: clamp(1.7rem, 3.2vw, 4.25rem);
+  gap: clamp(1.35rem, 6.15vw - 2.66rem, min(3.2vw, 4.25rem));
 }
 
 .desktopLinks a,
@@ -204,6 +203,10 @@
   text-underline-offset: 0.45em;
 }
 
+.skipIntro {
+  white-space: nowrap;
+}
+
 .quickCv {
   position: relative;
   white-space: nowrap;
@@ -221,7 +224,7 @@
 .identity {
   position: absolute;
   bottom: clamp(3rem, 7.4vh, 4.75rem);
-  left: clamp(1.5rem, 3.4vw, 3.5rem);
+  left: var(--page-gutter);
   z-index: 10;
   width: min(48rem, 65vw);
 }
@@ -337,7 +340,7 @@
 
 .metadata {
   position: absolute;
-  right: clamp(1.5rem, 3.4vw, 3.5rem);
+  right: var(--page-gutter);
   bottom: clamp(2.25rem, 5vh, 4.1rem);
   z-index: 9;
   display: grid;
@@ -650,7 +653,7 @@
     bottom: auto;
     left: auto;
     flex: none;
-    margin: 0.5rem clamp(1.5rem, 3.4vw, 3.5rem) clamp(3rem, 7.4vh, 4.75rem);
+    margin: 0.5rem var(--page-gutter) clamp(3rem, 7.4vh, 4.75rem);
   }
 }
 
@@ -714,7 +717,7 @@
     bottom: auto;
     left: auto;
     width: min(40rem, 54vw);
-    margin: 5rem 0 1.25rem clamp(1.5rem, 3.4vw, 3.5rem);
+    margin: 5rem 0 1.25rem var(--page-gutter);
   }
 
   .identity h1 {

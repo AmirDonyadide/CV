@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { flushSync } from "react-dom";
 import { newTabLabels } from "../../components/a11y/a11y.copy";
 import { Icon } from "../../components/icons/Icon";
+import { Parts, partsOf } from "../../components/parts/Parts";
 import { homeProjects, projectIds } from "../../data/projects";
 import { localizedHref } from "../../i18n/routing";
 import { createFollower, type Follower } from "../../motion/follower";
@@ -166,7 +167,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                 <div className={styles.storyHeading}>
                   <p>{project.shortTitle}</p>
                   <h3 id={`${project.slug}-title`}>{project.title}</h3>
-                  <span className={styles.projectContext}>{project.context}</span>
+                  <div className={styles.projectContext}><Parts items={partsOf(project.context)} /></div>
                 </div>
 
                 <p className={styles.summary} data-story-essential>{project.summary}</p>
@@ -175,15 +176,11 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                 <dl className={styles.projectFacts}>
                   <div>
                     <dt>{copy.fields.role}</dt>
-                    <dd>{project.role}</dd>
+                    <dd><Parts items={partsOf(project.role)} /></dd>
                   </div>
                   <div>
                     <dt>{project.technologiesLabel ?? copy.fields.technologies}</dt>
-                    <dd>
-                      <ul className={styles.technologyList}>
-                        {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
-                      </ul>
-                    </dd>
+                    <dd><Parts items={project.technologies} list /></dd>
                   </div>
                 </dl>
 

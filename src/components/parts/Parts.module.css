@@ -1,0 +1,27 @@
+/* Every part has the place of a dot before it. The row starts that much further left and is cut there, so the
+   dot of a part that begins a line is never seen. */
+.parts {
+  --dot: var(--parts-gap, 1.3em);
+  display: block;
+  margin: 0 0 0 calc(-1 * var(--dot));
+  padding: 0;
+  clip-path: inset(-1em -1em -1em var(--dot));
+  list-style: none;
+}
+
+.part {
+  display: inline-block;
+  max-width: 100%;
+  padding-left: var(--dot);
+  text-wrap: balance;
+}
+
+.dot {
+  display: inline-block;
+  width: var(--dot);
+  margin-left: calc(-1 * var(--dot));
+  color: var(--parts-dot, inherit);
+  font-style: normal;
+  text-align: center;
+  white-space: pre;
+}

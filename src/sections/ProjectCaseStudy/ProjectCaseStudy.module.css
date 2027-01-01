@@ -215,14 +215,14 @@
   color: var(--muted);
 }
 
-/* Of the two examples held side by side, the one that is not in play recedes: its drawing loses its
-   colour and nothing of its contrast, so what is written in it can be read at any time. */
+/* Of the two examples held side by side, the one that is not in play recedes a little. It keeps its colours:
+   they are what its key explains, and a finished result stays one while the other example plays. */
 .examplesGrid figure[data-scroll-bound] [data-scene-stage] {
   transition: filter 260ms ease;
 }
 
 .examplesGrid:has(figure[data-scroll-current]) figure[data-scroll-bound]:not([data-scroll-current]) [data-scene-stage] {
-  filter: grayscale(1);
+  filter: saturate(0.6);
 }
 
 .caseBody {
@@ -364,7 +364,7 @@
 
 .findingSplit > div::before {
   box-sizing: border-box;
-  height: 2.25rem;
+  height: 0.85rem;
   margin-bottom: 0.75rem;
   background: var(--accent);
   content: "";

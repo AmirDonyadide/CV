@@ -3,7 +3,6 @@
   --route-base: #41707f;
   --station: #7a858b;
   --leader: #647076;
-  --arc: rgb(53 64 71 / 0.6);
   position: relative;
   overflow: clip;
   min-height: 100svh;
@@ -14,7 +13,6 @@
   --route-base: #648d9c;
   --station: #6f7d85;
   --leader: #87939a;
-  --arc: #c3c5bd;
 }
 
 .sectionHeader {
@@ -60,14 +58,8 @@
 
 .routeBase,
 .routeTravelled,
-.geographicArc,
 .leader {
   fill: none;
-}
-
-.geographicArc,
-.leader {
-  vector-effect: non-scaling-stroke;
 }
 
 /* One line from the first station to the last, and over it the part that is travelled. Both scale with the
@@ -82,15 +74,10 @@
   stroke-width: 2.6;
 }
 
-.geographicArc {
-  stroke: var(--arc);
-  stroke-width: 1;
-  stroke-dasharray: 8 10;
-}
-
 .leader {
   stroke: var(--leader);
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
 .nodeHalo {
@@ -142,14 +129,15 @@
 .entry[data-location="milan"] {
   top: var(--location-y);
   left: var(--location-x);
-  width: 32%;
+  width: 28%;
 }
 
+/* They may reach a little into the page gutter: one line less keeps Karlsruhe's text clear of Bonn. */
 .entry[data-location="karlsruhe"],
 .entry[data-location="bonn"] {
   top: var(--location-y);
   left: var(--location-x);
-  width: 17%;
+  width: 22%;
 }
 
 .city {
@@ -278,7 +266,7 @@
   margin-top: 0.7rem;
 }
 
-@media (min-width: 70em) and (max-width: 81.31125em) {
+@media (min-width: 70em) and (max-width: 74.99875em) {
   .exchangeEntry time {
     display: grid;
     gap: 0.12rem;
@@ -342,10 +330,6 @@
   .description,
   .thesis strong {
     font-size: 0.91rem;
-  }
-
-  .exchangeEntry {
-    padding-left: 0.25rem !important;
   }
 
   .exchangeEntry .city {

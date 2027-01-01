@@ -32,7 +32,14 @@ export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptio
         gsap.set(stories, { "--lit": (index: number) => (index === 0 ? 1 : 0) });
         mark(0);
 
-        const activateStory = (activeIndex: number) => {
+        // Read from where the page stands: the last job that has come up to the middle of the window. A jump up the
+        // page passes all of them at once, and triggers of their own would leave the last one marked.
+        let shown = 0;
+        const follow = () => {
+          const line = window.innerHeight / 2;
+          const activeIndex = Math.max(0, stories.filter((story) => story.getBoundingClientRect().top <= line).length - 1);
+          if (activeIndex === shown) return;
+          shown = activeIndex;
           gsap.to(stories, {
             "--lit": (index: number) => (index === activeIndex ? 1 : 0),
             duration: 0.28,
@@ -41,14 +48,12 @@ export function useExperienceTimeline({ sectionRef }: UseExperienceTimelineOptio
           mark(activeIndex);
         };
 
-        stories.forEach((story, index) => {
-          ScrollTrigger.create({
-            trigger: story,
-            start: "top 50%",
-            end: "bottom 50%",
-            onEnter: () => activateStory(index),
-            onEnterBack: () => activateStory(index),
-          });
+        ScrollTrigger.create({
+          trigger: section,
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: follow,
+          onRefresh: follow,
         });
 
         return () => nodes.forEach((node) => node.removeAttribute("data-read"));

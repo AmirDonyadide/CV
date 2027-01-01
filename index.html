@@ -74,23 +74,23 @@
     <style>
       #hero-prepaint{display:none}
       .hero-prepaint-enabled #hero-prepaint{position:fixed;inset:0;z-index:1000;display:block;overflow:hidden;background:var(--ground);color:var(--ink);font-family:Manrope,"Helvetica Neue",Arial,sans-serif;pointer-events:none}
-      .hero-prepaint-header{position:absolute;inset:0 0 auto;padding:clamp(1.35rem,2.7vw,2.9rem) clamp(1.35rem,3.2vw,3.35rem)}
-      .hero-prepaint-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(2rem,4vw,5rem);min-height:2.2rem;font:clamp(.72rem,.82vw,.9rem)/1 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
+      .hero-prepaint-header{position:absolute;inset:0 0 auto;padding:clamp(1.35rem,2.7vw,2.9rem) var(--page-gutter)}
+      .hero-prepaint-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(2rem,6vw - 1.85rem,min(4vw,5rem));min-height:2.2rem;font:clamp(.72rem,.82vw,.9rem)/1 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
       .hero-prepaint-brand{color:var(--accent);font-weight:650;letter-spacing:.14em}
       .hero-prepaint-links,.hero-prepaint-tools{display:flex;align-items:center}
-      .hero-prepaint-links{gap:clamp(1.7rem,3.2vw,4.25rem);color:var(--ink-3)}
+      .hero-prepaint-links{gap:clamp(1.35rem,6.15vw - 2.66rem,min(3.2vw,4.25rem));color:var(--ink-3)}
       .hero-prepaint-tools{gap:clamp(1rem,1.8vw,2rem)}
       .hero-prepaint-languages{color:var(--muted);font-size:.6875rem}
       .hero-prepaint-languages .hero-prepaint-active-language{color:var(--accent);text-decoration:underline 1px;text-underline-offset:.45em}
       .hero-prepaint-theme{display:inline-flex;flex:none;padding:1px;border:1px solid var(--control)}
       .hero-prepaint-theme svg{display:block;box-sizing:border-box;width:1.5rem;height:1.5rem;padding:.3rem;overflow:visible;border:1px solid transparent;fill:none;stroke:var(--muted);stroke-linejoin:round;stroke-width:1.75}
       [data-theme="light"] .hero-prepaint-theme svg:first-child,[data-theme="dark"] .hero-prepaint-theme svg:last-child{border-color:var(--accent);fill:rgb(var(--accent-rgb) / .28);stroke:var(--accent)}
-      .hero-prepaint-skip{padding:1px 6px;color:var(--ink-3);line-height:normal;letter-spacing:normal;text-transform:none}
+      .hero-prepaint-skip{white-space:nowrap;padding:1px 6px;color:var(--ink-3);line-height:normal;letter-spacing:normal;text-transform:none}
       .hero-prepaint-quick{padding-bottom:.55rem;border-bottom:1px solid var(--accent);white-space:nowrap}
       .hero-prepaint-menu{display:none;width:2.75rem;height:2.75rem;border:1px solid var(--hairline);place-items:center}
       .hero-prepaint-menu::before,.hero-prepaint-menu::after{position:absolute;width:1.25rem;height:1px;background:var(--ink);content:"";transform:translateY(-4px)}
       .hero-prepaint-menu::after{transform:translateY(4px)}
-      .hero-prepaint-identity{position:absolute;bottom:clamp(3rem,7.4vh,4.75rem);left:clamp(1.5rem,3.4vw,3.5rem);width:min(48rem,65vw)}
+      .hero-prepaint-identity{position:absolute;bottom:clamp(3rem,7.4vh,4.75rem);left:var(--page-gutter);width:min(48rem,65vw)}
       .hero-prepaint-name{max-width:11ch;margin:0;font:420 clamp(3.7rem,5.15vw,6.25rem)/.86 Geologica,"Helvetica Neue",sans-serif;letter-spacing:.035em;text-transform:uppercase}
       .hero-prepaint-name span{display:block}
       .hero-prepaint-role{margin:clamp(1rem,2.2vh,1.5rem) 0 0;color:var(--ink-4);font-size:clamp(1.05rem,1.42vw,1.65rem);font-weight:600;letter-spacing:-.025em}
@@ -102,7 +102,7 @@
       .hero-prepaint-action small{color:var(--muted);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase}
       .hero-prepaint-action svg{flex:none;width:1.25rem;height:1.25rem;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.25}
       .hero-prepaint-action path{vector-effect:non-scaling-stroke}
-      .hero-prepaint-meta{position:absolute;right:clamp(1.5rem,3.4vw,3.5rem);bottom:clamp(2.25rem,5vh,4.1rem);display:flex;align-items:center;gap:.3rem;height:1.4em;margin-bottom:calc(3.25rem - 1.4em);white-space:nowrap;font:clamp(.6875rem,.72vw,.8rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
+      .hero-prepaint-meta{position:absolute;right:var(--page-gutter);bottom:clamp(2.25rem,5vh,4.1rem);display:flex;align-items:center;gap:.3rem;height:1.4em;margin-bottom:calc(3.25rem - 1.4em);white-space:nowrap;font:clamp(.6875rem,.72vw,.8rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
       .hero-prepaint-meta strong{margin-right:.55rem;color:var(--accent);font-weight:500}
       .hero-prepaint-meta i{width:1.3rem;height:2px;background:#48606a}
       [data-theme="light"] .hero-prepaint-meta i{background:#a9b6ba}

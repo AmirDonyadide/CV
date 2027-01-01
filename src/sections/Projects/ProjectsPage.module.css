@@ -189,22 +189,11 @@
 }
 
 .tools {
-  display: flex;
-  flex-wrap: wrap;
+  --parts-dot: var(--control-quiet);
   margin: 1.1rem 0 0;
-  padding: 0;
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.6;
-  list-style: none;
-}
-
-.tools li:not(:last-child)::after {
-  margin: 0 0.5rem;
-  color: var(--control-quiet);
-  content: "·";
-  /* A separator for the eye: with an empty alternative it is not read out between the words. */
-  content: "·" / "";
 }
 
 .links {

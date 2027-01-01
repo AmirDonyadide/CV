@@ -164,13 +164,23 @@ export function useSelectedWorkTimeline({
           );
           const outgoing = scenes[outgoingIndex];
           const incoming = scenes[targetIndex];
-          const direction = targetIndex >= outgoingIndex ? 1 : -1;
 
           activeIndex = targetIndex;
           section.dataset.activeProject = incoming.dataset.projectScene ?? String(targetIndex);
           setAccessibleScene(targetIndex);
 
-          if (immediate || outgoing === incoming) {
+          // Turned back before the other drawing has come: this one returns from where it has faded to.
+          if (!immediate && outgoing === incoming) {
+            handlers.current.onStageChange(targetIndex, null);
+            gsap.set(scenes.filter((scene) => scene !== incoming), { autoAlpha: 0, zIndex: 0 });
+            gsap.set(incoming, { zIndex: 2 });
+            previewTimeline = gsap.timeline({ defaults: { overwrite: "auto", duration: 0.14, ease: "power1.out" } })
+              .to(incoming, { autoAlpha: 1 }, 0)
+              .to(indexItems, { "--lit": (index: number) => (index === targetIndex ? 1 : 0) }, 0);
+            return;
+          }
+
+          if (immediate) {
             handlers.current.onStageChange(targetIndex, null);
             gsap.set(scenes, {
               autoAlpha: (index) => index === targetIndex ? 1 : 0,
@@ -191,24 +201,21 @@ export function useSelectedWorkTimeline({
             }
           });
 
-          gsap.set(outgoing, { autoAlpha: Math.max(opacity(outgoing), 0.72), zIndex: 1 });
-          gsap.set(incoming, {
-            autoAlpha: Math.max(opacity(incoming), 0.16),
-            y: direction * 18,
-            zIndex: 2,
-          });
+          gsap.set(outgoing, { zIndex: 1 });
+          gsap.set(incoming, { zIndex: 2 });
 
+          // Both drawings hold text in the same place, so one has nearly gone before the other comes: crossfaded,
+          // neither could be read. They stay where they are, as the stage does.
           previewTimeline = gsap.timeline({ defaults: { overwrite: "auto" } })
-            .to(outgoing, { autoAlpha: 0.68, y: direction * -5, duration: 0.06, ease: "power1.out" }, 0)
-            .to(incoming, { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.04)
-            .to(outgoing, { autoAlpha: 0, y: direction * -16, duration: 0.1, ease: "power1.in" }, 0.06)
+            .to(outgoing, { autoAlpha: 0, duration: 0.14, ease: "power1.in" }, 0)
+            .to(incoming, { autoAlpha: 1, duration: 0.26, ease: "power1.out" }, 0.08)
             .to(indexItems, {
               "--lit": (index: number) => (index === targetIndex ? 1 : 0),
-              duration: 0.1,
+              duration: 0.26,
               ease: "power1.out",
-            }, 0.04)
-            .set(outgoing, { zIndex: 0 }, 0.18)
-            .call(() => handlers.current.onStageChange(targetIndex, null), undefined, 0.18);
+            }, 0)
+            .set(outgoing, { zIndex: 0 }, 0.14)
+            .call(() => handlers.current.onStageChange(targetIndex, null), undefined, 0.34);
         };
 
         const reportStoryProgress = () => {

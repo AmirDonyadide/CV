@@ -1,6 +1,7 @@
 import { NewTabNote } from "../../components/a11y/NewTabNote";
 import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
+import { Parts } from "../../components/parts/Parts";
 import { contactDetails } from "../../data/contact";
 import { cvHref } from "../../data/cv";
 import { personName } from "../../data/person";
@@ -143,7 +144,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
               {stack.groups.map((group) => (
                 <div className={styles.technologyGroup} key={group.id}>
                   <dt>{group.title}</dt>
-                  <dd>{group.skills.join(" · ")}</dd>
+                  <dd><Parts items={group.skills} /></dd>
                 </div>
               ))}
             </dl>

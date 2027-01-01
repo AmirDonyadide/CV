@@ -59,7 +59,7 @@ export default function PolygonMaskScene(props: SceneProps) {
         </g>
         <g {...bind("selection")}>
           {selected.map((cell) => (
-            <rect key={`${cell.column}-${cell.row}`} className={styles.target} x={cell.x + 1} y={cell.y + 1} width={SIZE - 2} height={SIZE - 2} />
+            <rect key={`${cell.column}-${cell.row}`} className={styles.selectedCell} x={cell.x} y={cell.y} width={SIZE} height={SIZE} />
           ))}
         </g>
         <g {...bind("centres")}>

@@ -192,7 +192,7 @@ export const sceneTitles: Record<Locale, Record<SceneId, SceneTitle>> = {
     },
     "nl2map-edit": {
       title: "Eine Anweisung, zwei Änderungen",
-      summary: "In dieser vorgezeichneten Animation entfällt die Garage. Das Haus behält seine L-Form mit 6 von 30 Ecken.",
+      summary: "In dieser vorgezeichneten Animation entfällt die Garage. Das Haus behält seine L-\u2060Form mit 6 von 30 Ecken.",
     },
     "nl2map-remove": {
       title: "Eine freistehende Garage entfernen",

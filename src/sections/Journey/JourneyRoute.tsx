@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { NodeMask } from "../../geometry/NodeMask";
 import { point } from "../../geometry/geometry";
-import { LINE_LENGTH, journeyArc, journeyLabel, journeyNodes, journeyRoute, journeySize } from "./journey.geometry";
+import { LINE_LENGTH, ROUTE_BLEED, journeyLabel, journeyNodes, journeyRoute, journeySize } from "./journey.geometry";
 import styles from "./Journey.module.css";
 
 interface JourneyRouteProps {
@@ -19,10 +19,8 @@ export function JourneyRoute({ label }: JourneyRouteProps) {
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>
-        <NodeMask id={maskId} nodes={Object.values(journeyNodes)} {...journeySize} />
+        <NodeMask id={maskId} nodes={Object.values(journeyNodes)} {...journeySize} bleed={ROUTE_BLEED} />
       </defs>
-
-      <path className={styles.geographicArc} d={journeyArc} />
 
       <g mask={`url(#${maskId})`}>
         {/* The same line twice: the way as it lies there, and the part of it that is travelled. */}

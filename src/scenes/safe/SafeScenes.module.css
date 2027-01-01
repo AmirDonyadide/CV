@@ -280,7 +280,7 @@
   display: grid;
   min-width: 0;
   grid-area: record;
-  grid-template-columns: minmax(0, 1fr) 4.9em 5.7em 3.9em;
+  grid-template-columns: minmax(0, 1fr) 5em 6.4em 3.9em;
   grid-template-rows: auto repeat(5, minmax(0, 1fr));
   align-content: stretch;
   border-right: 1px solid var(--hairline);

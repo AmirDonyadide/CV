@@ -53,7 +53,7 @@ test("straight route legs share their axis", () => {
   near(journeyNodes.karlsruhe.point.x, journeyNodes.bonn.point.x);
 });
 
-import { journeyArc, journeyRoute, stationShares } from "../sections/Journey/journey.geometry.ts";
+import { journeyRoute, stationShares } from "../sections/Journey/journey.geometry.ts";
 
 type XY = { x: number; y: number };
 const span = (a: XY, b: XY) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -75,18 +75,6 @@ test("education leaders drop to the degree cities and run right to the exchange 
       assert.ok(endX > x + node.radius && endX < label.x, city);
     }
   }
-});
-
-test("the education arc leaves and reaches its two cities alike", () => {
-  const [startX, startY, c1x, c1y, c2x, c2y, endX, endY] = (journeyArc.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-  const { tehran, milan } = journeyNodes;
-  near(Math.round((startX - tehran.point.x) * 10), Math.round((milan.point.x - endX) * 10));
-  near(startY, endY);
-  near(c1y, c2y);
-  near(Math.round((c1x - startX) * 10), Math.round((endX - c2x) * 10));
-  // Both ends stop the same distance outside the node rings.
-  const clearance = span({ x: startX, y: startY }, tehran.point) - tehran.radius;
-  assert.ok(clearance > 6 && clearance < 10);
 });
 
 test("the education route is one line through all four stations, without a gap or a corner", () => {

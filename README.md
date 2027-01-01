@@ -18,7 +18,7 @@ a page with every project, and flagship project case studies.
 - “What I Build” inspects one cell of an invented hillside, always from straight above:
   contour lines and grid come to lie on each other around it, four susceptibility classes
   spread from it, and the view draws back to the whole map, on which any cell can be selected.
-  The page tells it while a part of the section is held; with reduced motion its three steps
+  The layers align while the section comes up, and the rest is told while a part of it is held; with reduced motion its three steps
   are chosen with buttons.
 - A light and a dark theme for every page, drawing and map: graphite with cyan, and map paper
   with ink and petrol. The switch in every header keeps a visitor's choice; until then the
@@ -199,6 +199,7 @@ a page with every project, and flagship project case studies.
 - `src/theme/` contains the theme: `theme.ts` keeps and applies it, `ThemeSwitch.tsx` is the switch in
   the headers, and `useTheme.ts` tells it to a canvas. The first lines of `index.html` set it before
   anything is painted.
+- `src/components/parts/` sets "A · B" so that no line begins or ends with the dot.
 - `src/components/a11y/` contains the skip link and the note on links that open a
   new tab; `src/i18n/accessibility.test.ts` keeps names, contrast and those notes.
 - `assets/` contains local webfonts and the three downloadable CVs, which are published,

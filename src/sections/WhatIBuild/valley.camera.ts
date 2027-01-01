@@ -27,6 +27,17 @@ export function stepShare(progress: number, step: StepIndex): number {
   const [from, to] = [[0, STEP_STARTS[0]], STEP_STARTS, [STEP_STARTS[1], ZOOM.to]][step];
   return clamp((progress - from) / (to - from));
 }
+/** Where the story stands when its picture has come up to its place in the window: the layers lie on each other, as its first step says. */
+const IN_PLACE = STEP_STOPS[0];
+/** The share of the hold the story is told in. The rest belongs to the finished map: it has to be noticed and used there. */
+const TOLD = 0.95;
+/**
+ * The story from the scroll position. The layers align while the picture comes up (`risen`, 0 to 1), where a visitor
+ * already looks at it, so the hold (`held`, 0 to 1) is left for the classes and for the way out to the map.
+ */
+export const storyAt = (risen: number, held: number) => (held > 0 ? IN_PLACE + (1 - IN_PLACE) * clamp(held / TOLD) : IN_PLACE * clamp(risen));
+/** The share of the hold at which the story stands at `progress`: 0 for anything that is shown before the hold begins. */
+export const heldFor = (progress: number) => clamp((progress - IN_PLACE) / (1 - IN_PLACE)) * TOLD;
 /** From here on the whole map is in the picture, and its cells can be chosen. */
 export const isMap = (progress: number) => progress >= ZOOM.to;
 

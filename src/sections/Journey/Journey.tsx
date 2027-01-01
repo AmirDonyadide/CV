@@ -1,4 +1,5 @@
 import { LINE_LENGTH, journeyLabel, journeyNodes, journeySize } from "./journey.geometry";
+import { Parts, partsOf } from "../../components/parts/Parts";
 import { TimelineRail } from "../../geometry/TimelineRail";
 import { useRef, type CSSProperties } from "react";
 import type { Locale } from "../Hero/hero.types";
@@ -91,7 +92,7 @@ export function Journey({ locale }: JourneyProps) {
             <p className={styles.city}>{exchange.city}</p>
             <JourneyDate value={exchange.date} />
             <h3 id={`${exchange.id}-journey-title`}>{exchange.institution}</h3>
-            <p className={styles.description}>{exchange.description}</p>
+            <div className={styles.description}><Parts items={partsOf(exchange.description)} /></div>
           </article>
         ))}
       </div>

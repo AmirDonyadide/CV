@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { newTabLabels } from "../../components/a11y/a11y.copy";
 import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
+import { Parts, partsOf } from "../../components/parts/Parts";
 import { PageFooter } from "../../components/page-frame/PageFooter";
 import { PageNavigation } from "../../components/page-frame/PageNavigation";
 import { homeProjects } from "../../data/projects";
@@ -32,9 +33,7 @@ export const loadFirstScene = () => loadScene(projectPreviews[homeProjects[0]]);
 
 function Tools({ names, label }: { names: readonly string[]; label: string }) {
   return (
-    <ul className={styles.tools} aria-label={label}>
-      {names.map((name) => <li key={name}>{name}</li>)}
-    </ul>
+    <div className={styles.tools}><Parts items={names} label={label} list /></div>
   );
 }
 
@@ -85,7 +84,7 @@ function Project({ id, label, title, context, description, tools, toolsLabel, li
       <header className={styles.projectHead}>
         <p className={styles.label}>{label}</p>
         <h2 id={`${id}-title`}>{title}</h2>
-        {context ? <p className={styles.context}>{context}</p> : null}
+        {context ? <div className={styles.context}><Parts items={partsOf(context)} /></div> : null}
       </header>
       <div className={styles.projectFigure}>{drawing}</div>
       <div className={styles.projectBody}>

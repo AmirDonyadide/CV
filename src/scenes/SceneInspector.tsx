@@ -6,7 +6,8 @@ import styles from "./SceneInspector.module.css";
 
 interface ChoiceProps<Value extends string> {
   label: string;
-  options: readonly { value: Value; label: string }[];
+  /** `name` is said where the button shows only a number. It contains what is shown. */
+  options: readonly { value: Value; label: string; name?: string }[];
   /** The option in use, or null while the walkthrough shows more than one. */
   chosen: Value | null;
   onChoose: (value: Value) => void;
@@ -18,7 +19,7 @@ export function Choice<Value extends string>({ label, options, chosen, onChoose 
     <div className={styles.choice} role="group" aria-label={label}>
       <span className={styles.label} aria-hidden="true">{label}</span>
       {options.map((option) => (
-        <button key={option.value} type="button" className={styles.option} aria-pressed={option.value === chosen} onClick={() => onChoose(option.value)}>
+        <button key={option.value} type="button" className={styles.option} aria-label={option.name} aria-pressed={option.value === chosen} onClick={() => onChoose(option.value)}>
           {option.label}
         </button>
       ))}

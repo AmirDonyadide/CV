@@ -149,6 +149,13 @@ input {
   scroll-margin-block: 5.5rem 1.5rem;
 }
 
+/* No paragraph leaves a single word on its last line, in any of the three languages. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
 a {
   color: inherit;
 }

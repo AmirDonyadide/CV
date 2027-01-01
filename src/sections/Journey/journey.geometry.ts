@@ -1,15 +1,17 @@
 import { point } from "../../geometry/geometry.ts";
 export const journeySize = { width: 1420, height: 650 };
 const degreeY = 80;
-const exchangeX = 1125;
+/** How far the drawing reaches past its own box: the ring of the first station stands on its left edge. */
+export const ROUTE_BLEED = 24;
+const exchangeX = 1085;
 export const journeyNodes = {
-  tehran: { point: { x: 70, y: degreeY }, radius: 17, primary: true, terminal: false },
-  milan: { point: { x: 635, y: degreeY }, radius: 17, primary: true, terminal: false },
+  tehran: { point: { x: 0, y: degreeY }, radius: 17, primary: true, terminal: false },
+  milan: { point: { x: 600, y: degreeY }, radius: 17, primary: true, terminal: false },
   karlsruhe: { point: { x: exchangeX, y: 240 }, radius: 14, primary: false, terminal: false },
-  bonn: { point: { x: exchangeX, y: 486 }, radius: 19, primary: false, terminal: true },
+  bonn: { point: { x: exchangeX, y: 502 }, radius: 19, primary: false, terminal: true },
 } as const;
 const { tehran, milan, karlsruhe, bonn } = journeyNodes;
-const bend = { x: 903, y: 160 };
+const bend = { x: 870, y: 160 };
 
 /** The SVG leader and the HTML city name share an anchor in the route's viewBox. */
 export function journeyLabel(node: (typeof journeyNodes)[keyof typeof journeyNodes]) {
@@ -67,13 +69,3 @@ export const stationShares: readonly number[] = (() => {
   let gone = 0;
   return [0, ...lengths.map((length) => (gone += length) / whole)];
 })();
-
-// The dashed arc between the two degree cities. It leaves and reaches both
-// rings at the same angle and distance, so it reads as one span between them.
-const ARC_CLEARANCE = 8;
-const arcReach = (tehran.radius + ARC_CLEARANCE) * Math.SQRT1_2;
-const arcStart = { x: tehran.point.x + arcReach, y: tehran.point.y - arcReach };
-const arcEnd = { x: milan.point.x - arcReach, y: milan.point.y - arcReach };
-const arcSpan = arcEnd.x - arcStart.x;
-const roundArc = (value: number) => Math.round(value * 10) / 10;
-export const journeyArc = `M${roundArc(arcStart.x)} ${roundArc(arcStart.y)}C${roundArc(arcStart.x + arcSpan * 0.32)} ${roundArc(arcStart.y - 96)} ${roundArc(arcEnd.x - arcSpan * 0.32)} ${roundArc(arcEnd.y - 96)} ${roundArc(arcEnd.x)} ${roundArc(arcEnd.y)}`;

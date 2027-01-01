@@ -204,7 +204,6 @@
 }
 
 .projectContext {
-  display: block;
   margin-top: 1.05rem;
   color: var(--lit-label, var(--muted));
   font-size: var(--label-size);
@@ -252,43 +251,27 @@
 }
 
 .projectFacts dd {
+  --parts-dot: var(--accent);
   margin: 0;
   color: var(--ink-3);
   font-size: clamp(0.875rem, 1vw, 1rem);
   line-height: 1.58;
 }
 
-.technologyList {
+/* As wide as their words, like the links of the Projects page: none of them has to break its label. */
+.evidenceLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.technologyList li:not(:last-child)::after {
-  margin: 0 0.5rem;
-  color: var(--accent);
-  content: "·";
-  /* A separator for the eye: with an empty alternative it is not read out between the words. */
-  content: "·" / "";
-}
-
-.evidenceLinks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem 1rem;
+  gap: 0.75rem 1.5rem;
   margin-top: 1.7rem;
 }
 
 .evidenceLinks a {
   display: inline-flex;
-  width: 100%;
   min-height: 2.75rem;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1rem;
   color: var(--ink-2);
   font-size: 0.875rem;
   text-decoration: none;
@@ -306,10 +289,6 @@
 
 .secondaryLink {
   border-bottom: 1px solid var(--control-quiet);
-}
-
-.evidenceLinks a:nth-child(3):last-child {
-  grid-column: 1 / -1;
 }
 
 .evidenceLinks a:hover,
@@ -434,12 +413,8 @@
     padding-bottom: 4.5rem;
   }
 
-  .evidenceLinks {
-    grid-template-columns: 1fr;
-  }
-
-  .evidenceLinks a:nth-child(3):last-child {
-    grid-column: auto;
+  .evidenceLinks a {
+    width: 100%;
   }
 }
 

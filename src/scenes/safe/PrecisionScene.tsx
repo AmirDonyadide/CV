@@ -40,7 +40,7 @@ export default function PrecisionScene(props: SceneProps) {
       held={held}
       inspector={(
         <SceneInspector locale={props.locale} held={held}>
-          <Choice label={labels.choose} options={precisionCases.map(({ id }, index) => ({ value: id, label: `${index + 1} ${labels[id]}` }))} chosen={byHand} onChoose={setByHand} />
+          <Choice label={labels.choose} options={precisionCases.map(({ id }, index) => ({ value: id, label: String(index + 1), name: `${index + 1} ${labels[id]}` }))} chosen={byHand} onChoose={setByHand} />
         </SceneInspector>
       )}
     >
