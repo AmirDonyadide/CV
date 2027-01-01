@@ -153,7 +153,8 @@ export function notePlace(root: HTMLElement, used: HTMLElement | null = null): S
   const usedExample = used && root.contains(used) && mostlyInWindow(used) ? used : null;
   const at = usedExample ?? figureAt(root, line);
   const example = at ? noteFigure(at) : undefined;
-  const figure = at && example && (usedExample || held || !anchor || marksPlace(at, example, line, anchor.top + line)) ? example : undefined;
+  const chosen = at && sceneScrollDriverFor(at)?.inPlace?.selected() !== undefined;
+  const figure = at && example && (chosen || usedExample || held || !anchor || marksPlace(at, example, line, anchor.top + line)) ? example : undefined;
   const playing = playingScene();
   // An example that stands at its first or last state is not in the middle of anything.
   const scene = playing && isMidPlay(playing.progress) && (!usedExample || usedExample.dataset.sceneId === playing.id) ? playing : null;
@@ -238,8 +239,10 @@ function marksPlace(figure: HTMLElement, noted: NonNullable<SavedPlace["figure"]
 function noteFigure(figure: HTMLElement): SavedPlace["figure"] {
   const id = figure.dataset.sceneId;
   if (!id) return undefined;
-  const progress = progressOf(figure);
-  const byHand = !sceneScrollDriverFor(figure);
+  const driver = sceneScrollDriverFor(figure);
+  const selected = driver?.inPlace?.selected();
+  const progress = selected ?? progressOf(figure);
+  const byHand = !driver || selected !== undefined;
   const inPlay = !byHand && progress !== undefined && isMidPlay(progress);
   const moving = scrollsWithPage(figure);
   const side = !inPlay && moving ? sideOf(figure) : undefined;
@@ -337,6 +340,18 @@ export function goToPlace(
 ): boolean {
   const maximumScroll = document.documentElement.scrollHeight - window.innerHeight;
   const height = smallViewportHeight();
+  // A step picked in a passing drawing has no corresponding scroll position.
+  // Put the figure back first, then hold the requested step at that location.
+  const saved = place.figure;
+  if (saved?.byHand && saved.progress !== undefined && isSceneId(saved.id)) {
+    const figure = sceneFigure(root, saved.id, saved.variant);
+    const inPlace = figure && sceneScrollDriverFor(figure)?.inPlace;
+    if (figure && inPlace && figure.offsetHeight) {
+      putAt(figure, windowOffset(saved.top, place.height, height), maximumScroll, saved.side ?? "before");
+      inPlace.choose(saved.progress, "auto");
+      return true;
+    }
+  }
   // The top of the page is the top in every layout, also where an example is held a little below it,
   // unless a step was chosen there.
   if (place.y <= 1 && !place.figure?.progress) {
@@ -517,6 +532,13 @@ export function keepReadingPlace(root: HTMLElement, onNote?: (place: SavedPlace)
     if (!figure) return;
     used = figure;
     origin = null;
+    // The chosen stop is known as soon as the button's React handler runs.
+    // Record it even if the screen rotates before the drawing reaches it.
+    if (event.type === "click" && sceneScrollDriverFor(figure)?.inPlace) {
+      window.clearTimeout(noting);
+      noting = window.setTimeout(note, 0);
+      return;
+    }
     noteSoon();
   };
   const onScrollInput = (event: Event) => {

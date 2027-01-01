@@ -42,14 +42,15 @@ export function sceneControllerFor(element: Element | null): SceneController | u
   return root ? controllers.get(root) : undefined;
 }
 
-/**
- * What moves a scene from scroll. While a scene has a driver, scroll is the
- * only owner of its progress: a step button does not animate the scene itself
- * but asks the driver to take the page to where the scene shows that step.
- */
+/** The page drives a scene, except while a reader inspects a step in place. */
 export interface SceneScrollDriver {
   /** Scrolls the page to the position at which the scene shows `progress`. */
   scrollToProgress(progress: number, behavior?: ScrollBehavior): void;
+  /** Passing examples can keep a deliberate step separate from the page position. */
+  inPlace?: {
+    selected(): number | undefined;
+    choose(progress: number, behavior: ScrollBehavior): void;
+  };
 }
 
 const drivers = new WeakMap<Element, SceneScrollDriver>();
@@ -102,7 +103,8 @@ export interface PlayingScene {
 export function playingScene(): PlayingScene | null {
   for (const figure of document.querySelectorAll<HTMLElement>("figure[data-scene-id]")) {
     const controller = controllers.get(figure);
-    if (!controller || !drivers.has(figure)) continue;
+    const driver = drivers.get(figure);
+    if (!controller || !driver || driver.inPlace?.selected() !== undefined) continue;
     const progress = controller.getProgress();
     if (!(progress > 0 && progress < 1)) continue;
     const box = figure.getBoundingClientRect();

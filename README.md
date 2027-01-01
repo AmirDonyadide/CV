@@ -26,16 +26,20 @@ a page with every project, and flagship project case studies.
 - Scroll-driven Selected Work sequence with one illustrated example and a technical
   summary each for the Geocoding Pipeline, FORECAST-sites and NL2MAP. The text of
   the project in view is held beside the stage while scroll plays its illustration.
+  In a narrow or very short window the drawings play in the reading flow. The NL2MAP
+  preview combines garage removal and outline simplification on one invented lot.
+  The case study shows the two operations separately.
 - One Projects page at `/projects/`: a list to scan, then all nine projects as one sequence,
-  each with the same place and size. Five lead on to their case studies; the drawings of the other
-  four have step buttons, and their repository is linked where it is
+  each with a drawing that plays in both scroll directions. Five lead on to their case studies.
+  The other four also have step buttons that hold a choice in place until the next scroll,
+  and their repository is linked where it is
   public. Selected Work ends with the way there, and its number comes from
   `src/data/projects.ts`. Old links to `#additional-work` lead to that place.
 - Dedicated case studies at `/projects/safe-geocoding`, `/projects/forecast-sites`,
   `/projects/nl2map`, `/projects/se4g`, and `/projects/landslide`, with route-specific metadata and direct static-host entry pages.
 - Experience beside a time axis drawn to scale, with a line for every year from 2018 to 2027
   and on with the calendar: each job is as long as it lasted, jobs held together stand side by
-  side, the current one ends today, and the degrees they fell into stand next to them. A job is
+  side, a ring marks today on the ongoing job, and the degrees they fell into stand next to them. A job is
   headed by the work itself; how the position is classed in employment stands below, smaller.
 - Geographic Journey section connecting verified education in Tehran and Milan
   with MSc exchange study in Karlsruhe and Bonn—without campus photography.
@@ -63,15 +67,14 @@ a page with every project, and flagship project case studies.
 - The Hero's name and actions stand in the HTML itself and are painted before any
   script runs; its scene is drawn with the first render. Later timelines
   initialize only near their sections.
-- Nineteen illustrated examples in place of project imagery: three per case
-  study (the first is the page's hero) and one for each of the other four projects.
+- Twenty illustrated examples include three per case study (the first is the page's hero),
+  one for each of the other four projects and the combined NL2MAP preview.
   Each is an original inline-SVG drawing of invented geometry with four named
   steps, a key, and a note on what is invented and what the project verified.
   No screenshot, raster, study stimulus or traced source geometry is published.
-- Scroll plays the examples: a figure is held in view while the page scrolls
-  through its four steps, and its step buttons scroll to a step instead of
-  animating it. Where a figure does not fit the window, and with reduced motion,
-  nothing is held and the step buttons work as before.
+- In a case study, a figure is held in view as the page scrolls through its
+  four steps. Its buttons scroll to the chosen step. Where a figure does not
+  fit the window, and with reduced motion, the buttons work in place.
 - A reader keeps their place. A case study and the Projects page reopen where they were left after a
   reload, Back or Forward (the place is kept with the page's own history entry,
   so two visits to one address each have theirs), and every page stays at the
@@ -131,7 +134,7 @@ a page with every project, and flagship project case studies.
   `SelectedWork/selectedWork.copy.ts` and, for the projects without a case study, from
   `src/sections/AdditionalWork/additionalWork.copy.ts`.
 - `src/scenes/` contains the illustrated examples. `scenes.registry.ts` lists the
-  nineteen scene ids, their chapter order and their modules; each scene has a
+  twenty scene ids, their chapter order and their modules. Each scene has a
   model (`*.model.ts`, a pure function from one progress value in [0, 1] to
   the drawing's attributes, with stops at 0, 1/3, 2/3 and 1), a drawing
   (`*Scene.tsx`) and its text in `copy/`. `useScene.ts` paints a model's frame

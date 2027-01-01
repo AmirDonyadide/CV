@@ -17,6 +17,7 @@ const loaders: Record<SceneId, () => Promise<SceneModule>> = {
   "forecast-linked": () => import("./forecast/LinkedViewsScene"),
   "forecast-inspect": () => import("./forecast/InspectScene"),
   "forecast-compare": () => import("./forecast/CompareMetricsScene"),
+  "nl2map-edit": () => import("./nl2map/CombinedEditScene"),
   "nl2map-remove": () => import("./nl2map/RemoveGarageScene"),
   "nl2map-simplify": () => import("./nl2map/SimplifyFootprintScene"),
   "nl2map-aggregate": () => import("./nl2map/AggregateFootprintsScene"),
@@ -120,7 +121,7 @@ function SceneSlot({ id, locale, heading, variant }: SceneSlotProps & { variant:
   );
 }
 
-/** A scene as a static homepage preview: the drawing at its decisive state, with its summary. */
+/** A preview follows the scroll position or shows its result with reduced motion. */
 export function ScenePreview(props: SceneSlotProps) {
   return <SceneSlot {...props} variant="preview" />;
 }

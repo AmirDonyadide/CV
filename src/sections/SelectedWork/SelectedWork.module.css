@@ -112,6 +112,25 @@
   margin-inline: auto;
 }
 
+/* Preserve the whole instruction and caption when they wrap. Only the map
+   gives up space, retaining its proportions within the available height. */
+.visualScene[data-project-scene="nl2map"] {
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+}
+
+.visualScene figure[data-scene-id="nl2map-edit"] {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  max-width: max(31rem, calc((88svh - 4.2rem - 16rem) / var(--scene-ratio)));
+}
+
+.visualScene figure[data-scene-id="nl2map-edit"] [data-scene-stage] {
+  min-height: 0;
+  width: 100%;
+}
+
 .stories {
   min-width: 0;
 }
@@ -347,8 +366,9 @@
   }
 }
 
-/* The exact complement of the width from which the stage is mounted (layoutMode.ts). */
-@media (max-width: 68.74875em) {
+/* The complement of SELECTED_STAGE_QUERY. A very short window uses the
+   same scrolling illustrations as a narrow screen. */
+@media (max-width: 68.74875em), (max-height: 31.99875em) {
   .sectionHeader {
     min-height: auto;
     padding: 5.5rem var(--page-gutter) 4.5rem;
@@ -399,6 +419,13 @@
 
   .projectFacts dd {
     font-size: 0.92rem;
+  }
+}
+
+@media (min-width: 68.75em) and (max-height: 31.99875em) {
+  .stories {
+    max-width: 42rem;
+    margin-inline: auto;
   }
 }
 

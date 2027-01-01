@@ -49,7 +49,7 @@ export const removedAreaChange = (() => {
   return (-polygonArea(garage) / before) * 100;
 })();
 
-/** Progress of the homepage preview: the result, with the removed outline still dashed in. */
+/** Progress of the Projects page preview: the result, with the removed outline still dashed in. */
 export const REMOVE_PREVIEW_PROGRESS = 1;
 
 /**

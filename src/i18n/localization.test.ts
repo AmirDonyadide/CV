@@ -119,6 +119,12 @@ const safeTexts = (locale: Locale) => JSON.stringify([
   addressCopy[locale], requestsCopy[locale], precisionCopy[locale],
 ]);
 
+test("the two English geospatial job titles use the same spelling", () => {
+  const { roles } = experienceCopy.en;
+  assert.equal(roles.find(({ id }) => id === "safe")?.role, "Geospatial Data Engineer");
+  assert.equal(roles.find(({ id }) => id === "iip")?.role, "Geospatial Developer");
+});
+
 test("the geocoding project has one name everywhere, and the institute keeps its credit", () => {
   const titles: Record<Locale, string> = { en: "Locating Addresses", de: "Adressen verorten", it: "Localizzare indirizzi" };
   for (const locale of supportedLocales) {

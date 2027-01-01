@@ -7,6 +7,7 @@ import { layersCopy } from "../scenes/copy/landslide-layers.copy.ts";
 import { profileCopy } from "../scenes/copy/landslide-profile.copy.ts";
 import { maskCopy } from "../scenes/copy/layeralterator-mask.copy.ts";
 import { aggregateCopy } from "../scenes/copy/nl2map-aggregate.copy.ts";
+import { editCopy } from "../scenes/copy/nl2map-edit.copy.ts";
 import { removeCopy } from "../scenes/copy/nl2map-remove.copy.ts";
 import { compareMetricsCopy, inspectCopy, linkedCopy } from "../scenes/copy/forecast.copy.ts";
 import { readings } from "../scenes/copy/readings.copy.ts";
@@ -23,7 +24,7 @@ import { splitCounts } from "../scenes/nl2map/split.model.ts";
 import { followedCell, followedIndex } from "../scenes/additional/ndvi.model.ts";
 import { fillSceneCopy, type LocalizedSceneCopy, type SceneCopy } from "../scenes/scene.types.ts";
 import {
-  additionalScenes, caseStudyChapters, projectPreviews, sceneAnchor, sceneIds, type SceneId,
+  additionalScenes, caseStudyChapters, homePreviews, projectPreviews, sceneAnchor, sceneIds, type SceneId,
 } from "../scenes/scenes.registry.ts";
 import { caseStudySlugs } from "../data/projects.ts";
 import { sceneTitles, sceneUiCopy } from "../scenes/scenes.titles.ts";
@@ -43,6 +44,7 @@ const copies: Record<SceneId, LocalizedSceneCopy> = {
   "forecast-linked": linkedCopy,
   "forecast-inspect": inspectCopy,
   "forecast-compare": compareMetricsCopy,
+  "nl2map-edit": editCopy,
   "nl2map-remove": removeCopy,
   "nl2map-simplify": simplifyCopy,
   "nl2map-aggregate": aggregateCopy,
@@ -86,10 +88,10 @@ const sameMembers = (actual: readonly string[], expected: readonly string[], mes
   assert.deepEqual(new Set(actual), new Set(expected), message);
 };
 
-test("nineteen scenes have unique ids and anchors", () => {
-  assert.equal(sceneIds.length, 19);
-  assert.equal(new Set(sceneIds).size, 19);
-  assert.equal(new Set(sceneIds.map(sceneAnchor)).size, 19);
+test("twenty scenes have unique ids and anchors", () => {
+  assert.equal(sceneIds.length, 20);
+  assert.equal(new Set(sceneIds).size, 20);
+  assert.equal(new Set(sceneIds.map(sceneAnchor)).size, 20);
   for (const id of sceneIds) assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)+$/, "ids are plain, language-independent slugs");
   sameMembers(Object.keys(copies), sceneIds, "scenes with copy");
 });
@@ -108,8 +110,9 @@ test("chapters are in the approved order and every scene is placed once", () => 
     poliyoga: "poliyoga-reflow",
     classifier: "classifier-sort",
   });
-  // Fifteen chapters and four additional scenes are the nineteen, each once.
-  const placed = [...slugs.flatMap((slug) => caseStudyChapters[slug]), ...Object.values(additionalScenes)];
+  // Fifteen chapters, four standalone drawings and one composite homepage example.
+  assert.equal(homePreviews.nl2map, "nl2map-edit");
+  const placed = [...slugs.flatMap((slug) => caseStudyChapters[slug]), ...Object.values(additionalScenes), homePreviews.nl2map];
   sameMembers(placed, sceneIds, "scenes placed on a page");
   // A project is previewed by one scene, a chapter of its own case study.
   assert.deepEqual(slugs.map((slug) => projectPreviews[slug]), ["safe-address", "forecast-linked", "nl2map-remove", "se4g-indicator", "landslide-layers"]);
@@ -224,6 +227,7 @@ test("NL2MAP examples name a prompt, an operation and its application, and claim
   const untested: Record<Locale, RegExp> = { en: /does not show|not output|not a result/, de: /belegt nicht|keine Ausgabe|kein Ergebnis/, it: /non dimostra|non è un output|non un risultato/ };
   for (const locale of supportedLocales) {
     assert.match(removeCopy[locale].stops[3].name, applied[locale]);
+    assert.match(editCopy[locale].note, untested[locale]);
     for (const copy of [removeCopy, simplifyCopy, aggregateCopy]) {
       const { labels, note } = copy[locale] as SceneCopy;
       assert.ok(labels.prompt.endsWith("."), "the example prompt is a sentence");

@@ -28,7 +28,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
       {
         id: "iip",
         date: "July 2025 – March 2026",
-        role: "GeoSpatial Developer",
+        role: "Geospatial Developer",
         employment: "Research Assistant",
         organization: "IIP, Karlsruhe Institute of Technology (KIT)",
         location: "Karlsruhe, Germany",

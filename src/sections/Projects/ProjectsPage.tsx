@@ -9,7 +9,6 @@ import { localizedHref } from "../../i18n/routing";
 import { followPageLink, usePagePlace } from "../../motion/usePagePlace";
 import { SceneExample, ScenePreview, loadScene } from "../../scenes/SceneRenderer";
 import { SceneScrollTrack } from "../../scenes/SceneScrollTrack";
-import { SceneStartContext } from "../../scenes/sceneStart";
 import { additionalScenes, projectPreviews } from "../../scenes/scenes.registry";
 import { additionalWorkCopy } from "../AdditionalWork/additionalWork.copy";
 import type { AdditionalProject } from "../AdditionalWork/additionalWork.types";
@@ -27,9 +26,6 @@ interface ProjectsPageProps {
 /** What the list at the top names of a project: three tools, or two kinds of work, which are longer. All of it stands with the project itself. */
 const shortList = ({ technologies, technologiesLabel }: { technologies: readonly string[]; technologiesLabel?: string }) =>
   technologies.slice(0, technologiesLabel ? 2 : 3).join(", ");
-
-/** The examples open on their result: seen in passing, it says the most. The steps lead back to the start. */
-const atResult = () => 1;
 
 /** Loads the drawing that the first window may already show, so it does not come in over a placeholder. */
 export const loadFirstScene = () => loadScene(projectPreviews[homeProjects[0]]);
@@ -123,9 +119,10 @@ function CaseStudyProject({ project, locale }: { project: FlagshipProject; local
   );
 }
 
-/** A project that is shown by one example, whose steps are chosen here. */
+/** One full example, following scroll with step buttons that can also hold it still. */
 function ExampleProject({ project, locale }: { project: AdditionalProject; locale: Locale }) {
   const { openProject, technologiesLabel } = additionalWorkCopy[locale];
+  const scene = additionalScenes[project.id];
   return (
     <Project
       id={project.id}
@@ -141,7 +138,11 @@ function ExampleProject({ project, locale }: { project: AdditionalProject; local
             : <p className={styles.note}>{project.context}</p>}
         </div>
       )}
-      drawing={<SceneExample id={additionalScenes[project.id]} locale={locale} heading="h3" />}
+      drawing={(
+        <SceneScrollTrack scenes={[scene]} kind="pass" stepNavigation="in-place">
+          <SceneExample id={scene} locale={locale} heading="h3" />
+        </SceneScrollTrack>
+      )}
     />
   );
 }
@@ -186,9 +187,7 @@ export function ProjectsPage({ locale, onLocaleChange }: ProjectsPageProps) {
         </nav>
 
         {caseStudies.map((project) => <CaseStudyProject key={project.slug} project={project} locale={locale} />)}
-        <SceneStartContext value={atResult}>
-          {further.map((project) => <ExampleProject key={project.id} project={project} locale={locale} />)}
-        </SceneStartContext>
+        {further.map((project) => <ExampleProject key={project.id} project={project} locale={locale} />)}
       </main>
 
       <PageFooter locale={locale} back={{ href: "/", label: copy.backHome }} />

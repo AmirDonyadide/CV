@@ -6,6 +6,7 @@ import {
 import { SCENE_STOPS } from "../scenes/progress.ts";
 import { sceneIds, sceneSizes } from "../scenes/scenes.registry.ts";
 import { aggregateModel, gap, leftBuilding, mergedFootprint, rightBuilding } from "../scenes/nl2map/aggregate.model.ts";
+import { detachedGarage, editModel } from "../scenes/nl2map/edit.model.ts";
 import { garage, garageLink, garageOwner, housePaths, houses, removeModel } from "../scenes/nl2map/remove.model.ts";
 import {
   cornerCounts, detailedOutline, detailedPath, mainShape, offsetMarks, outlineAt, simplifiedPath, simplifyModel,
@@ -86,6 +87,27 @@ test("every scene has a drawing size", () => {
 });
 
 // --- NL2MAP ---------------------------------------------------------------------------------
+
+test("the homepage removes a separate garage while simplifying the same L as the case study", () => {
+  assert.ok(isSimplePolygon(detachedGarage));
+  assert.ok(!polygonsIntersect(detailedOutline, detachedGarage));
+  const [before, marked, during, after] = stops.map(editModel);
+  assert.equal(before.walls.d, detailedPath);
+  assert.equal(marked.hatch.opacity, 1);
+  assert.equal(marked.walls.d, before.walls.d);
+  assert.ok(Number(during.garage.opacity) > 0 && Number(during.garage.opacity) < 1);
+  assert.notEqual(during.walls.d, detailedPath);
+  assert.notEqual(during.walls.d, simplifiedPath);
+  assert.equal(after.walls.d, simplifiedPath);
+  assert.equal(after.garage.opacity, 0);
+  assert.equal(after.erased.opacity, 1);
+  assert.deepEqual(stops.map((p) => Number(editModel(p).count.text)), [detailedOutline.length, detailedOutline.length, 18, mainShape.length]);
+  for (const p of samples) {
+    const frame = editModel(p);
+    assert.equal(frame["garage-change"].opacity, Number(frame.garage.opacity === 0));
+    assert.equal(frame.walls.d, frame.selected.d);
+  }
+});
 
 test("1A shows three distinct houses and one detached garage", () => {
   assert.equal(houses.length, 3);

@@ -1,0 +1,66 @@
+.prompt {
+  display: flex;
+  gap: 0.6em;
+  padding: 0.35em 0 0.8em;
+  color: var(--ink);
+  font-family: "Geologica", "Helvetica Neue", sans-serif;
+  font-size: clamp(1.05rem, 4.65cqi, 1.85rem);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  flex: none;
+  color: var(--accent);
+  font: 0.84em/1.57 ui-monospace, monospace;
+}
+
+.remove,
+.simplify {
+  background: linear-gradient(var(--underline), var(--underline)) left bottom / calc(100% * var(--emphasis)) 2px no-repeat;
+  box-decoration-break: clone;
+}
+
+.remove {
+  --underline: var(--target);
+}
+
+.simplify {
+  --underline: var(--result);
+}
+
+.point {
+  fill: var(--ground);
+  stroke: var(--result);
+  stroke-width: 1.6;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.7rem;
+  width: 100%;
+  font-size: clamp(0.875rem, 2.85cqi, 1rem);
+}
+
+.counts b {
+  display: inline-block;
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+  font-weight: 500;
+  white-space: pre;
+}
+
+.counts b > span {
+  display: inline-block;
+  min-width: 5ch;
+  color: var(--result);
+}
+
+.counts > :first-child b > span {
+  min-width: 4ch;
+  color: var(--target);
+}

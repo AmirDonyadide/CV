@@ -108,6 +108,10 @@ export const sceneTitles: Record<Locale, Record<SceneId, SceneTitle>> = {
       title: "Compare like with like",
       summary: "Two output data sets compared by energy demand, production cost and investment. Unit and scale change together, and where a comparison is not possible the dashboard says so.",
     },
+    "nl2map-edit": {
+      title: "One prompt, two edits",
+      summary: "In this scripted example the garage disappears and the building keeps its L shape with 6 of its 30 corners.",
+    },
     "nl2map-remove": {
       title: "Remove a detached garage",
       summary: "A prompt asks to remove garages. The example marks one detached garage, removes it and leaves the three houses exactly where they were.",
@@ -186,6 +190,10 @@ export const sceneTitles: Record<Locale, Record<SceneId, SceneTitle>> = {
       title: "Gleiches mit Gleichem vergleichen",
       summary: "Zwei Ergebnisdatensätze im Vergleich nach Energiebedarf, Produktionskosten und Investitionen. Einheit und Skala wechseln gemeinsam, und wo kein Vergleich möglich ist, sagt es das Dashboard.",
     },
+    "nl2map-edit": {
+      title: "Eine Anweisung, zwei Änderungen",
+      summary: "In dieser vorgezeichneten Animation entfällt die Garage. Das Haus behält seine L-Form mit 6 von 30 Ecken.",
+    },
     "nl2map-remove": {
       title: "Eine freistehende Garage entfernen",
       summary: "Ein Prompt verlangt, Garagen zu entfernen. Das Beispiel markiert eine freistehende Garage, entfernt sie und lässt die drei Häuser genau an ihrem Platz.",
@@ -263,6 +271,10 @@ export const sceneTitles: Record<Locale, Record<SceneId, SceneTitle>> = {
     "forecast-compare": {
       title: "Confrontare grandezze uguali",
       summary: "Due insiemi di risultati confrontati per domanda di energia, costo di produzione e investimenti. Unità e scala cambiano insieme e, dove il confronto non è possibile, la dashboard lo dice.",
+    },
+    "nl2map-edit": {
+      title: "Un comando, due modifiche",
+      summary: "In questa animazione preparata per il sito, il garage scompare e l’edificio conserva la forma a L con 6 dei 30 vertici.",
     },
     "nl2map-remove": {
       title: "Rimuovere un garage isolato",

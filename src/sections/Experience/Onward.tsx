@@ -1,12 +1,9 @@
-/**
- * The end of a job that goes on: the open top of its bar, under a chevron that looks ahead. The tip of the chevron
- * is where today is, and nothing of the mark reaches past it.
- */
+/** A location mark for today, shared by the time axis and the current job's date. */
 export function Onward({ className }: { className: string }) {
   return (
-    <svg className={className} viewBox="0 0 10 14" aria-hidden="true" focusable="false">
-      <path d="M0.6 14V7.4L5 3.4L9.4 7.4V14" />
-      <path d="M-2.2 7.2L5 0.8L12.2 7.2" />
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="5.6" />
+      <circle cx="8" cy="8" r="1.7" />
     </svg>
   );
 }

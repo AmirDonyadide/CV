@@ -70,6 +70,14 @@ export function approachedScrollOffset(
   return pageTop - track.holdAt - lead + clamp(progress) * (Math.max(0, track.height - track.held) + lead);
 }
 
+/** A passing figure normally plays between 66% and 10% of the viewport.
+ * In a short window a tall prompt can put the drawing below the fold there.
+ * Wait for its centre to enter, keeping the same distance for the animation. */
+export function passingLines(height: number, drawingCentre: number) {
+  const enter = Math.min(0.66 * height, height - drawingCentre);
+  return { enter, leave: enter - 0.56 * height };
+}
+
 /**
  * Progress of a figure that is not held: 0 while its top edge is below the
  * line `enter`, 1 once it has risen to the line `leave`. Both lines are

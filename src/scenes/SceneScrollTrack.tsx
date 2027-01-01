@@ -4,7 +4,7 @@ import { REDUCED_MOTION_QUERY } from "../motion/layoutMode";
 import { scrollPageTo } from "../motion/scrollPageTo";
 import { requestScrollRefresh } from "../motion/scrollRefresh";
 import {
-  fitsWindow, heldScrollOffset, passingProgress, passingScrollOffset, sharedIndex, sharedProgress, sharedTrackProgress, stuckProgress,
+  fitsWindow, heldScrollOffset, passingLines, passingProgress, passingScrollOffset, sharedIndex, sharedProgress, sharedTrackProgress, stuckProgress,
 } from "../motion/scrollTrack";
 import { useMediaQuery } from "../motion/useMediaQuery";
 import { smallViewportHeight } from "../motion/viewportHeight";
@@ -16,9 +16,6 @@ import styles from "./SceneScrollTrack.module.css";
 
 /** Pixels kept free above and below a held figure. */
 const HOLD_MARGIN = 16;
-/** A figure that is not held plays while its top edge rises between these two lines, as shares of the window height. */
-const PASS_ENTER = 0.66;
-const PASS_LEAVE = 0.1;
 
 type TrackKind = "hold" | "pass";
 
@@ -38,9 +35,12 @@ interface SceneScrollTrackProps {
    * does not fit the window nothing is bound, and the scenes keep their step
    * buttons: a figure taller than the window cannot be followed while it plays.
    * "pass" adds no length to the page: the scenes play as the content crosses
-   * the window. It suits a preview, which has no controls to keep in view.
+   * the window. Full examples use stepNavigation="in-place" to keep their
+   * controls visible when a visitor chooses a step.
    */
   kind?: TrackKind;
+  /** In a passing full example, step buttons can animate in place until the page next scrolls. */
+  stepNavigation?: "scroll" | "in-place";
   /**
    * False where another track holds these scenes in the current layout. The
    * block is then plain content, in the same elements: a figure inside it stays
@@ -62,13 +62,13 @@ interface SceneScrollTrackProps {
 
 /**
  * Binds the scenes inside it to the page's scroll position. Scroll is then the
- * only owner of their progress: the step buttons of those scenes scroll the
- * page instead of animating the drawing. The position is read from the layout
+ * owner of their progress. Step buttons either scroll to their step or, with
+ * stepNavigation="in-place", hold the chosen step until the next scroll. The position is read from the layout
  * whenever the page moves, so a change above the block (another language, an
  * example opened) cannot leave it out of step. With reduced motion nothing is
  * bound and the block is laid out as plain content.
  */
-export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel = 0.85, chrome = 19, onMeasure, className, children }: SceneScrollTrackProps) {
+export function SceneScrollTrack({ scenes, kind = "hold", stepNavigation = "scroll", enabled = true, travel = 0.85, chrome = 19, onMeasure, className, children }: SceneScrollTrackProps) {
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const trackRef = useRef<HTMLDivElement>(null);
   const heldRef = useRef<HTMLDivElement>(null);
@@ -175,8 +175,9 @@ export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel
     // The two lines a passing figure plays between. They follow the small viewport, so a phone's
     // address bar sliding away does not move them in mid-scroll.
     const passLines = () => {
-      const height = smallViewportHeight();
-      return { enter: height * PASS_ENTER, leave: height * PASS_LEAVE };
+      const box = !isHeld && held.querySelector("[data-scene-stage]")?.getBoundingClientRect();
+      const centre = box ? box.top + box.height / 2 - track.getBoundingClientRect().top : 0;
+      return passingLines(smallViewportHeight(), centre);
     };
     let lines = passLines();
 
@@ -187,9 +188,14 @@ export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel
       const part = held.getBoundingClientRect();
       return stuckProgress(box.top, box.height, part.top, part.height);
     };
+    // Choosing a passing example in place keeps its controls and keyboard focus visible.
+    // Layout-only notifications must not undo the choice before a visitor moves the page.
+    let choice: { y: number; progress: number } | null = null;
     follower.jump(read());
     const unwatch = watchScroll((layoutChanged) => {
       if (layoutChanged) lines = passLines();
+      if (choice && Math.abs(window.scrollY - choice.y) < 1) return;
+      choice = null;
       follower.to(read());
     });
 
@@ -197,6 +203,7 @@ export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel
       const box = track.getBoundingClientRect();
       const pageTop = box.top + window.scrollY;
       const target = sharedTrackProgress(index, ids().length, progress);
+      choice = null;
       const top = isHeld
         ? heldScrollOffset(pageTop, { height: box.height, held: held.offsetHeight, holdAt: Number.parseFloat(getComputedStyle(held).top) || 0 }, target)
         : passingScrollOffset(pageTop, lines.enter, lines.leave, target);
@@ -218,11 +225,23 @@ export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel
         if (!figure || drivers.has(figure)) return;
         drivers.set(figure, registerSceneScrollDriver(figure, {
           scrollToProgress: (progress, behavior = "smooth") => scrollTo(index, progress, behavior),
+          inPlace: !isHeld && stepNavigation === "in-place" ? {
+            selected: () => choice?.progress,
+            choose(progress, behavior) {
+              choice = { y: window.scrollY, progress };
+              const target = sharedTrackProgress(index, ids().length, progress);
+              if (behavior === "smooth") follower.to(target);
+              else follower.jump(target);
+            },
+          } : undefined,
         }));
       });
       // A figure whose drawing has just loaded takes the state the page is at.
       current = -1;
-      apply(state.value);
+      if (!isHeld && !choice) {
+        lines = passLines();
+        follower.jump(read());
+      } else apply(state.value);
     };
     bindFigures();
     track.addEventListener(SCENE_READY_EVENT, bindFigures);
@@ -240,7 +259,7 @@ export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel
       unwatch();
       state.value = 0;
     };
-  }, [mode, sceneKey]);
+  }, [mode, sceneKey, stepNavigation]);
 
   // A drawing that mounts inside a bound track starts at the progress the page is at. Where scroll
   // does not drive it, it keeps its own default.
@@ -248,8 +267,12 @@ export function SceneScrollTrack({ scenes, kind = "hold", enabled = true, travel
   const startOf = useCallback((id: SceneId) => {
     if (!enabled) return around?.(id);
     const index = order.current.indexOf(id);
-    return mode === "static" || index === -1 ? undefined : sharedProgress(runtime.current.value, order.current.length)[index];
-  }, [enabled, around, mode]);
+    if (index === -1) return undefined;
+    // Keep the result as the initial view of the four standalone projects
+    // for readers who opt out of scrolling motion. Step buttons remain usable.
+    if (mode === "static") return reducedMotion && stepNavigation === "in-place" ? 1 : undefined;
+    return sharedProgress(runtime.current.value, order.current.length)[index];
+  }, [enabled, around, mode, reducedMotion, stepNavigation]);
 
   const ratio = Math.max(...scenes.map((id) => sceneSizes[id][1] / sceneSizes[id][0]));
   const style = enabled ? {

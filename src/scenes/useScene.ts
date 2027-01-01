@@ -138,10 +138,11 @@ export function useScene({ id, model, initialProgress, onPaint }: UseSceneOption
   const moveToStop = useCallback((index: StopIndex) => {
     const state = runtime.current;
     const target = SCENE_STOPS[index];
-    // Scroll owns the progress of a scene it drives: the page goes to the step, and the scene follows it.
+    // A passing example can move without taking the step buttons out of view.
     const driver = sceneScrollDriverFor(rootRef.current);
     if (driver) {
-      driver.scrollToProgress(target);
+      if (driver.inPlace) driver.inPlace.choose(target, "smooth");
+      else driver.scrollToProgress(target);
       return;
     }
     stopTween();

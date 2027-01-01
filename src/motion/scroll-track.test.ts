@@ -2,13 +2,24 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   PLAY_SHARE, approachedProgress, approachedScrollOffset, fitsWindow, followStep, heldProgress, heldScrollOffset,
-  passingProgress, stuckProgress, passingScrollOffset, playedProgress, sharedIndex, sharedProgress, sharedTrackProgress,
+  passingLines, passingProgress, stuckProgress, passingScrollOffset, playedProgress, sharedIndex, sharedProgress, sharedTrackProgress,
   stretchProgress, trackTravel, windowedProgress, windowedStretch,
   type TrackMetrics,
 } from "./scrollTrack.ts";
 
 const near = (actual: number, expected: number, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not ${expected}`);
+
+test("a tall prompt never starts a passing animation before the map centre enters", () => {
+  const regular = passingLines(720, 190);
+  near(regular.enter, 720 * 0.66);
+  near(regular.leave, 720 * 0.1);
+  const short = passingLines(440, 318);
+  near(short.enter + 318, 440);
+  near(short.enter - short.leave, 440 * 0.56);
+  near(passingProgress(130, short.enter, short.leave), 0);
+  near(passingProgress((short.enter + short.leave) / 2, short.enter, short.leave), 0.5);
+});
 
 /** A track 1400 px tall whose held part is 600 px and stays 100 px below the top of the window. */
 const track = (top: number, extra: Partial<TrackMetrics> = {}): TrackMetrics => ({ top, height: 1400, held: 600, holdAt: 100, ...extra });

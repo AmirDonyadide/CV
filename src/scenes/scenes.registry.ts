@@ -2,7 +2,7 @@ import type { AdditionalProjectId } from "../sections/AdditionalWork/additionalW
 import type { ProjectSlug } from "../sections/SelectedWork/selectedWork.types";
 
 /**
- * The nineteen project illustrations. Ids are stable and independent of the
+ * The project illustrations. Ids are stable and independent of the
  * page language: they name DOM nodes, deep links and the scene controllers.
  */
 export const sceneIds = [
@@ -12,6 +12,7 @@ export const sceneIds = [
   "forecast-linked",
   "forecast-inspect",
   "forecast-compare",
+  "nl2map-edit",
   "nl2map-remove",
   "nl2map-simplify",
   "nl2map-aggregate",
@@ -38,7 +39,7 @@ export const caseStudyChapters: Record<ProjectSlug, readonly [SceneId, SceneId, 
   landslide: ["landslide-profile", "landslide-layers", "landslide-exposure"],
 };
 
-/** The one scene a project with a case study is previewed by: on the homepage, if it stands there, and on the Projects page. */
+/** The chapter shown for each case study on the Projects page. */
 export const projectPreviews: Record<ProjectSlug, SceneId> = {
   "safe-geocoding": "safe-address",
   "forecast-sites": "forecast-linked",
@@ -46,6 +47,9 @@ export const projectPreviews: Record<ProjectSlug, SceneId> = {
   se4g: "se4g-indicator",
   landslide: "landslide-layers",
 };
+
+/** Selected Work combines two edits on one lot. The case study teaches them separately. */
+export const homePreviews: Record<ProjectSlug, SceneId> = { ...projectPreviews, nl2map: "nl2map-edit" };
 
 /** The scene of each project that has no case study. */
 export const additionalScenes: Record<AdditionalProjectId, SceneId> = {
@@ -67,6 +71,7 @@ export const sceneModules: Record<SceneId, string> = {
   "forecast-linked": "forecast/LinkedViewsScene",
   "forecast-inspect": "forecast/InspectScene",
   "forecast-compare": "forecast/CompareMetricsScene",
+  "nl2map-edit": "nl2map/CombinedEditScene",
   "nl2map-remove": "nl2map/RemoveGarageScene",
   "nl2map-simplify": "nl2map/SimplifyFootprintScene",
   "nl2map-aggregate": "nl2map/AggregateFootprintsScene",
@@ -93,6 +98,7 @@ export const sceneSizes: Record<SceneId, readonly [width: number, height: number
   "forecast-linked": [720, 430],
   "forecast-inspect": [720, 430],
   "forecast-compare": [720, 430],
+  "nl2map-edit": [720, 360],
   "nl2map-remove": [720, 400],
   "nl2map-simplify": [720, 400],
   "nl2map-aggregate": [720, 400],

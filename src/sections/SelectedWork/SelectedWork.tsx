@@ -5,7 +5,7 @@ import { Icon } from "../../components/icons/Icon";
 import { homeProjects, projectIds } from "../../data/projects";
 import { localizedHref } from "../../i18n/routing";
 import { createFollower, type Follower } from "../../motion/follower";
-import { REDUCED_MOTION_QUERY, WIDE_LAYOUT_QUERY, selectedWorkLayout } from "../../motion/layoutMode";
+import { REDUCED_MOTION_QUERY, SELECTED_STAGE_QUERY, selectedWorkLayout } from "../../motion/layoutMode";
 import { watchHeldFocus } from "../../motion/revealHeldFocus";
 import { useHeldBlocks } from "../../motion/useHeldBlocks";
 import { useMediaQuery } from "../../motion/useMediaQuery";
@@ -14,7 +14,7 @@ import { sceneControllerFor } from "../../scenes/sceneControllers";
 import { ScenePreview, preloadScene } from "../../scenes/SceneRenderer";
 import { SceneScrollTrack } from "../../scenes/SceneScrollTrack";
 import { SceneStartContext } from "../../scenes/sceneStart";
-import { projectPreviews, sceneSizes, type SceneId } from "../../scenes/scenes.registry";
+import { homePreviews, sceneSizes, type SceneId } from "../../scenes/scenes.registry";
 import type { Locale } from "../Hero/hero.types";
 import { homepageProjects, selectedWorkCopy } from "./selectedWork.copy";
 import { useSelectedWorkTimeline } from "./useSelectedWorkTimeline";
@@ -37,7 +37,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
   const projects = homepageProjects(locale);
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   // One layout is mounted at a time: the sticky stage, or a figure above each story.
-  const layout = selectedWorkLayout(useMediaQuery(WIDE_LAYOUT_QUERY), reducedMotion);
+  const layout = selectedWorkLayout(useMediaQuery(SELECTED_STAGE_QUERY), reducedMotion);
   // The stage holds the active project's illustration, and the one it replaces while the two crossfade.
   const [staged, setStaged] = useState<{ active: number; leaving: number | null }>({ active: 0, leaving: null });
 
@@ -76,7 +76,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
   useEffect(() => () => drive.current.follower?.kill(), []);
   // An illustration that is put on the stage starts at the progress of its project's story.
   const stagedStart = useCallback((id: SceneId) => {
-    const index = homeProjects.findIndex((slug) => projectPreviews[slug] === id);
+    const index = homeProjects.findIndex((slug) => homePreviews[slug] === id);
     return drive.current.values[index] ?? 0;
   }, []);
 
@@ -96,7 +96,7 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
   // All three drawings are fetched once the section exists, so the stage never
   // fades in a placeholder when another project becomes the active one.
   useEffect(() => {
-    homeProjects.forEach((slug) => preloadScene(projectPreviews[slug]));
+    homeProjects.forEach((slug) => preloadScene(homePreviews[slug]));
   }, []);
 
   // A layout change can cut a crossfade short. The stage that is mounted next
@@ -130,11 +130,11 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
                     <div
                       key={project.slug}
                       className={styles.visualScene}
-                      style={{ "--scene-ratio": previewRatio(projectPreviews[project.slug]) } as CSSProperties}
+                      style={{ "--scene-ratio": previewRatio(homePreviews[project.slug]) } as CSSProperties}
                       data-project-scene={project.slug}
                     >
                       {index === staged.active || index === staged.leaving
-                        ? <ScenePreview id={projectPreviews[project.slug]} locale={locale} heading="p" />
+                        ? <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
                         : null}
                     </div>
                   ))}
@@ -156,8 +156,8 @@ export function SelectedWork({ locale }: SelectedWorkProps) {
               {layout === "stacked" ? (
                 <div className={styles.mobileVisual} data-project-mobile-visual>
                   {/* No stage here: the illustration plays while it crosses the window. */}
-                  <SceneScrollTrack scenes={[projectPreviews[project.slug]]} kind="pass">
-                    <ScenePreview id={projectPreviews[project.slug]} locale={locale} heading="p" />
+                  <SceneScrollTrack scenes={[homePreviews[project.slug]]} kind="pass">
+                    <ScenePreview id={homePreviews[project.slug]} locale={locale} heading="p" />
                   </SceneScrollTrack>
                 </div>
               ) : null}

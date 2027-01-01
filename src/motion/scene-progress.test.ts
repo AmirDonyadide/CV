@@ -10,6 +10,7 @@ import { LAYERS_PREVIEW_PROGRESS, layersModel } from "../scenes/landslide/layers
 import { profileModel } from "../scenes/landslide/profile.model.ts";
 import { compareWalk, dashboardModel, inspectWalk, linkedWalk } from "../scenes/forecast/dashboard.model.ts";
 import { aggregateModel } from "../scenes/nl2map/aggregate.model.ts";
+import { editModel } from "../scenes/nl2map/edit.model.ts";
 import { REMOVE_PREVIEW_PROGRESS, removeModel } from "../scenes/nl2map/remove.model.ts";
 import { simplifyModel } from "../scenes/nl2map/simplify.model.ts";
 import { NODE_ATTRIBUTE, nodeProps, paintFrame } from "../scenes/paint.ts";
@@ -19,8 +20,8 @@ import {
 import { addressModel } from "../scenes/safe/address.model.ts";
 import { precisionModel } from "../scenes/safe/precision.model.ts";
 import { requestsModel } from "../scenes/safe/requests.model.ts";
-import { registerSceneController, sceneControllerFor, type SceneController } from "../scenes/sceneControllers.ts";
-import { projectPreviews, sceneIds, sceneModules, type SceneId } from "../scenes/scenes.registry.ts";
+import { playingScene, registerSceneController, registerSceneScrollDriver, sceneControllerFor, type SceneController } from "../scenes/sceneControllers.ts";
+import { homePreviews, projectPreviews, sceneIds, sceneModules, type SceneId } from "../scenes/scenes.registry.ts";
 import { compareModel } from "../scenes/se4g/compare.model.ts";
 import { INDICATOR_PREVIEW_PROGRESS, indicatorModel } from "../scenes/se4g/indicator.model.ts";
 import { locateModel } from "../scenes/se4g/locate.model.ts";
@@ -35,6 +36,7 @@ const models: Record<SceneId, SceneModel> = {
   "forecast-linked": dashboardModel(linkedWalk, "en"),
   "forecast-inspect": dashboardModel(inspectWalk, "en"),
   "forecast-compare": dashboardModel(compareWalk, "en"),
+  "nl2map-edit": editModel,
   "nl2map-remove": removeModel,
   "nl2map-simplify": simplifyModel,
   "nl2map-aggregate": aggregateModel,
@@ -107,8 +109,8 @@ test("a drawn-on line is hidden at the start and complete at the end at any draw
   }
 });
 
-test("all nineteen scenes have a progress function", () => {
-  assert.equal(sceneIds.length, 19);
+test("all twenty scenes have a progress function", () => {
+  assert.equal(sceneIds.length, 20);
   assert.deepEqual(new Set(Object.keys(models)), new Set(sceneIds));
 });
 
@@ -160,7 +162,7 @@ for (const id of sceneIds) {
 
 test("each scene is drawn by the module the registry names, loaded on its own", () => {
   const renderer = readFileSync(new URL("../scenes/SceneRenderer.tsx", import.meta.url), "utf8");
-  assert.equal(new Set(Object.values(sceneModules)).size, 19);
+  assert.equal(new Set(Object.values(sceneModules)).size, 20);
   for (const id of sceneIds) {
     const module = sceneModules[id];
     assert.ok(existsSync(new URL(`../scenes/${module}.tsx`, import.meta.url)), `${module}.tsx is missing`);
@@ -173,6 +175,7 @@ test("each scene is drawn by the module the registry names, loaded on its own", 
 
 test("homepage previews show their scene's result", () => {
   assert.deepEqual(projectPreviews, { "safe-geocoding": "safe-address", "forecast-sites": "forecast-linked", nl2map: "nl2map-remove", se4g: "se4g-indicator", landslide: "landslide-layers" });
+  assert.deepEqual(homePreviews, { ...projectPreviews, nl2map: "nl2map-edit" });
   for (const progress of [REMOVE_PREVIEW_PROGRESS, INDICATOR_PREVIEW_PROGRESS, LAYERS_PREVIEW_PROGRESS]) assert.equal(progress, 1);
 });
 
@@ -279,6 +282,35 @@ test("a scene's controller is found from any node inside it, until the scene unm
   assert.equal(sceneControllerFor(root), next);
   unregisterNext();
   assert.equal(sceneControllerFor(root), undefined);
+});
+
+test("a step chosen in place is not interpreted as a scroll position, even on the way to step one", () => {
+  const figure = { dataset: { sceneVariant: "full" }, getBoundingClientRect: () => ({ top: 50, bottom: 450 }) } as unknown as HTMLElement;
+  const env = globalThis as { document?: unknown; window?: unknown };
+  const before = { document: env.document, window: env.window };
+  let choice: number | undefined;
+  const unregister = registerSceneController(figure, {
+    id: "landsat-ndvi", stops: SCENE_STOPS, getProgress: () => 1 / 3, setProgress: () => {},
+  });
+  const unbind = registerSceneScrollDriver(figure, {
+    scrollToProgress: () => assert.fail("not a navigation"),
+    inPlace: { selected: () => choice, choose: () => {} },
+  });
+  try {
+    env.document = { querySelectorAll: () => [figure] };
+    env.window = { innerHeight: 720 };
+    assert.equal(playingScene()?.id, "landsat-ndvi");
+    for (choice of SCENE_STOPS) assert.equal(playingScene(), null);
+    choice = undefined;
+    assert.equal(playingScene()?.progress, 1 / 3);
+  } finally {
+    unbind();
+    unregister();
+    if (before.document === undefined) delete env.document;
+    else env.document = before.document;
+    if (before.window === undefined) delete env.window;
+    else env.window = before.window;
+  }
 });
 
 // --- Layout -----------------------------------------------------------------------------------

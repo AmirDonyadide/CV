@@ -79,8 +79,8 @@
   transition: background-color 280ms ease, border-color 280ms ease;
 }
 
-/* It goes on: its end is today and not a date, so it stays open under a chevron that looks ahead (Onward.tsx).
-   The mark lies in the bar's own length, and over the line of a year where the bar reaches it. */
+/* A current position is located at today on the same scale as every year line.
+   Its bar stays open beneath that mark, with the date called out beside it. */
 .job[data-goes-on] {
   z-index: 2;
   border: 0;
@@ -89,7 +89,7 @@
 
 .job[data-goes-on]::before {
   position: absolute;
-  inset: 0.875rem 0 0;
+  inset: 0.3rem 0 0;
   border: 1px solid var(--ink-4);
   border-top: 0;
   background: var(--ground);
@@ -99,38 +99,50 @@
 
 .onward {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 0.6rem;
-  height: 0.875rem;
+  top: -0.4rem;
+  left: -0.1rem;
+  width: 0.8rem;
+  height: 0.8rem;
   overflow: visible;
   fill: var(--ground);
+  color: var(--accent);
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.onward > :last-child,
+.goesOn > :last-child {
+  fill: currentColor;
   stroke: none;
 }
 
-/* The two sides of the bar go on up to the chevron. */
-.onward > :first-child {
-  stroke: var(--ink-4);
+.job[data-goes-on] > b {
+  top: -0.4rem;
+  left: calc(100% + 0.9rem);
 }
 
-.onward > :last-child {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.7;
+.job[data-goes-on] > b::before {
+  position: absolute;
+  top: 0.4rem;
+  right: calc(100% + 0.2rem);
+  width: 0.6rem;
+  border-top: 1px solid var(--accent);
+  content: "";
 }
 
-.job[data-goes-on] b {
-  top: 0.35rem;
+.job[data-goes-on] > b > span {
+  display: block;
+  margin-top: 0.25rem;
 }
 
 /* What the open end stands for, in the words of the date line. */
 .job b > i {
   display: block;
-  margin-top: 0.12rem;
   color: var(--accent);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: var(--label-size);
   font-style: normal;
+  line-height: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -182,12 +194,6 @@
   background: var(--accent);
 }
 
-.job[data-read] > .onward,
-.job[data-read] > .onward > :first-child {
-  fill: var(--accent);
-  stroke: var(--accent);
-}
-
 /* The column measures itself so a long German job title can be sized to it. */
 .stories {
   min-width: 0;
@@ -212,12 +218,15 @@
 
 /* The mark of the axis in the line of the date. */
 .goesOn {
-  width: 0.55rem;
-  height: 0.8rem;
-  margin: 0.05em -0.6em 0 0.12rem;
+  flex: 0 0 0.7rem;
+  align-self: center;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: -0.8em;
   overflow: visible;
-  fill: none;
-  stroke: var(--lit-accent, var(--accent));
+  fill: var(--ground);
+  color: var(--lit-accent, var(--accent));
+  stroke: currentColor;
   stroke-width: 1.4;
 }
 

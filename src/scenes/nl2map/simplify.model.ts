@@ -55,7 +55,9 @@ export const detailedPath = polygonPath(detailedOutline);
 export const simplifiedPath = polygonPath(mainShape);
 
 /** The corners that stand off a wall: the ones a simpler outline does without. */
-export const offsetMarks: readonly XY[] = offsets.flatMap((offset) => offsetCorners(offset, 1).slice(1, 3));
+export const offsetMarksAt = (amounts?: readonly number[]) =>
+  offsets.flatMap((offset, index) => offsetCorners(offset, amounts?.[index] ?? 1).slice(1, 3));
+export const offsetMarks = offsetMarksAt();
 
 /** The small area each offset adds to or cuts from the building. */
 export const offsetPatches = offsets.map((offset) => polygonPath(offsetCorners(offset, 1))).join("");

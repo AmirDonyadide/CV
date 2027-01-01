@@ -30,7 +30,7 @@ export function ExperienceAxis({ copy }: { copy: ExperienceCopy }) {
             data-experience-node={role.id}
           >
             {goesOn ? <Onward className={styles.onward} /> : null}
-            <b>{role.axisLabel}{goesOn ? <i>{copy.present}</i> : null}</b>
+            <b>{goesOn ? <i>{copy.present}</i> : null}<span>{role.axisLabel}</span></b>
           </span>
         );
       })}
