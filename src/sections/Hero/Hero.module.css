@@ -1,11 +1,20 @@
 .hero {
+  --glow-wide: rgb(35 43 49 / 0.18);
+  --glow: rgb(24 30 34 / 0.62);
+  --phase-ahead: #48606a;
   position: relative;
   min-height: 100svh;
   isolation: isolate;
   overflow-anchor: none;
   background:
-    radial-gradient(circle at 56% 38%, rgba(35, 43, 49, 0.18), transparent 35%),
-    var(--graphite);
+    radial-gradient(circle at 56% 38%, var(--glow-wide), transparent 35%),
+    var(--ground);
+}
+
+:global([data-theme="light"]) .hero {
+  --glow-wide: rgb(255 255 255 / 0.4);
+  --glow: rgb(255 255 252 / 0.75);
+  --phase-ahead: #a9b6ba;
 }
 
 .hero[data-motion-mode="static"] {
@@ -20,14 +29,14 @@
      whole first screen has to fit into it. */
   min-height: 560px;
   overflow: clip;
-  background: var(--graphite);
+  background: var(--ground);
 }
 
 .viewport::before {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle at 53% 35%, rgba(24, 30, 34, 0.62), transparent 42%);
+  background: radial-gradient(circle at 53% 35%, var(--glow), transparent 42%);
   content: "";
   pointer-events: none;
 }
@@ -51,7 +60,7 @@
   padding-block: 0.85rem;
   padding-inline: var(--page-gutter);
   border-bottom-color: var(--hairline);
-  background: rgba(11, 13, 15, 0.94);
+  background: rgb(var(--ground-rgb) / 0.94);
   backdrop-filter: blur(12px);
 }
 
@@ -77,7 +86,7 @@
 .navigation button {
   border: 0;
   background: transparent;
-  color: var(--paper);
+  color: var(--ink);
   text-decoration: none;
   cursor: pointer;
 }
@@ -90,7 +99,7 @@
 
 .brand:hover,
 .brand:focus-visible {
-  color: var(--paper) !important;
+  color: var(--ink) !important;
 }
 
 /* A link of the header is one line of small type. What answers a press reaches 44px around it,
@@ -127,7 +136,7 @@
 .desktopLinks a,
 .skipIntro {
   position: relative;
-  color: #c5cacc !important;
+  color: var(--ink-3) !important;
 }
 
 .desktopLinks a::after,
@@ -180,7 +189,7 @@
 
 .languagePicker button:hover,
 .languagePicker button:focus-visible {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 /* A closer ring keeps a focused language clear of its neighbours. */
@@ -234,7 +243,7 @@
 
 .role {
   margin: clamp(1rem, 2.2vh, 1.5rem) 0 0;
-  color: #abb2b6;
+  color: var(--ink-4);
   font-size: clamp(1.05rem, 1.42vw, 1.65rem);
   font-weight: 600;
   letter-spacing: -0.025em;
@@ -264,8 +273,8 @@
   min-width: 15.5rem;
   min-height: 3.25rem;
   padding: 0.75rem 1.4rem;
-  border: 1px solid #737d83;
-  color: #c4c9cc;
+  border: 1px solid var(--control);
+  color: var(--ink-3);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: 0.78rem;
   letter-spacing: 0.01em;
@@ -293,21 +302,21 @@
 
 .secondaryAction:hover .actionLabel small,
 .secondaryAction:focus-visible .actionLabel small {
-  color: #3d464c;
+  color: var(--ground);
 }
 
 .primaryAction:hover,
 .primaryAction:focus-visible {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--graphite);
+  color: var(--ground);
 }
 
 .secondaryAction:hover,
 .secondaryAction:focus-visible {
-  border-color: var(--paper);
-  background: var(--paper);
-  color: var(--graphite);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 /* The scene stands beside the name, in the part of the window the name leaves free. */
@@ -336,7 +345,7 @@
   justify-items: end;
   gap: 0.75rem;
   min-height: 3.25rem;
-  color: #929ba0;
+  color: var(--muted);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: clamp(var(--label-size), 0.72vw, 0.8rem);
   letter-spacing: 0.055em;
@@ -360,7 +369,7 @@
 .phaseMarks i {
   width: 1.3rem;
   height: 2px;
-  background: #48606a;
+  background: var(--phase-ahead);
   transition: background-color 180ms ease;
 }
 
@@ -504,7 +513,7 @@
     overflow-y: auto;
     padding: 0.55rem;
     border: 1px solid var(--hairline);
-    background: var(--graphite);
+    background: var(--ground);
   }
 
   .mobilePanel[hidden] {

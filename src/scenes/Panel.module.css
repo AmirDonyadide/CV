@@ -5,7 +5,7 @@
 .panel {
   position: absolute;
   inset: 0;
-  color: #c4cbce;
+  color: var(--ink-3);
   font-family: "Manrope", "Helvetica Neue", sans-serif;
   font-size: max(var(--label-size), 1.74cqi);
   line-height: 1.35;
@@ -47,7 +47,7 @@
 /* A block steps back in colour and not in opacity, so its text can still be read. */
 @supports (color: color-mix(in srgb, red, blue)) {
   .stepsBack {
-    color: color-mix(in srgb, #dfe6e8 calc(var(--lit, 1) * 100%), var(--faded));
+    color: color-mix(in srgb, var(--stroke) calc(var(--lit, 1) * 100%), var(--faded));
   }
 }
 
@@ -87,7 +87,7 @@
   white-space: nowrap;
   color: var(--muted);
   transform: translate(-50%, -50%);
-  text-shadow: 0 0 2px #0b0d0f, 0 0 4px #0b0d0f, 0 0 7px #0b0d0f;
+  text-shadow: 0 0 2px var(--ground), 0 0 4px var(--ground), 0 0 7px var(--ground);
 }
 
 /* The number of a candidate: a tag on its outline, and not a pin on a place. */
@@ -97,8 +97,8 @@
   height: 1.6em;
   place-items: center;
   border: 1px solid var(--line);
-  background: #0b0d0f;
-  color: #c4cbce;
+  background: var(--ground);
+  color: var(--ink-3);
 }
 
 .badge[data-chosen="yes"] {

@@ -119,6 +119,21 @@ const safeTexts = (locale: Locale) => JSON.stringify([
   addressCopy[locale], requestsCopy[locale], precisionCopy[locale],
 ]);
 
+test("the geocoding project has one name everywhere, and the institute keeps its credit", () => {
+  const titles: Record<Locale, string> = { en: "Locating Addresses", de: "Adressen verorten", it: "Localizzare indirizzi" };
+  for (const locale of supportedLocales) {
+    const study = projectCaseStudies[locale]["safe-geocoding"];
+    const card = selectedWorkCopy[locale].projects.find(({ slug }) => slug === "safe-geocoding");
+    const organization = experienceCopy[locale].roles.find(({ id }) => id === "safe")?.organization ?? "";
+    for (const text of [study, card]) assert.deepEqual([text?.shortTitle, text?.title], ["Geocoding Pipeline", titles[locale]]);
+    for (const text of [study.context, card?.context ?? "", seoContent[locale].projects["safe-geocoding"].description]) assert.ok(text.includes(organization), text);
+    assert.equal(projectCaseStudies[locale].landslide.nextTitle, "Geocoding Pipeline");
+    assert.ok(technicalStackCopy[locale].groups.some(({ lines }) => lines.some(({ usedIn }) => usedIn.includes("Geocoding Pipeline"))));
+    assert.equal(seoContent[locale].projects["safe-geocoding"].entityName, "Geocoding Pipeline");
+    assert.doesNotMatch(JSON.stringify([projectCaseStudies[locale], selectedWorkCopy[locale], seoContent[locale], technicalStackCopy[locale]]), /SAFE Geocod|SAFE-Geok|Locating company|Firmenadressen|indirizzi aziendali"/);
+  }
+});
+
 test("SAFE is told as employment and Python as a skill, and everything else on its page as an example of this portfolio", () => {
   const role: Record<Locale, RegExp> = {
     en: /work on preparing company addresses for geocoding and checking location data/, de: /Unternehmensadressen für die Geokodierung aufzubereiten und Standortdaten zu prüfen/,

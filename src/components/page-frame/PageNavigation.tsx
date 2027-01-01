@@ -1,6 +1,7 @@
 import { localizedHref, supportedLocales } from "../../i18n/routing";
 import { heroCopy } from "../../sections/Hero/hero.copy";
 import type { Locale } from "../../sections/Hero/hero.types";
+import { ThemeSwitch } from "../../theme/ThemeSwitch";
 import styles from "./PageFrame.module.css";
 
 interface PageNavigationProps {
@@ -39,6 +40,7 @@ export function PageNavigation({ locale, onLocaleChange, label, back }: PageNavi
             </button>
           ))}
         </div>
+        <div className={styles.themeSwitch}><ThemeSwitch locale={locale} /></div>
       </nav>
     </header>
   );

@@ -32,15 +32,76 @@ const token = (part: string, name: string) => {
   return value;
 };
 
-test("every text colour is readable on its ground, on the screen and on paper", () => {
-  const css = read("styles/global.css");
-  const [screen, print] = css.split("@media print");
+/** The declarations of the first rule with this selector. */
+const rule = (css: string, selector: string) => {
+  const start = css.indexOf(`${selector} {`);
+  assert.ok(start >= 0, `no rule for ${selector}`);
+  return css.slice(start, css.indexOf("}", start));
+};
+const globalStyles = read("styles/global.css");
+const [screen, print] = globalStyles.split("@media print");
+const themes = { dark: screen.slice(screen.indexOf("color-scheme: dark;"), screen.indexOf(':root[data-theme="light"]')), light: rule(screen, ':root[data-theme="light"]') };
+/** The colours a rule gives a name. */
+const defined = (css: string) => Array.from(css.matchAll(/(--[\w-]+)["']?\s*:/g), ([, name]) => name);
+/** A wash of one colour over another, as the marked rows have it. */
+const wash = (over: string, ground: string, share: number) => `#${[1, 3, 5].map((at) => {
+  const [top, below] = [over, ground].map((hex) => Number.parseInt(hex.slice(at, at + 2), 16));
+  return Math.round(below + (top - below) * share).toString(16).padStart(2, "0");
+}).join("")}`;
+
+test("every text colour is readable on its ground, in both themes and on paper", () => {
   assert.ok(print, "global.css has no print colours");
-  for (const part of [screen, print]) {
-    const grounds = [token(part, "graphite"), token(part, "graphite-raised")];
-    for (const name of ["paper", "muted", "faded", "accent", "accent-faded"]) {
-      const value = token(part, name);
-      for (const ground of grounds) assert.ok(contrast(value, ground) >= 4.5, `--${name} ${value} on ${ground}: ${contrast(value, ground).toFixed(2)}`);
+  for (const name of defined(themes.dark).filter((item) => !item.endsWith("-rgb"))) assert.ok(print.includes(`${name}:`), `${name} has no colour on paper`);
+  for (const [name, part] of [...Object.entries(themes), ["print", print]]) {
+    const ground = token(part, "ground");
+    for (const colour of ["ink", "ink-2", "ink-3", "ink-4", "muted", "faded", "accent", "accent-faded"]) {
+      assert.ok(contrast(token(part, colour), ground) >= 4.5, `${name}: --${colour} has ${contrast(token(part, colour), ground).toFixed(2)}`);
+    }
+    if (name === "print") continue;
+    for (const colour of ["target", "result"]) assert.ok(contrast(token(part, colour), ground) >= 4.5, `${name}: --${colour}`);
+    // On the wash of a marked row, and the edges of what can be pressed.
+    for (const colour of ["ink", "muted", "accent"]) assert.ok(contrast(token(part, colour), wash(token(part, "accent"), ground, 0.1)) >= 4.5, `${name}: --${colour} on a wash`);
+    for (const colour of ["control", "control-quiet", "focus"]) assert.ok(contrast(token(part, colour), ground) >= 3, `${name}: --${colour}`);
+  }
+});
+
+test("the marks of the drawings and of the route keep their contrast in both themes", () => {
+  const scene = read("scenes/Scene.module.css");
+  const journey = `\n${read("sections/Journey/Journey.module.css")}`;
+  for (const [theme, part] of Object.entries(themes)) {
+    const light = theme === "light";
+    const [marks, route] = [rule(scene, light ? ':global([data-theme="light"]) .scene' : "\n.scene"), rule(journey, light ? ':global([data-theme="light"]) .section' : "\n.section")];
+    const ground = token(part, "ground");
+    for (const colour of ["line", "mark", "mark-quiet"]) assert.ok(contrast(token(marks, colour), ground) >= 3, `${theme}: --${colour}`);
+    for (const body of ["body", "box", "card"]) assert.ok(contrast(token(marks, "stroke"), token(marks, body)) >= 4.5, `${theme}: --stroke on --${body}`);
+    assert.ok(contrast(token(route, "route-base"), ground) >= 3, `${theme}: the way that is not travelled yet`);
+    assert.ok(contrast(token(part, "accent"), ground) > 1.5 * contrast(token(route, "route-base"), ground), `${theme}: the travelled part leads`);
+    // Both themes name the same colours.
+    assert.deepEqual(new Set(defined(marks)), new Set(defined(rule(scene, "\n.scene"))));
+  }
+});
+
+test("a colour stands only where it is given a name, so no part of a page keeps the other theme", () => {
+  // The canvas and the browser's bar cannot read the stylesheet: their colours stand here, one for each theme.
+  const palettes = ["valley.paint.ts", "theme.ts"];
+  for (const name of names.filter((item) => /\.(?:css|tsx?)$/.test(item) && !item.endsWith(".test.ts") && !palettes.some((palette) => item.endsWith(palette)))) {
+    for (const [line] of read(name).matchAll(/^.*(?:#(?:[0-9a-f]{3}){1,2}\b|rgba?\(\d).*$/gim)) {
+      assert.match(line, /^\s*--[\w-]+:|background: #fff;|href=|^\s*(?:\/\/|\*|\/\*)/, `${name}: ${line.trim()}`);
+    }
+  }
+});
+
+test("a named colour or size is used only where it has a value", () => {
+  // What the components and the drawings' models set themselves.
+  const code = names.filter((name) => /\.tsx?$/.test(name) && !name.endsWith(".test.ts")).map(read);
+  const set = new Set([...defined(globalStyles), ...code.flatMap((text) => Array.from(text.matchAll(/["'`](--[\w-]+)["'`]/g), ([, name]) => name))]);
+  const ofScenes = new Set(["scenes/Scene.module.css", "scenes/Panel.module.css"].flatMap((name) => defined(read(name))));
+  for (const name of names.filter((item) => item.endsWith(".module.css"))) {
+    const css = read(name);
+    const own = new Set(defined(css));
+    // One with a fallback may be missing: it is painted by a script.
+    for (const [, used] of css.matchAll(/var\((--[\w-]+)\)/g)) {
+      assert.ok(set.has(used) || own.has(used) || (name.replaceAll("\\", "/").startsWith("scenes/") && ofScenes.has(used)), `${name} uses ${used}, which nothing sets there`);
     }
   }
 });

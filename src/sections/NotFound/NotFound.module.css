@@ -1,9 +1,9 @@
 .page {
   min-height: 100svh;
   background:
-    linear-gradient(rgba(69, 191, 230, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(69, 191, 230, 0.045) 1px, transparent 1px),
-    var(--graphite);
+    linear-gradient(rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px),
+    var(--ground);
   background-size: 72px 72px;
 }
 
@@ -39,12 +39,13 @@
 
 .brand:hover,
 .brand:focus-visible {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .languages {
   display: flex;
   gap: 0.15rem;
+  margin: 0 1.1rem 0 auto;
 }
 
 .languages button {
@@ -59,7 +60,7 @@
 
 .languages button:hover,
 .languages button:focus-visible {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .languages button:focus-visible {
@@ -90,13 +91,13 @@
 .coordinate path,
 .coordinate circle {
   fill: none;
-  stroke: #aab1b5;
+  stroke: var(--ink-4);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
 .coordinate .coordinateRing {
-  fill: var(--graphite);
+  fill: var(--ground);
 }
 
 .coordinate .coordinateCentre {
@@ -146,9 +147,9 @@
   display: inline-flex;
   align-items: center;
   padding: 0.75rem 1.4rem;
-  border: 1px solid #737d83;
-  background: rgba(11, 13, 15, 0.78);
-  color: #c4c9cc;
+  border: 1px solid var(--control);
+  background: rgb(var(--ground-rgb) / 0.78);
+  color: var(--ink-3);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: 0.78rem;
   letter-spacing: 0.01em;
@@ -164,14 +165,14 @@
 .actions .primaryAction:hover,
 .actions .primaryAction:focus-visible {
   background: var(--accent);
-  color: var(--graphite);
+  color: var(--ground);
 }
 
 .actions .secondaryAction:hover,
 .actions .secondaryAction:focus-visible {
-  border-color: var(--paper);
-  background: var(--paper);
-  color: var(--graphite);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 @media (max-width: 40.06125em) {

@@ -1,5 +1,6 @@
 import { pointInPolygon, polygonPath, type XY } from "../../geometry/polygon.ts";
 import { drawOffset, leg, type SceneModel } from "../progress.ts";
+import { colourBetween } from "../scales.ts";
 
 // Scene 05. A raster layer of fractions, a polygon drawn over it, and a change
 // applied to the cells the polygon selects. The values are invented.
@@ -49,12 +50,10 @@ export const maskCounts = {
 export const readCell = rasterCells.filter((cell) => cell.selected)
   .reduce((nearest, cell) => (Math.hypot(cell.centre[0] - 380, cell.centre[1] - 190) < Math.hypot(nearest.centre[0] - 380, nearest.centre[1] - 190) ? cell : nearest));
 
-const shade = (from: readonly number[], to: readonly number[], t: number) =>
-  `rgb(${from.map((value, index) => Math.round(value + (to[index] - value) * Math.min(1, Math.max(0, t)))).join(" ")})`;
 /** A fraction as brightness. */
-export const valueColour = (value: number) => shade([20, 26, 30], [150, 162, 168], value);
+export const valueColour = (value: number) => colourBetween("value-low", "value-high", value);
 /** A changed fraction, on the result scale. */
-export const changedColour = (value: number) => shade([26, 62, 58], [102, 219, 196], value);
+export const changedColour = (value: number) => colourBetween("changed-low", "changed-high", value);
 
 /** Dots as a path: one zero-length stroke per point, drawn with round caps. */
 export const dotsPath = (points: readonly XY[]) => points.map(([x, y]) => `M${x} ${y}h0`).join("");

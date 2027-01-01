@@ -24,7 +24,7 @@
 .toolbar dd {
   overflow: hidden;
   margin: 0;
-  color: #dfe6e8;
+  color: var(--stroke);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -53,7 +53,7 @@
 }
 
 .value {
-  color: #f2f4f3;
+  color: var(--ink);
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: 1.3em;
   font-variant-numeric: tabular-nums;
@@ -72,37 +72,37 @@
 }
 
 .land {
-  fill: #101518;
-  stroke: #3a454b;
+  fill: var(--land);
+  stroke: var(--rule);
   stroke-width: 1;
 }
 
 .river {
-  stroke: #28505b;
+  stroke: var(--river);
   stroke-width: 1.5;
 }
 
 .circle {
-  fill: rgb(159 171 177 / 0.16);
-  stroke: #7c888e;
+  fill: rgb(var(--mark-rgb) / 0.16);
+  stroke: var(--mark-quiet);
   stroke-width: 1;
   transition: r 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .plant {
-  fill: #0b0d0f;
-  stroke: #9aa6ac;
+  fill: var(--ground);
+  stroke: var(--mark);
   stroke-width: 1;
 }
 
 .site[data-chosen="yes"] .circle {
-  fill: rgb(69 191 230 / 0.2);
+  fill: rgb(var(--accent-rgb) / 0.2);
   stroke: var(--accent);
   stroke-width: 1.75;
 }
 
 .site[data-chosen="yes"] .plant {
-  stroke: #dfe6e8;
+  stroke: var(--stroke);
 }
 
 /* A plant that does not make the product steps back; one without a value has a dashed ring, and one with a zero a small closed one. */
@@ -112,7 +112,7 @@
 }
 
 .site[data-state="not-made"][data-chosen="no"] .plant {
-  stroke: #4a575e;
+  stroke: var(--context);
 }
 
 .site[data-state="missing"] .circle {
@@ -125,12 +125,12 @@
 /* A zero has no size: its mark is an empty ring, named in the key, and not a small circle. */
 .site[data-state="zero"] .circle {
   fill: none;
-  stroke: #9aa6ac;
+  stroke: var(--mark);
   r: 11px;
 }
 
 .siteName > span {
-  color: #8d969d;
+  color: var(--muted);
 }
 
 .siteName > span[data-chosen="yes"] {
@@ -146,7 +146,7 @@
 }
 
 .cursor {
-  stroke: #56636a;
+  stroke: var(--quiet);
   stroke-width: 1;
 }
 
@@ -156,11 +156,11 @@
 }
 
 .lineA {
-  stroke: #dfe6e8;
+  stroke: var(--stroke);
 }
 
 .lineA[data-role="reference"] {
-  stroke: #9aa6ac;
+  stroke: var(--mark);
   stroke-dasharray: 5 4;
   stroke-width: 1.5;
 }
@@ -176,11 +176,11 @@
 }
 
 .dotsA {
-  stroke: #dfe6e8;
+  stroke: var(--stroke);
 }
 
 .dotsA[data-role="reference"] {
-  stroke: #9aa6ac;
+  stroke: var(--mark);
   stroke-width: 5;
 }
 
@@ -190,13 +190,13 @@
 
 .markerA,
 .markerB {
-  fill: #0b0d0f;
-  stroke: #dfe6e8;
+  fill: var(--ground);
+  stroke: var(--stroke);
   stroke-width: 2;
 }
 
 .markerA[data-role="reference"] {
-  stroke: #9aa6ac;
+  stroke: var(--mark);
 }
 
 .markerB {
@@ -217,7 +217,7 @@
 .swatchB {
   height: 0;
   border: 0;
-  border-top: 2px solid #dfe6e8;
+  border-top: 2px solid var(--stroke);
   background: none;
 }
 
@@ -226,14 +226,14 @@
 }
 
 .swatchA[data-role="reference"] {
-  border-top: 2px dashed #9aa6ac;
+  border-top: 2px dashed var(--mark);
 }
 
 .swatchZero {
   flex: none;
   width: 0.8rem;
   height: 0.8rem;
-  border: 1px solid #9aa6ac;
+  border: 1px solid var(--mark);
   border-radius: 50%;
 }
 
@@ -246,9 +246,9 @@
   flex: none;
   width: 0.8rem;
   height: 0.8rem;
-  border: 1px solid #7c888e;
+  border: 1px solid var(--mark-quiet);
   border-radius: 50%;
-  background: rgb(159 171 177 / 0.16);
+  background: rgb(var(--mark-rgb) / 0.16);
 }
 
 @container (max-width: 30.99875rem) {

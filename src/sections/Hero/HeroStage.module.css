@@ -1,11 +1,157 @@
-/* "From orbit to the bridge". Graphite, off-white and cool greys draw the place, cyan what leads
-   through it, and amber only the connection that does not work. The drawing scales as a whole;
+/* "From orbit to the bridge". Cool greys draw the place, the accent what leads through it, and amber
+   only the connection that does not work. The drawing scales as a whole;
    --pen makes its lines stronger where it is small. */
 .shell {
   --pen: 1;
   --route-ink: #5cd6f7;
+  /* Between amber and cyan, where the destination turns from one to the other. */
+  --marker-between: #f0f8f8;
+  --beam-near: 0.08;
+  --beam-far: 0.42;
+  --shade-strength: 0.62;
+  --globe-rim: #93b8c2;
+  --globe-air: #27434e;
+  --graticule: #5b7a88;
+  --globe-land: rgb(127 182 194 / 0.1);
+  --globe-dots: #7fa9b2;
+  --coast: #bcd8dc;
+  --orbit: #6b8a96;
+  --frame-ground: #0c161b;
+  --frame-ring: #74b9c9;
+  --craft-ink: #dfe9eb;
+  --panel: #143440;
+  --dish: #54727c;
+  --craft: #223d47;
+  --craft-shade: #0d1b22;
+  --craft-eye: #0c1820;
+  --land-edge: #7a9faa;
+  --land-sheet: #7fa3ad;
+  --side-left: #14262d;
+  --side-right: #0c171c;
+  --side-ink: #56737e;
+  --strata: #3f606c;
+  --water: #154559;
+  --mouth-left: #123848;
+  --mouth-right: #0c2733;
+  --mouth-ink: #41808f;
+  --banks: #5fb2c5;
+  --bank-shade: #0d3040;
+  --ripples: #86c8da;
+  --lowland: #7fa9b3;
+  --road-casing: #54747f;
+  --road: #121f26;
+  --road-line: #6d8d97;
+  --height-tint: rgb(152 207 218 / 0.09);
+  --height-line: #a6cdd5;
+  --height-line-fine: #74a5af;
+  --ridge: #c3dde2;
+  --wall-left: #234450;
+  --wall-right: #122a33;
+  --roof: #4a6c78;
+  --roof-edge: #1d3740;
+  --roof-marked: #4794a6;
+  --tree: #23494a;
+  --tree-ink: #74a89e;
+  --deck: #1c323b;
+  --deck-ink: #86b0bb;
+  --bridge-side: #2a4c58;
+  --bridge-ink: #a4ccd5;
+  --arch: #cbe4e8;
+  --rail: #b5d6dd;
+  --route-casing: #08202a;
+  --route-head: #ecfdff;
+  --marker-edge: #08151b;
+  --marker-core: #f4feff;
+  --house-ink: #86a9b3;
+  --house-window: #a9cbd1;
+  --marked-ink: #7fd3ea;
+  --marked-window: #9cebff;
+  --globe-lit: #1e3640;
+  --globe-half: #101b21;
+  --globe-dark: #0b1014;
+  --ground-lit: #172d35;
+  --ground-dark: #0f1f26;
+  --rock-lit: #4a7f8b;
+  --rock-half: #28505b;
+  --rock-dark: #152c34;
+  --shade: #06141b;
   width: 100%;
   height: 100%;
+}
+
+/* The same place as a model on map paper: ink outlines, white walls, heights in sepia, water in blue. */
+:global([data-theme="light"]) .shell {
+  --route-ink: #0b7aa0;
+  --marker-between: #5a6a63;
+  --beam-near: 0.04;
+  --beam-far: 0.26;
+  --shade-strength: 0.34;
+  --globe-rim: #3c606e;
+  --globe-air: #c5d3d6;
+  --graticule: #6f8d98;
+  --globe-land: rgb(64 104 112 / 0.13);
+  --globe-dots: #5b808c;
+  --coast: #2c5160;
+  --orbit: #8aa0a9;
+  --frame-ground: #f7f8f3;
+  --frame-ring: #2f768b;
+  --craft-ink: #2b434e;
+  --panel: #cfe4eb;
+  --dish: #b6c6cb;
+  --craft: #e9eeec;
+  --craft-shade: #d1dbdc;
+  --craft-eye: #fdfdfa;
+  --land-edge: #587681;
+  --land-sheet: #4f7480;
+  --side-left: #d3dad2;
+  --side-right: #b9c6c2;
+  --side-ink: #5f7c86;
+  --strata: #8aa19f;
+  --water: #a5d3e1;
+  --mouth-left: #8fc6d8;
+  --mouth-right: #78b5c9;
+  --mouth-ink: #3f88a0;
+  --banks: #237f9d;
+  --bank-shade: #84bfd1;
+  --ripples: #3b8ea8;
+  --lowland: #8b7d4c;
+  --road-casing: #8b9a9b;
+  --road: #fbfaf5;
+  --road-line: #98a5a5;
+  --height-tint: rgb(140 118 62 / 0.09);
+  --height-line: #756a42;
+  --height-line-fine: #a3966b;
+  --ridge: #4b5a52;
+  --wall-left: #f6f6f1;
+  --wall-right: #cfd9d9;
+  --roof: #9fb3b9;
+  --roof-edge: #d9e0de;
+  --roof-marked: #4c9cb6;
+  --tree: #a9c9b3;
+  --tree-ink: #3f7560;
+  --deck: #e3e9e7;
+  --deck-ink: #41606b;
+  --bridge-side: #c2ced0;
+  --bridge-ink: #34515c;
+  --arch: #284450;
+  --rail: #3d5b66;
+  --route-casing: #f9f8f2;
+  --route-head: #ffffff;
+  --marker-edge: #f9f8f2;
+  --marker-core: #ffffff;
+  --house-ink: #4c6973;
+  --house-window: #7893a0;
+  --marked-ink: #0b6582;
+  --marked-window: #2a86a5;
+  --globe-lit: #ffffff;
+  --globe-half: #e3ebe9;
+  --globe-dark: #bfd0d4;
+  --ground-lit: #f1f2ea;
+  --ground-dark: #dde4d9;
+  --rock-lit: #fbf8ee;
+  --rock-half: #dfddcc;
+  --rock-dark: #b9bda9;
+  --shade: #2f4b57;
 }
 
 .stage {
@@ -23,35 +169,35 @@
 .globe { stroke: none; }
 
 .rim {
-  stroke: #93b8c2;
+  stroke: var(--globe-rim);
   stroke-width: calc(var(--pen) * 1.5px);
 }
 
 .air {
-  stroke: #27434e;
+  stroke: var(--globe-air);
   stroke-width: 1px;
 }
 
 .graticule {
-  stroke: #5b7a88;
+  stroke: var(--graticule);
   stroke-width: calc(var(--pen) * 0.8px);
   opacity: 0.46;
 }
 
-.landMass { fill: rgb(127 182 194 / 0.1); }
+.landMass { fill: var(--globe-land); }
 
 .dots {
-  stroke: #7fa9b2;
+  stroke: var(--globe-dots);
   stroke-width: calc(var(--pen) * 1.8px);
 }
 
 .coast {
-  stroke: #bcd8dc;
+  stroke: var(--coast);
   stroke-width: calc(var(--pen) * 1.1px);
 }
 
 .orbitBehind {
-  stroke: #6b8a96;
+  stroke: var(--orbit);
   stroke-width: calc(var(--pen) * 1.2px);
   stroke-dasharray: 4 6;
 }
@@ -61,10 +207,10 @@
   stroke-width: calc(var(--pen) * 1.9px);
 }
 
-.frameGround { fill: #0c161b; }
+.frameGround { fill: var(--frame-ground); }
 
 .frameRing {
-  stroke: #74b9c9;
+  stroke: var(--frame-ring);
   stroke-width: calc(var(--pen) * 1.35px);
 }
 
@@ -85,12 +231,12 @@
 }
 
 .mast {
-  stroke: #dfe9eb;
+  stroke: var(--craft-ink);
   stroke-width: 3.4px;
 }
 
 .panel {
-  fill: #143440;
+  fill: var(--panel);
   stroke: var(--accent);
   stroke-width: calc(var(--pen) * 1.5px);
 }
@@ -102,26 +248,26 @@
 }
 
 .dish {
-  fill: #54727c;
-  stroke: #dfe9eb;
+  fill: var(--dish);
+  stroke: var(--craft-ink);
   stroke-width: calc(var(--pen) * 1.2px);
 }
 
 .body {
-  fill: #223d47;
-  stroke: #dfe9eb;
+  fill: var(--craft);
+  stroke: var(--craft-ink);
   stroke-width: calc(var(--pen) * 1.6px);
 }
 
 .sensor {
-  fill: #0d1b22;
-  stroke: #dfe9eb;
+  fill: var(--craft-shade);
+  stroke: var(--craft-ink);
   stroke-width: calc(var(--pen) * 1.2px);
 }
 
 .eye {
-  fill: #0c1820;
-  stroke: #dfe9eb;
+  fill: var(--craft-eye);
+  stroke: var(--craft-ink);
   stroke-width: calc(var(--pen) * 1.3px);
 }
 
@@ -131,116 +277,116 @@
 .ground { stroke: none; }
 
 .landEdge {
-  stroke: #7a9faa;
+  stroke: var(--land-edge);
   stroke-width: calc(var(--pen) * var(--far, 1) * 1.35px);
 }
 
 .sheet {
-  stroke: #7fa3ad;
+  stroke: var(--land-sheet);
   stroke-width: calc(var(--pen) * 0.8px);
   opacity: 0.16;
 }
 
-.sideLeft { fill: #14262d; }
-.sideRight { fill: #0c171c; }
+.sideLeft { fill: var(--side-left); }
+.sideRight { fill: var(--side-right); }
 
 .sideLeft,
 .sideRight {
-  stroke: #56737e;
+  stroke: var(--side-ink);
   stroke-width: calc(var(--pen) * 1.2px);
 }
 
 .strata {
-  stroke: #3f606c;
+  stroke: var(--strata);
   stroke-width: calc(var(--pen) * 0.9px);
 }
 
-.water { fill: #154559; }
+.water { fill: var(--water); }
 
 /* The cut through the water, in the light the two sides of the block stand in. */
-.mouthLeft { fill: #123848; }
-.mouthRight { fill: #0c2733; }
+.mouthLeft { fill: var(--mouth-left); }
+.mouthRight { fill: var(--mouth-right); }
 
 .mouthLeft,
 .mouthRight {
-  stroke: #41808f;
+  stroke: var(--mouth-ink);
   stroke-width: calc(var(--pen) * 0.9px);
 }
 
 .banks {
-  stroke: #5fb2c5;
+  stroke: var(--banks);
   stroke-width: calc(var(--pen) * var(--far, 1) * 1.5px);
 }
 
 .bankShade {
-  stroke: #0d3040;
+  stroke: var(--bank-shade);
   stroke-width: 5px;
 }
 
 .ripples {
-  stroke: #86c8da;
+  stroke: var(--ripples);
   stroke-width: calc(var(--pen) * 1.15px);
   opacity: 0.8;
 }
 
 .lowland {
-  stroke: #7fa9b3;
+  stroke: var(--lowland);
   stroke-width: calc(var(--pen) * 0.85px);
   opacity: 0.24;
 }
 
 .roadCasing {
-  stroke: #54747f;
+  stroke: var(--road-casing);
   stroke-width: 13px;
 }
 
 .roadSurface {
-  stroke: #121f26;
+  stroke: var(--road);
   stroke-width: 10.6px;
 }
 
 .roadLine {
-  stroke: #6d8d97;
+  stroke: var(--road-line);
   stroke-width: calc(var(--pen) * 1.1px);
   stroke-dasharray: 5 6;
 }
 
 .rock { stroke: none; }
-.tint { fill: rgb(152 207 218 / 0.09); }
+.tint { fill: var(--height-tint); }
 
 .contour {
-  stroke: #a6cdd5;
+  stroke: var(--height-line);
   stroke-width: calc(var(--pen) * 1.2px);
 }
 
 .contourFine {
-  stroke: #74a5af;
+  stroke: var(--height-line-fine);
   stroke-width: calc(var(--pen) * 0.85px);
   opacity: 0.85;
 }
 
 .ridge {
-  stroke: #c3dde2;
+  stroke: var(--ridge);
   stroke-width: calc(var(--pen) * 1.35px);
 }
 
 .house {
-  --wall-ink: #86a9b3;
-  --window: #a9cbd1;
+  --wall-ink: var(--house-ink);
+  --window: var(--house-window);
   stroke: var(--wall-ink);
   stroke-width: calc(var(--pen) * 1.1px);
 }
 
 .houseMarked {
-  --wall-ink: #7fd3ea;
-  --window: #9cebff;
+  --wall-ink: var(--marked-ink);
+  --window: var(--marked-window);
 }
 
-.wallLeft { fill: #234450; }
-.wallRight { fill: #122a33; }
-.roof { fill: #4a6c78; }
-.roofEdge { fill: #1d3740; }
-.houseMarked .roof { fill: #4794a6; }
+.wallLeft { fill: var(--wall-left); }
+.wallRight { fill: var(--wall-right); }
+.roof { fill: var(--roof); }
+.roofEdge { fill: var(--roof-edge); }
+.houseMarked .roof { fill: var(--roof-marked); }
 
 .windows {
   stroke: var(--window);
@@ -249,36 +395,36 @@
 }
 
 .tree {
-  fill: #23494a;
-  stroke: #74a89e;
+  fill: var(--tree);
+  stroke: var(--tree-ink);
   stroke-width: calc(var(--pen) * 1.05px);
 }
 
 /* Across the river */
 .deck {
-  fill: #1c323b;
-  stroke: #86b0bb;
+  fill: var(--deck);
+  stroke: var(--deck-ink);
   stroke-width: calc(var(--pen) * 1.1px);
 }
 
 .bridgeSide {
-  fill: #2a4c58;
-  stroke: #a4ccd5;
+  fill: var(--bridge-side);
+  stroke: var(--bridge-ink);
   stroke-width: calc(var(--pen) * 1.2px);
 }
 
 .arch {
-  stroke: #cbe4e8;
+  stroke: var(--arch);
   stroke-width: calc(var(--pen) * 1.5px);
 }
 
 .rail {
-  stroke: #b5d6dd;
+  stroke: var(--rail);
   stroke-width: calc(var(--pen) * 1.15px);
 }
 
 .straightLine {
-  stroke: #ffc277;
+  stroke: var(--target);
   stroke-width: calc(var(--pen) * 1.5px);
   stroke-dasharray: 5 6.5;
 }
@@ -289,7 +435,7 @@
 }
 
 .routeCasing {
-  stroke: #08202a;
+  stroke: var(--route-casing);
   stroke-width: calc(var(--pen) * 8.6px);
 }
 
@@ -299,12 +445,21 @@
 }
 
 .routeHead {
-  fill: #ecfdff;
+  fill: var(--route-head);
   stroke: var(--route-ink);
   stroke-width: 1.6px;
 }
 
 .start { color: var(--route-ink); }
+
+/* Amber until the route has arrived (hero.model.ts). */
+.destination { color: var(--target); }
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .destination {
+    color: color-mix(in srgb, var(--route-ink) var(--reached, 0%), color-mix(in srgb, var(--marker-between) var(--neutral, 0%), var(--target)));
+  }
+}
 
 .halo {
   fill: currentColor;
@@ -324,11 +479,11 @@
 
 .markerDot {
   fill: currentColor;
-  stroke: #08151b;
+  stroke: var(--marker-edge);
   stroke-width: 2px;
 }
 
-.markerCore { fill: #f4feff; }
+.markerCore { fill: var(--marker-core); }
 
 /* A small drawing gets stronger lines and leaves out what would only blur: every second circle of
    dots, the contour lines between the strong ones, and a third of the trees. */
@@ -341,7 +496,7 @@
 /* The scene is told in its own colours: with forced colours it keeps them, with the ground they were made for. */
 @media (forced-colors: active) {
   .shell {
-    background: #0b0d0f;
+    background: var(--ground);
     forced-color-adjust: none;
   }
 }

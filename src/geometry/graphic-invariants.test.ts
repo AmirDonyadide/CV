@@ -53,7 +53,7 @@ test("straight route legs share their axis", () => {
   near(journeyNodes.karlsruhe.point.x, journeyNodes.bonn.point.x);
 });
 
-import { journeyArc } from "../sections/Journey/journey.geometry.ts";
+import { journeyArc, journeyRoute, stationShares } from "../sections/Journey/journey.geometry.ts";
 
 type XY = { x: number; y: number };
 const span = (a: XY, b: XY) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -68,4 +68,38 @@ test("the education arc leaves and reaches its two cities alike", () => {
   // Both ends stop the same distance outside the node rings.
   const clearance = span({ x: startX, y: startY }, tehran.point) - tehran.radius;
   assert.ok(clearance > 6 && clearance < 10);
+});
+
+test("the education route is one line through all four stations, without a gap or a corner", () => {
+  assert.equal(journeyRoute.match(/M/g)?.length, 1, "it is never lifted off the page");
+  const numbers = (journeyRoute.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const points = Array.from({ length: numbers.length / 2 }, (_, index) => ({ x: numbers[index * 2], y: numbers[index * 2 + 1] }));
+  const stops = points.filter((_, index) => index % 3 === 0);
+  const { tehran, milan, karlsruhe, bonn } = journeyNodes;
+  const at = [tehran, milan, karlsruhe, bonn].map((node) => stops.findIndex((stop) => span(stop, node.point) < 0.01));
+  assert.ok(at.every((index, order) => index >= 0 && (order === 0 || index > at[order - 1])), "the stations lie on it in their order");
+  assert.deepEqual([at[0], at[3]], [0, stops.length - 1]);
+  // Between two stations each curve goes on in the direction of the one before.
+  for (let stop = 1; stop < stops.length - 1; stop += 1) {
+    if (stop === at[2]) continue;
+    const [before, here, after] = [points.slice(0, stop * 3).reverse().find((point) => span(point, stops[stop]) > 0.01) as XY, stops[stop], points.slice(stop * 3 + 1).find((point) => span(point, stops[stop]) > 0.01) as XY];
+    const [into, out] = [Math.atan2(here.y - before.y, here.x - before.x), Math.atan2(after.y - here.y, after.x - here.x)];
+    assert.ok(Math.abs(into - out) < 0.02, `a corner at ${here.x} ${here.y}`);
+  }
+  assert.equal(stationShares.length, 4);
+  assert.deepEqual([stationShares[0], Math.round(stationShares[3] * 1e6) / 1e6], [0, 1]);
+  // Tehran to Milan is straight, so its share gives the length of the whole: a little more than from station to station as the crow flies.
+  const [whole, direct] = [span(tehran.point, milan.point) / stationShares[1], span(tehran.point, milan.point) + span(milan.point, karlsruhe.point) + span(karlsruhe.point, bonn.point)];
+  assert.ok(whole > direct && whole < 1.15 * direct, `${whole} against ${direct}`);
+  assert.ok(stationShares[1] < stationShares[2] && stationShares[2] < 1);
+});
+
+test("only a job without an end goes on, and its date says so in every language", () => {
+  for (const [locale, { roles, present }] of Object.entries(experienceCopy)) {
+    for (const { id, date, current } of roles) {
+      const goesOn = jobPeriods[id].to === null;
+      assert.equal(Boolean(current), goesOn, `${locale} ${id}`);
+      assert.equal(date.endsWith(` ${present}`), goesOn, `${locale} ${id}: ${date}`);
+    }
+  }
 });

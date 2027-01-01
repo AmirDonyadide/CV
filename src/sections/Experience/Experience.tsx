@@ -4,6 +4,7 @@ import { ExperienceAxis } from "./ExperienceAxis";
 import { experienceCopy } from "./experience.copy";
 import { jobPeriods, monthsOf } from "./experience.geometry";
 import type { ExperienceRole } from "./experience.types";
+import { Onward } from "./Onward";
 import { useExperienceTimeline } from "./useExperienceTimeline";
 import styles from "./Experience.module.css";
 
@@ -44,7 +45,11 @@ export function Experience({ locale }: ExperienceProps) {
               aria-current={role.current ? "true" : undefined}
               aria-labelledby={`${role.id}-experience-title`}
             >
-              <p className={styles.period}><time>{role.date}</time>{length(role.id)}</p>
+              <p className={styles.period}>
+                {/* The same mark as on the axis, also where the axis is not shown. */}
+                {jobPeriods[role.id].to === null ? <Onward className={styles.goesOn} /> : null}
+                <time>{role.date}</time>{length(role.id)}
+              </p>
               <h3 id={`${role.id}-experience-title`}>{role.role}</h3>
               <p className={styles.organization}>{role.organization}</p>
               {role.employment && <p className={styles.employment}>{copy.employedAs} {role.employment}</p>}

@@ -2,11 +2,22 @@ import { useEffect } from "react";
 import { deferUntilNearViewport } from "../../motion/deferUntilNearViewport";
 import { loadGsap } from "../../motion/loadGsap";
 import { requestScrollRefresh } from "../../motion/scrollRefresh";
+import { LINE_LENGTH, stationShares } from "./journey.geometry";
+import styles from "./Journey.module.css";
 
 interface UseJourneyTimelineOptions {
   sectionRef: React.RefObject<HTMLElement | null>;
 }
 
+/** The travelled line is one dash. It is a little longer than the line and starts as much before it: neither end then shows a dot or a gap. */
+const DASH = LINE_LENGTH * 1.01;
+/** Shares of the timeline in which the line is drawn, at an even pace. */
+const TRAVEL = { from: 0.02, to: 0.94 } as const;
+
+/**
+ * Draws the route while the page scrolls through the section, and brings each station to the front as the line
+ * reaches it. Without motion the whole route is there from the start.
+ */
 export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
   useEffect(() => {
     const section = sectionRef.current;
@@ -21,7 +32,6 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
       const media = gsap.matchMedia();
       const context = gsap.context(() => {
       const select = gsap.utils.selector(section);
-      const segments = select<SVGPathElement>("[data-journey-segment]");
       const nodes = select<SVGGElement>("[data-journey-node]");
       const entries = select<HTMLElement>("[data-journey-entry]");
 
@@ -30,7 +40,7 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
       // place them on the route, so the static layout would collapse into one corner.
       const showStatic = () => {
         section.dataset.motionMode = "static";
-        gsap.set(segments, { clearProps: "strokeDasharray,strokeDashoffset" });
+        gsap.set("[data-journey-travelled]", { clearProps: "strokeDasharray,strokeDashoffset" });
         gsap.set(nodes, { clearProps: "opacity" });
         gsap.set(entries, { clearProps: "--lit,transform" });
       };
@@ -50,6 +60,12 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
 
           if (conditions.mobile) {
             section.dataset.motionMode = "mobile";
+            // The line beside the stations is drawn down to where the page is being read.
+            gsap.fromTo(select("[data-timeline-rail] [data-journey-travelled]"), { strokeDasharray: `${DASH} ${2 * DASH}`, strokeDashoffset: DASH }, {
+              strokeDashoffset: 0,
+              ease: "none",
+              scrollTrigger: { trigger: entries[0], start: "top 75%", endTrigger: entries[entries.length - 1], end: "top 75%", scrub: 0.2 },
+            });
             entries.forEach((entry) => {
               gsap.fromTo(
                 entry,
@@ -70,13 +86,6 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
           }
 
           section.dataset.motionMode = "desktop";
-          const lengths = segments.map((segment) => segment.getTotalLength());
-          segments.forEach((segment, index) => {
-            gsap.set(segment, {
-              strokeDasharray: lengths[index],
-              strokeDashoffset: lengths[index],
-            });
-          });
           gsap.set(nodes, { opacity: 0.48 });
           // A station the route has not reached yet stands back in colour (see global.css) and a little lower.
           // Each fade names its start as well: GSAP takes a custom property off the element when the page is
@@ -94,17 +103,21 @@ export function useJourneyTimeline({ sectionRef }: UseJourneyTimelineOptions) {
             },
           });
 
-          timeline
-            .to(nodes[0], { opacity: 1, duration: 0.08 }, 0)
-            .fromTo(entries[0], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0)
-            .to(segments[0], { strokeDashoffset: 0, duration: 0.62 }, 0.02)
-            .to(nodes[1], { opacity: 1, duration: 0.08 }, 0.32)
-            .fromTo(entries[1], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0.32)
-            .to(nodes[2], { opacity: 1, duration: 0.08 }, 0.61)
-            .fromTo(entries[2], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0.61)
-            .to(segments[1], { strokeDashoffset: 0, duration: 0.28 }, 0.65)
-            .to(nodes[3], { opacity: 1, duration: 0.08 }, 0.86)
-            .fromTo(entries[3], waiting, { "--lit": 1, y: 0, duration: 0.12 }, 0.86);
+          timeline.fromTo(
+            select(`.${styles.routeGraphic} [data-journey-travelled]`),
+            { strokeDasharray: `${DASH} ${2 * DASH}`, strokeDashoffset: DASH },
+            { strokeDashoffset: 0, duration: TRAVEL.to - TRAVEL.from },
+            TRAVEL.from,
+          );
+          stationShares.forEach((share, index) => {
+            const reached = TRAVEL.from + share * (TRAVEL.to - TRAVEL.from);
+            const at = Math.max(0, reached - 0.05);
+            timeline
+              .to(nodes[index], { opacity: 1, duration: 0.06 }, at)
+              .fromTo(entries[index], waiting, { "--lit": 1, y: 0, duration: 0.1 }, at);
+          });
+          // The rest belongs to the finished route.
+          timeline.to({}, { duration: 0.001 }, 0.999);
         },
       );
       }, section);

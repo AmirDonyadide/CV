@@ -26,9 +26,9 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     projects: [
       {
         slug: "safe-geocoding",
-        shortTitle: "SAFE Geocoding Pipeline",
-        title: "Locating company addresses",
-        context: "Leibniz Institute SAFE · Geospatial data engineering",
+        shortTitle: "Geocoding Pipeline",
+        title: "Locating Addresses",
+        context: "Leibniz Institute for Financial Research SAFE · Geospatial data engineering",
         role: "Geospatial Data Engineer",
         technologies: technologies.safe,
         technologiesLabel: "Skills",
@@ -102,9 +102,9 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     projects: [
       {
         slug: "safe-geocoding",
-        shortTitle: "SAFE Geocoding Pipeline",
-        title: "Firmenadressen verorten",
-        context: "Leibniz-Institut SAFE · Geodaten-Engineering",
+        shortTitle: "Geocoding Pipeline",
+        title: "Adressen verorten",
+        context: "Leibniz Institute for Financial Research SAFE · Geodaten-Engineering",
         role: "Data Engineer für Geodaten",
         technologies: technologies.safe,
         technologiesLabel: "Kenntnisse",
@@ -178,9 +178,9 @@ export const selectedWorkCopy: Record<Locale, SelectedWorkCopy> = {
     projects: [
       {
         slug: "safe-geocoding",
-        shortTitle: "SAFE Geocoding Pipeline",
-        title: "Localizzare indirizzi aziendali",
-        context: "Istituto Leibniz SAFE · Data engineering geospaziale",
+        shortTitle: "Geocoding Pipeline",
+        title: "Localizzare indirizzi",
+        context: "Leibniz Institute for Financial Research SAFE · Data engineering geospaziale",
         role: "Data engineer geospaziale",
         technologies: technologies.safe,
         technologiesLabel: "Competenze",

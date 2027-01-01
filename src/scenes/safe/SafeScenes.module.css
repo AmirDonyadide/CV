@@ -88,7 +88,7 @@
 }
 
 .fieldValue {
-  color: #dfe6e8;
+  color: var(--stroke);
 }
 
 .fieldValue[data-verdict="match"] {
@@ -127,11 +127,11 @@
 }
 
 .cell[data-chosen="yes"] {
-  background: rgb(69 191 230 / 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
 }
 
 .cellHead {
-  color: #dfe6e8;
+  color: var(--stroke);
 }
 
 .cell[data-chosen="yes"].cellHead {
@@ -147,7 +147,7 @@
 }
 
 .missing {
-  color: var(--faded);
+  color: var(--muted);
 }
 
 .sign {
@@ -155,7 +155,7 @@
 }
 
 .captionName {
-  color: #dfe6e8;
+  color: var(--stroke);
 }
 
 .captionTally {
@@ -179,7 +179,7 @@
 }
 
 .candidateBody {
-  fill: #1a2227;
+  fill: var(--body);
 }
 
 [data-chosen="yes"] > .candidateLine {
@@ -218,7 +218,7 @@
 }
 
 .link {
-  stroke: #4a575e;
+  stroke: var(--context);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -255,15 +255,15 @@
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid #4a575e;
+  border: 1px solid var(--context);
   padding: 0 0.6em;
-  background: #0f1316;
+  background: var(--box);
   line-height: 1.25;
 }
 
 .box[data-traced="yes"] {
   border-color: var(--accent);
-  background: #10222a;
+  background: var(--box-traced);
 }
 
 .box small {
@@ -307,12 +307,12 @@
 
 .outcomeRow {
   border-top: 1px solid var(--hairline);
-  color: #9da6ab;
+  color: var(--ink-4);
 }
 
 .outcomeRow[data-chosen="yes"] {
-  background: rgb(69 191 230 / 0.08);
-  color: #f2f4f3;
+  background: rgb(var(--accent-rgb) / 0.08);
+  color: var(--ink);
 }
 
 .outcomeName {
@@ -332,18 +332,18 @@
 }
 
 .gridLine {
-  stroke: #283137;
+  stroke: var(--grid);
   stroke-width: 1;
 }
 
 .cellLit {
-  fill: rgb(102 219 196 / 0.16);
+  fill: rgb(var(--result-rgb) / 0.16);
   stroke: var(--result);
   stroke-width: 1;
 }
 
 .confirmed {
-  fill: #16302e;
+  fill: var(--body-result);
   stroke: var(--result);
   stroke-width: 1.5;
 }
@@ -354,7 +354,7 @@
 }
 
 .pointRing {
-  fill: #0b0d0f;
+  fill: var(--ground);
   stroke: var(--result);
   stroke-width: 2;
 }

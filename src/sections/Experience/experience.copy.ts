@@ -4,6 +4,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
   en: {
     heading: "Experience",
     employedAs: "Employed as",
+    present: "Present",
     months: "{n} months",
     axisLabel: (firstYear, lastYear) => `Time axis drawn to scale, with a line at the start of each year from ${firstYear} to ${lastYear}. The internship in 2021 fell into the BSc in Tehran. The two posts at KIT began together in July 2025, during the MSc in Milan. The post at SAFE began in August 2026 and goes on today.`,
     studies: { milan: "MSc, Milan", tehran: "BSc, Tehran" },
@@ -67,6 +68,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
   de: {
     heading: "Erfahrung",
     employedAs: "Angestellt als",
+    present: "heute",
     months: "{n} Monate",
     axisLabel: (firstYear, lastYear) => `Maßstäbliche Zeitachse mit einer Linie am Beginn jedes Jahres von ${firstYear} bis ${lastYear}. Das Praktikum 2021 fiel in das Bachelorstudium in Teheran. Die beiden Stellen am KIT begannen gemeinsam im Juli 2025, während des Masterstudiums in Mailand. Die Stelle bei SAFE begann im August 2026 und dauert an.`,
     studies: { milan: "MSc, Mailand", tehran: "BSc, Teheran" },
@@ -130,6 +132,7 @@ export const experienceCopy: ExperienceCopyByLocale = {
   it: {
     heading: "Esperienza",
     employedAs: "Inquadramento:",
+    present: "oggi",
     months: "{n} mesi",
     axisLabel: (firstYear, lastYear) => `Asse temporale in scala, con una linea all’inizio di ogni anno dal ${firstYear} al ${lastYear}. Il tirocinio del 2021 si è svolto durante la laurea triennale a Teheran. I due incarichi al KIT sono iniziati insieme nel luglio 2025, durante la laurea magistrale a Milano. L’incarico presso SAFE è iniziato nell’agosto 2026 ed è in corso.`,
     studies: { milan: "MSc, Milano", tehran: "BSc, Teheran" },

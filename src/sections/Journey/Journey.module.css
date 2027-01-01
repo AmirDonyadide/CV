@@ -1,8 +1,20 @@
 .section {
+  /* The way as it lies there, in the same family as the accent that travels it: 3:1 on the ground. */
+  --route-base: #41707f;
+  --station: #7a858b;
+  --leader: #647076;
+  --arc: rgb(53 64 71 / 0.6);
   position: relative;
   overflow: clip;
   min-height: 100svh;
-  background: var(--graphite);
+  background: var(--ground);
+}
+
+:global([data-theme="light"]) .section {
+  --route-base: #648d9c;
+  --station: #6f7d85;
+  --leader: #87939a;
+  --arc: #c3c5bd;
 }
 
 .sectionHeader {
@@ -46,51 +58,53 @@
   overflow: visible;
 }
 
-.routeGuide,
-.routeProgress,
+.routeBase,
+.routeTravelled,
 .geographicArc,
 .originDrop,
 .exchangeTick {
   fill: none;
+}
+
+.geographicArc,
+.originDrop,
+.exchangeTick {
   vector-effect: non-scaling-stroke;
 }
 
-.routeGuide {
-  stroke: #2c373d;
-  stroke-width: 1.15;
+/* One line from the first station to the last, and over it the part that is travelled. Both scale with the
+   drawing: a dash of a line that keeps its width would be measured in pixels and end too early on a wide screen. */
+.routeBase {
+  stroke: var(--route-base);
+  stroke-width: 1.6;
 }
 
-.routeProgress {
-  stroke: url(#journey-route-gradient);
-  stroke-width: 1.35;
-}
-
-.routeProgress[data-journey-segment="final"] {
-  stroke: #8e999e;
+.routeTravelled {
+  stroke: var(--accent);
+  stroke-width: 2.6;
 }
 
 .geographicArc {
-  stroke: #354047;
+  stroke: var(--arc);
   stroke-width: 1;
   stroke-dasharray: 8 10;
-  opacity: 0.34;
 }
 
 .originDrop,
 .exchangeTick {
-  stroke: #647076;
+  stroke: var(--leader);
   stroke-width: 1;
 }
 
 .nodeHalo {
-  fill: var(--graphite);
-  stroke: #7a858b;
+  fill: var(--ground);
+  stroke: var(--station);
   stroke-width: 1.1;
   vector-effect: non-scaling-stroke;
 }
 
 .nodeCore {
-  fill: #c2c9cc;
+  fill: var(--ink-3);
 }
 
 .routeNode[data-primary="true"] .nodeHalo {
@@ -173,7 +187,7 @@
 .degreeEntry h3,
 .exchangeEntry h3 {
   margin: 0;
-  color: var(--lit-lead, var(--paper));
+  color: var(--lit-lead, var(--ink));
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-weight: 410;
 }
@@ -187,7 +201,7 @@
 
 .institution {
   margin: 0.8rem 0 0;
-  color: var(--lit-text, #aeb5b9);
+  color: var(--lit-text, var(--ink-4));
   font-size: clamp(0.92rem, 1.05vw, 1.08rem);
 }
 
@@ -215,14 +229,14 @@
   width: 0.25rem;
   height: 0.25rem;
   border-radius: 50%;
-  background: #5d6970;
+  background: var(--control-quiet);
   content: "";
 }
 
 .description {
   max-width: 34rem;
   margin: 1.2rem 0 0;
-  color: var(--lit-label, #8f999e);
+  color: var(--lit-label, var(--muted));
   font-size: clamp(0.82rem, 0.94vw, 0.96rem);
   line-height: 1.55;
 }
@@ -240,7 +254,7 @@
 }
 
 .thesis strong {
-  color: var(--lit-strong, #d6dbdd);
+  color: var(--lit-strong, var(--ink-2));
   font-size: clamp(0.9rem, 1.05vw, 1.08rem);
   font-weight: 450;
   line-height: 1.4;
@@ -256,7 +270,7 @@
 }
 
 .exchangeEntry h3 {
-  color: var(--lit-strong, #d5dadd);
+  color: var(--lit-strong, var(--ink-2));
   font-size: clamp(0.94rem, 1.08vw, 1.1rem);
   line-height: 1.35;
 }
@@ -345,7 +359,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .routeProgress,
   .routeNode {
     opacity: 1 !important;
   }
@@ -355,7 +368,9 @@
   }
 }
 
+/* Beside each other the stations stand on the route itself; below each other on this line. */
 .mobileRail { display: none; }
+.mobileRail [data-rail-base] { stroke: var(--route-base); }
 @media (max-width: 69.99875em) {
   .mobileRail { display: block; position: absolute; top: 0; left: 0; width: 1.85rem; height: 100%; overflow: visible; }
 }

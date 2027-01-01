@@ -3,8 +3,6 @@ import type { Locale } from "../Hero/hero.types";
 export interface ProjectsCopy {
   heading: string;
   introduction: string;
-  /** Heads the projects after those that the homepage shows as well. */
-  otherProjects: string;
   navigationLabel: string;
   /** Names the list of all projects at the top of the page. */
   indexLabel: string;
@@ -15,8 +13,7 @@ export interface ProjectsCopy {
 export const projectsCopy: Record<Locale, ProjectsCopy> = {
   en: {
     heading: "Projects",
-    introduction: "The first five projects have a case study of their own. The last four are shown by one example each: choose a step, and the drawing follows.",
-    otherProjects: "Other projects",
+    introduction: "Nine projects, each with an illustrated example. Some lead on to a case study, and in others you choose the steps of the drawing right here.",
     navigationLabel: "Projects navigation",
     indexLabel: "All projects",
     home: "Home",
@@ -24,8 +21,7 @@ export const projectsCopy: Record<Locale, ProjectsCopy> = {
   },
   de: {
     heading: "Projekte",
-    introduction: "Die ersten fünf Projekte haben je eine eigene Fallstudie. Die letzten vier werden an je einem Beispiel gezeigt: Schritt wählen, und die Zeichnung folgt.",
-    otherProjects: "Weitere Projekte",
+    introduction: "Neun Projekte, jedes mit einem illustrierten Beispiel. Einige führen weiter zu einer Fallstudie, bei anderen wählen Sie die Schritte der Zeichnung gleich hier.",
     navigationLabel: "Navigation der Projektseite",
     indexLabel: "Alle Projekte",
     home: "Startseite",
@@ -33,8 +29,7 @@ export const projectsCopy: Record<Locale, ProjectsCopy> = {
   },
   it: {
     heading: "Progetti",
-    introduction: "I primi cinque progetti hanno ciascuno un caso studio. Gli ultimi quattro sono mostrati con un esempio ciascuno: scegli un passaggio e il disegno lo segue.",
-    otherProjects: "Altri progetti",
+    introduction: "Nove progetti, ciascuno con un esempio illustrato. Alcuni portano a un caso studio, in altri scegli i passaggi del disegno direttamente qui.",
     navigationLabel: "Navigazione della pagina dei progetti",
     indexLabel: "Tutti i progetti",
     home: "Home",

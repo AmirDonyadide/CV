@@ -97,7 +97,7 @@ export default function ClassifierScene(props: SceneProps) {
         </g>
       </svg>
       <span className={styles.label} style={at(examplesLabelAt[0], examplesLabelAt[1])}>
-        <span {...bindHtml("label-examples")}><b>1</b><span className={styles.labelName}>{labels.examples}</span></span>
+        <span><b>1</b><span className={styles.labelName}>{labels.examples}</span></span>
       </span>
       <span className={`${styles.label} ${styles.labelCentre}`} style={at(CLASSIFIER.x + CLASSIFIER.width / 2, CLASSIFIER.y - 18)}>
         <b>2</b><span className={styles.labelName}>{labels.classifier}</span>

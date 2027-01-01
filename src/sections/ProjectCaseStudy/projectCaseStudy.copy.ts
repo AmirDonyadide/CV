@@ -6,9 +6,9 @@ import type { CaseStudiesByLocale, CaseStudyUiCopy, ProjectCaseStudyCopy } from 
 const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   "safe-geocoding": {
     slug: "safe-geocoding",
-    shortTitle: "SAFE Geocoding Pipeline",
-    title: "Locating company addresses",
-    context: "Leibniz Institute SAFE · Geospatial data engineering",
+    shortTitle: "Geocoding Pipeline",
+    title: "Locating Addresses",
+    context: "Leibniz Institute for Financial Research SAFE · Geospatial data engineering",
     summary: "At SAFE, I work on preparing company addresses for geocoding and checking location data. The example here is independent of that work: I built it for this portfolio, with invented addresses.",
     problem: [
       "A company address can arrive with stray spaces, without a town, or with a unit mixed into it. More than one place can fit it, and the wrong one can look just as right.",
@@ -219,7 +219,7 @@ const english: Record<ProjectSlug, ProjectCaseStudyCopy> = {
       { label: "Source code", href: "https://github.com/AmirDonyadide/GIS-Course-Polimi-2024" }
     ],
     nextSlug: "safe-geocoding",
-    nextTitle: "SAFE Geocoding Pipeline"
+    nextTitle: "Geocoding Pipeline"
   }
 };
 
@@ -230,9 +230,9 @@ const landslideTechnologies = (remoteSensing: string) =>
 const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   "safe-geocoding": {
     slug: "safe-geocoding",
-    shortTitle: "SAFE Geocoding Pipeline",
-    title: "Firmenadressen verorten",
-    context: "Leibniz-Institut SAFE · Geodaten-Engineering",
+    shortTitle: "Geocoding Pipeline",
+    title: "Adressen verorten",
+    context: "Leibniz Institute for Financial Research SAFE · Geodaten-Engineering",
     summary: "Bei SAFE arbeite ich daran, Unternehmensadressen für die Geokodierung aufzubereiten und Standortdaten zu prüfen. Das Beispiel hier ist davon unabhängig: Ich habe es für dieses Portfolio entwickelt, mit erfundenen Adressen.",
     problem: [
       "Eine Unternehmensadresse kann mit überzähligen Leerzeichen kommen, ohne Ort oder mit einer Einheit mitten in der Angabe. Mehr als ein Standort kann zu ihr passen, und der falsche kann genauso richtig aussehen.",
@@ -432,9 +432,9 @@ const german: Record<ProjectSlug, ProjectCaseStudyCopy> = {
 const italian: Record<ProjectSlug, ProjectCaseStudyCopy> = {
   "safe-geocoding": {
     slug: "safe-geocoding",
-    shortTitle: "SAFE Geocoding Pipeline",
-    title: "Localizzare indirizzi aziendali",
-    context: "Istituto Leibniz SAFE · Data engineering geospaziale",
+    shortTitle: "Geocoding Pipeline",
+    title: "Localizzare indirizzi",
+    context: "Leibniz Institute for Financial Research SAFE · Data engineering geospaziale",
     summary: "Presso SAFE lavoro alla preparazione di indirizzi aziendali per il geocoding e alla verifica dei dati di localizzazione. L’esempio mostrato qui è indipendente da quel lavoro: l’ho realizzato per questo portfolio, con indirizzi inventati.",
     problem: [
       "Un indirizzo aziendale può arrivare con spazi superflui, senza località o con un’unità mescolata al resto. Più di un luogo può corrispondergli, e quello sbagliato può sembrare altrettanto giusto.",

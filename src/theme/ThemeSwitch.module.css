@@ -1,0 +1,62 @@
+/* index.html draws the same switch before the app has started (.hero-prepaint-theme): their sizes belong together. */
+/* With its role in the selector it keeps its edge in a header that styles its buttons itself. */
+.switch[role="switch"] {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  padding: 1px;
+  border: 1px solid var(--control);
+  background: none;
+  cursor: pointer;
+}
+
+/* What answers a press reaches 44px around the small control. */
+.switch::before {
+  position: absolute;
+  inset: -0.6rem -0.2rem;
+  content: "";
+}
+
+.switch svg {
+  display: block;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.3rem;
+  overflow: visible;
+  border: 1px solid transparent;
+  fill: none;
+  stroke: var(--muted);
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+/* The one that is on stands in a frame and is filled. */
+.switch svg[data-on] {
+  border-color: var(--accent);
+  fill: rgb(var(--accent-rgb) / 0.28);
+  stroke: var(--accent);
+}
+
+.switch[role="switch"]:hover {
+  border-color: var(--ink);
+}
+
+.switch:hover svg:not([data-on]) {
+  stroke: var(--ink);
+}
+
+.switch:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .switch svg {
+    stroke: ButtonText;
+  }
+
+  .switch svg[data-on] {
+    border: 2px solid Highlight;
+    stroke: Highlight;
+  }
+}

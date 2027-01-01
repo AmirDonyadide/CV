@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { jobPeriods, studyPeriods, timeAxis, type Period } from "./experience.geometry";
 import type { ExperienceCopy, StudyId } from "./experience.types";
+import { Onward } from "./Onward";
 import styles from "./Experience.module.css";
 
 /** The jobs and the degrees on one time axis, to scale. The job being read is marked (useExperienceTimeline). */
@@ -17,18 +18,22 @@ export function ExperienceAxis({ copy }: { copy: ExperienceCopy }) {
       {(Object.keys(studyPeriods) as StudyId[]).map((id) => (
         <span key={id} className={styles.study} style={place(studyPeriods[id])}><b>{copy.studies[id]}</b></span>
       ))}
-      {copy.roles.map((role) => (
-        <span
-          key={role.id}
-          className={styles.job}
-          style={place(jobPeriods[role.id])}
-          data-job={role.id}
-          data-goes-on={jobPeriods[role.id].to ? undefined : ""}
-          data-experience-node={role.id}
-        >
-          <b>{role.axisLabel}</b>
-        </span>
-      ))}
+      {copy.roles.map((role) => {
+        const goesOn = jobPeriods[role.id].to === null;
+        return (
+          <span
+            key={role.id}
+            className={styles.job}
+            style={place(jobPeriods[role.id])}
+            data-job={role.id}
+            data-goes-on={goesOn ? "" : undefined}
+            data-experience-node={role.id}
+          >
+            {goesOn ? <Onward className={styles.onward} /> : null}
+            <b>{role.axisLabel}{goesOn ? <i>{copy.present}</i> : null}</b>
+          </span>
+        );
+      })}
     </div>
   );
 }

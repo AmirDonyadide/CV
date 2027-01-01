@@ -1,4 +1,5 @@
 import { leg, round, type SceneModel } from "../progress.ts";
+import { colourBetween } from "../scales.ts";
 
 // Scene 04. Two 7 x 7 grids of the same cells, Red and near infrared, and the
 // index computed from them cell by cell. The reflectance values are invented.
@@ -52,21 +53,17 @@ export const FOLLOWED = { column: 5, row: 1 } as const;
 export const followedCell = bandCells.find((cell) => cell.column === FOLLOWED.column && cell.row === FOLLOWED.row) as BandCell & { red: number; nir: number };
 export const followedIndex = (followedCell.nir - followedCell.red) / (followedCell.nir + followedCell.red);
 
-const channel = (from: number, to: number, t: number) => Math.round(from + (to - from) * Math.min(1, Math.max(0, t)));
-const blend = (from: readonly number[], to: readonly number[], t: number) =>
-  `rgb(${channel(from[0], to[0], t)} ${channel(from[1], to[1], t)} ${channel(from[2], to[2], t)})`;
-
 /** A band is drawn as brightness: darker for low reflectance, lighter for high. */
-export const bandColour = (value: number) => blend([22, 28, 32], [226, 232, 234], value / 0.56);
+export const bandColour = (value: number) => colourBetween("band-low", "band-high", value / 0.56);
 
 /**
  * The index scale, the same for the grid and for its legend: blue below zero,
  * a dull earth tone for low values, green for high ones.
  */
 export function indexColour(value: number): string {
-  if (value < 0) return blend([34, 58, 70], [69, 160, 205], -value / 0.5);
-  if (value < 0.25) return blend([58, 60, 58], [140, 132, 112], value / 0.25);
-  return blend([58, 104, 92], [102, 219, 196], (value - 0.25) / 0.6);
+  if (value < 0) return colourBetween("index-below", "index-below-end", -value / 0.5);
+  if (value < 0.25) return colourBetween("index-low", "index-low-end", value / 0.25);
+  return colourBetween("index-high", "index-high-end", (value - 0.25) / 0.6);
 }
 
 export const cellOrigin = (grid: 0 | 1 | 2, column: number, row: number) => ({

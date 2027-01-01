@@ -15,16 +15,20 @@ a page with every project, and flagship project case studies.
   takes the bridge. It is a schematic, invented place, runs backwards as it runs
   forwards, and shows its finished picture where nothing should move (reduced
   motion, saved data, very low windows).
-- “What I Build” follows one cell of an invented valley: from the relief to its
-  susceptibility class to a map on which any cell can be selected. The page tells
-  it while a part of the section is held; with reduced motion its three steps are
-  chosen with buttons.
+- “What I Build” inspects one cell of an invented hillside, always from straight above:
+  contour lines and grid come to lie on each other around it, four susceptibility classes
+  spread from it, and the view draws back to the whole map, on which any cell can be selected.
+  The page tells it while a part of the section is held; with reduced motion its three steps
+  are chosen with buttons.
+- A light and a dark theme for every page, drawing and map: graphite with cyan, and map paper
+  with ink and petrol. The switch in every header keeps a visitor's choice; until then the
+  page follows the system. The theme is set before the first paint, and a change moves nothing.
 - Scroll-driven Selected Work sequence with one illustrated example and a technical
-  summary each for the SAFE Geocoding Pipeline, FORECAST-sites and NL2MAP. The text of
+  summary each for the Geocoding Pipeline, FORECAST-sites and NL2MAP. The text of
   the project in view is held beside the stage while scroll plays its illustration.
-- One Projects page at `/projects/` with all nine projects: a list to scan, then each
-  project with its drawing. The first five lead on to their case studies; the
-  other four are shown by one example with step buttons, and their repository where it is
+- One Projects page at `/projects/`: a list to scan, then all nine projects as one sequence,
+  each with the same place and size. Five lead on to their case studies; the drawings of the other
+  four have step buttons, and their repository is linked where it is
   public. Selected Work ends with the way there, and its number comes from
   `src/data/projects.ts`. Old links to `#additional-work` lead to that place.
 - Dedicated case studies at `/projects/safe-geocoding`, `/projects/forecast-sites`,
@@ -112,8 +116,8 @@ a page with every project, and flagship project case studies.
   river, the bridge and the route. `HeroStage.tsx` renders the SVG once;
   `useHeroTimeline.ts` pins the hero and writes only the values that change.
 - `src/sections/WhatIBuild/` contains that story. `valley.geometry.ts` is the ground,
-  its cells, classes and lines, `valley.camera.ts` the story as a function of one
-  value, and `valley.paint.ts` paints a moment of it on a canvas. `useValleyStory.ts`
+  its cells, classes and lines, `valley.camera.ts` the story and its view as a function of one
+  value, and `valley.paint.ts` paints a moment of it on a canvas, with a palette for each theme. `useValleyStory.ts`
   reads that value from the scroll position, `ValleyMap.tsx` holds the map's controls.
 - `src/sections/SelectedWork/` contains the flagship homepage sequence.
 - `src/sections/ProjectCaseStudy/` contains localized, data-driven case-study pages,
@@ -186,7 +190,12 @@ a page with every project, and flagship project case studies.
 - `src/components/project-visuals/` (two JSON files), `scripts/data/` and
   `scripts/prepare-project-visuals.cjs` are retained source-derived material from
   the earlier project visuals. Nothing imports them and nothing publishes them.
-- `src/styles/global.css` contains shared tokens, fonts, and accessibility rules.
+- `src/styles/global.css` contains shared tokens, fonts, and accessibility rules. Every colour has a
+  name there with a value in each theme; a drawing with materials of its own keeps its palette in
+  its own stylesheet (`HeroStage.module.css`, `Scene.module.css`), and no other rule holds a colour.
+- `src/theme/` contains the theme: `theme.ts` keeps and applies it, `ThemeSwitch.tsx` is the switch in
+  the headers, and `useTheme.ts` tells it to a canvas. The first lines of `index.html` set it before
+  anything is painted.
 - `src/components/a11y/` contains the skip link and the note on links that open a
   new tab; `src/i18n/accessibility.test.ts` keeps names, contrast and those notes.
 - `assets/` contains local webfonts and the three downloadable CVs, which are published,

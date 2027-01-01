@@ -2,6 +2,7 @@ import { SkipLink } from "../../components/a11y/SkipLink";
 import { personName } from "../../data/person";
 import { coordinateMark } from "../../geometry/coordinateMark";
 import { localizedHref } from "../../i18n/routing";
+import { ThemeSwitch } from "../../theme/ThemeSwitch";
 import type { Locale } from "../Hero/hero.types";
 import styles from "./NotFound.module.css";
 
@@ -78,6 +79,7 @@ export function NotFound({ locale, onLocaleChange }: NotFoundProps) {
               </button>
             ))}
           </div>
+          <ThemeSwitch locale={locale} />
         </nav>
       </header>
 

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { NodeMask } from "../../geometry/NodeMask";
 import { point } from "../../geometry/geometry";
-import { journeyArc, journeyNodes, journeySegments, journeySize } from "./journey.geometry";
+import { LINE_LENGTH, journeyArc, journeyNodes, journeyRoute, journeySize } from "./journey.geometry";
 import styles from "./Journey.module.css";
 
 interface JourneyRouteProps {
@@ -20,23 +20,14 @@ export function JourneyRoute({ label }: JourneyRouteProps) {
     >
       <defs>
         <NodeMask id={maskId} nodes={Object.values(journeyNodes)} {...journeySize} />
-        <linearGradient id="journey-route-gradient" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#45bfe6" />
-          <stop offset="0.52" stopColor="#45bfe6" />
-          <stop offset="0.76" stopColor="#a5adb1" />
-          <stop offset="1" stopColor="#69747a" />
-        </linearGradient>
       </defs>
 
       <path className={styles.geographicArc} d={journeyArc} />
 
       <g mask={`url(#${maskId})`}>
-        {Object.entries(journeySegments).map(([id, d]) => (
-          <g key={id}>
-            <path className={styles.routeGuide} d={d} />
-            <path className={styles.routeProgress} data-journey-segment={id} d={d} />
-          </g>
-        ))}
+        {/* The same line twice: the way as it lies there, and the part of it that is travelled. */}
+        <path className={styles.routeBase} d={journeyRoute} />
+        <path className={styles.routeTravelled} data-journey-travelled d={journeyRoute} pathLength={LINE_LENGTH} />
         {Object.values(journeyNodes).map((node) => (
           <path
             key={node.point.x + ":" + node.point.y}

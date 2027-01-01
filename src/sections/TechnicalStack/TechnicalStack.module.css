@@ -1,6 +1,6 @@
 .section {
   padding: 0 var(--page-gutter) clamp(5rem, 8vw, 8rem);
-  background: var(--graphite);
+  background: var(--ground);
   border-top: 1px solid var(--hairline);
 }
 
@@ -21,7 +21,7 @@
 
 .sectionHeader p {
   margin: 1.25rem 0 0;
-  color: #a7aeb2;
+  color: var(--ink-4);
   font-size: 1rem;
   line-height: 1.55;
 }
@@ -64,7 +64,7 @@
 }
 
 .group strong {
-  color: var(--paper);
+  color: var(--ink);
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: clamp(1.0625rem, 1.3vw, 1.3rem);
   font-weight: 400;
@@ -73,7 +73,7 @@
 }
 
 .group li span {
-  color: #a7aeb2;
+  color: var(--ink-4);
   font-size: 0.875rem;
   line-height: 1.5;
 }

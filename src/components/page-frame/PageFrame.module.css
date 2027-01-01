@@ -11,11 +11,11 @@
   display: grid;
   width: 100%;
   min-height: 5rem;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
   align-items: center;
   gap: 2.5rem;
   padding: 0 var(--page-gutter);
-  border-bottom: 1px solid rgba(41, 49, 55, 0.78);
+  border-bottom: 1px solid var(--hairline);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: clamp(0.72rem, 0.82vw, 0.9rem);
   letter-spacing: 0.055em;
@@ -41,7 +41,7 @@
 }
 
 .primaryLinks a {
-  color: #c5cacc;
+  color: var(--ink-3);
 }
 
 .primaryLinks a:hover,
@@ -51,7 +51,7 @@
 
 .brand:hover,
 .brand:focus-visible {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .quickCv {
@@ -59,12 +59,14 @@
   min-height: 2.45rem;
   align-items: center;
   padding: 0 0.8rem;
-  border: 1px solid #3a454b;
+  border: 1px solid var(--rule);
 }
 
 .languagePicker {
   display: flex;
   justify-self: end;
+  /* The languages and the theme belong together: closer than the links before them. */
+  margin-right: -1.25rem;
 }
 
 .languagePicker button {
@@ -80,7 +82,7 @@
 
 .languagePicker button:hover,
 .languagePicker button:focus-visible {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .languagePicker button:focus-visible {
@@ -118,7 +120,7 @@
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  color: #bac1c4;
+  color: var(--ink-3);
   text-decoration: none;
 }
 
@@ -158,10 +160,18 @@
     min-height: 2.25rem;
   }
 
+  /* The languages and the theme stand in a row of their own under the links. */
   .languagePicker {
     position: absolute;
     top: 4.75rem;
-    right: calc(var(--page-gutter) - 0.42rem);
+    right: calc(var(--page-gutter) + 3.9rem);
+    margin-right: 0;
+  }
+
+  .themeSwitch {
+    position: absolute;
+    top: 4.95rem;
+    right: var(--page-gutter);
   }
 
   .footer {

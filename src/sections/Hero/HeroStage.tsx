@@ -45,26 +45,26 @@ export function HeroStage({ label, initialProgress }: HeroStageProps) {
       >
         <defs>
           <radialGradient id={`${id}globe`} cx=".34" cy=".2" r=".86">
-            <stop stopColor="#1e3640" />
-            <stop offset=".72" stopColor="#101b21" />
-            <stop offset="1" stopColor="#0b1014" />
+            <stop style={{ stopColor: "var(--globe-lit)" }} />
+            <stop offset=".72" style={{ stopColor: "var(--globe-half)" }} />
+            <stop offset="1" style={{ stopColor: "var(--globe-dark)" }} />
           </radialGradient>
           <linearGradient id={`${id}ground`} x1=".2" y1="0" x2=".8" y2="1">
-            <stop stopColor="#172d35" />
-            <stop offset="1" stopColor="#0f1f26" />
+            <stop style={{ stopColor: "var(--ground-lit)" }} />
+            <stop offset="1" style={{ stopColor: "var(--ground-dark)" }} />
           </linearGradient>
           <linearGradient id={`${id}rock`} x1=".25" y1="0" x2=".7" y2="1">
-            <stop stopColor="#4a7f8b" />
-            <stop offset=".45" stopColor="#28505b" />
-            <stop offset="1" stopColor="#152c34" />
+            <stop style={{ stopColor: "var(--rock-lit)" }} />
+            <stop offset=".45" style={{ stopColor: "var(--rock-half)" }} />
+            <stop offset="1" style={{ stopColor: "var(--rock-dark)" }} />
           </linearGradient>
           <radialGradient id={`${id}beam`} gradientUnits="userSpaceOnUse" cx="640" cy="190" r="330">
-            <stop stopColor="#45bfe6" stopOpacity=".08" />
-            <stop offset="1" stopColor="#45bfe6" stopOpacity=".42" />
+            <stop style={{ stopColor: "var(--accent)", stopOpacity: "var(--beam-near)" }} />
+            <stop offset="1" style={{ stopColor: "var(--accent)", stopOpacity: "var(--beam-far)" }} />
           </radialGradient>
           <linearGradient id={`${id}shade`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={BRIDGE.front * PLAN_FLAT} y2={(BRIDGE.front + SHADE) * PLAN_FLAT}>
-            <stop stopColor="#06141b" stopOpacity=".62" />
-            <stop offset="1" stopColor="#06141b" stopOpacity="0" />
+            <stop style={{ stopColor: "var(--shade)", stopOpacity: "var(--shade-strength)" }} />
+            <stop offset="1" style={{ stopColor: "var(--shade)", stopOpacity: 0 }} />
           </linearGradient>
           <clipPath id={`${id}land`}><path d={valley.land} /></clipPath>
         </defs>
@@ -182,7 +182,7 @@ export function HeroStage({ label, initialProgress }: HeroStageProps) {
           <circle className={styles.markerDot} r="5.6" />
           <circle className={styles.markerCore} r="2.3" />
         </g>
-        <g {...node("destination")}>
+        <g className={styles.destination} {...node("destination")}>
           <circle className={styles.halo} r="24" />
           <circle className={styles.arrival} {...node("arrival")} />
           <circle className={styles.markerRing} r="15" />

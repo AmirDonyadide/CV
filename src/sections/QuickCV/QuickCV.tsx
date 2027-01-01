@@ -10,6 +10,7 @@ import { experienceCopy } from "../Experience/experience.copy";
 import { heroCopy } from "../Hero/hero.copy";
 import type { Locale } from "../Hero/hero.types";
 import { journeyCopy } from "../Journey/journey.copy";
+import { ThemeSwitch } from "../../theme/ThemeSwitch";
 import { homepageProjects } from "../SelectedWork/selectedWork.copy";
 import { technicalStackCopy } from "../TechnicalStack/technicalStack.copy";
 import { quickCvCopy } from "./quickCv.copy";
@@ -53,6 +54,7 @@ export function QuickCV({ locale, onLocaleChange }: QuickCVProps) {
                 </button>
               ))}
             </div>
+            <ThemeSwitch locale={locale} />
             <a className={styles.downloadLink} href={cvHref(locale)} download>
               <span className={styles.downloadLabel}>
                 {ui.downloadCv}{" "}

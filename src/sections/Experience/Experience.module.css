@@ -2,7 +2,7 @@
   position: relative;
   overflow: clip;
   border-top: 1px solid var(--hairline);
-  background: var(--graphite);
+  background: var(--ground);
 }
 
 .sectionHeader {
@@ -64,8 +64,8 @@
   z-index: 1;
   width: 0.6rem;
   height: calc(var(--height) * 100%);
-  border: 1px solid #66727a;
-  background: var(--graphite);
+  border: 1px solid var(--control-quiet);
+  background: var(--ground);
 }
 
 .study {
@@ -75,17 +75,64 @@
 
 .job {
   left: 58%;
-  border-color: #a5adb1;
+  border-color: var(--ink-4);
   transition: background-color 280ms ease, border-color 280ms ease;
 }
 
-/* It goes on: its end is today and not a date, so it stays open. Its name stands below the line of the year that begins next. */
+/* It goes on: its end is today and not a date, so it stays open under a chevron that looks ahead (Onward.tsx).
+   The mark lies in the bar's own length, and over the line of a year where the bar reaches it. */
 .job[data-goes-on] {
+  z-index: 2;
+  border: 0;
+  background: none;
+}
+
+.job[data-goes-on]::before {
+  position: absolute;
+  inset: 0.875rem 0 0;
+  border: 1px solid var(--ink-4);
   border-top: 0;
+  background: var(--ground);
+  content: "";
+  transition: background-color 280ms ease, border-color 280ms ease;
+}
+
+.onward {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.6rem;
+  height: 0.875rem;
+  overflow: visible;
+  fill: var(--ground);
+  stroke: none;
+}
+
+/* The two sides of the bar go on up to the chevron. */
+.onward > :first-child {
+  stroke: var(--ink-4);
+}
+
+.onward > :last-child {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
 }
 
 .job[data-goes-on] b {
   top: 0.35rem;
+}
+
+/* What the open end stands for, in the words of the date line. */
+.job b > i {
+  display: block;
+  margin-top: 0.12rem;
+  color: var(--accent);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: var(--label-size);
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* Held at the same time as the post at IIP, and so drawn beside it. */
@@ -104,7 +151,7 @@
   top: -0.15rem;
   left: calc(100% + 0.6rem);
   padding-right: 0.4rem;
-  background: var(--graphite);
+  background: var(--ground);
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 450;
@@ -114,7 +161,7 @@
 }
 
 .job b {
-  color: #bcc3c6;
+  color: var(--ink-3);
 }
 
 .job[data-read] {
@@ -124,6 +171,21 @@
 
 .job[data-read] b {
   color: var(--accent);
+}
+
+.job[data-goes-on][data-read] {
+  background: none;
+}
+
+.job[data-goes-on][data-read]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.job[data-read] > .onward,
+.job[data-read] > .onward > :first-child {
+  fill: var(--accent);
+  stroke: var(--accent);
 }
 
 /* The column measures itself so a long German job title can be sized to it. */
@@ -148,12 +210,23 @@
   text-transform: uppercase;
 }
 
+/* The mark of the axis in the line of the date. */
+.goesOn {
+  width: 0.55rem;
+  height: 0.8rem;
+  margin: 0.05em -0.6em 0 0.12rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--lit-accent, var(--accent));
+  stroke-width: 1.4;
+}
+
 .story h3 {
   --title-size: clamp(2rem, 2.55vw, 3.25rem);
   overflow-wrap: anywhere;
   max-width: 22ch;
   margin: 0.75rem 0 0;
-  color: var(--lit-lead, var(--paper));
+  color: var(--lit-lead, var(--ink));
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: var(--title-size);
   font-weight: 410;
@@ -178,7 +251,7 @@
 .organization {
   max-width: 34rem;
   margin: 0.6rem 0 0;
-  color: var(--lit-strong, #c8ced1);
+  color: var(--lit-strong, var(--ink-3));
   font-size: clamp(1rem, 1.25vw, 1.25rem);
   line-height: 1.45;
 }
@@ -198,7 +271,7 @@
   margin: 1.35rem 0 0;
   padding: 0;
   list-style: none;
-  color: var(--lit-text, #aeb5b9);
+  color: var(--lit-text, var(--ink-4));
   line-height: 1.55;
 }
 
@@ -238,6 +311,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .job,
+  .job::before,
   .job b {
     transition: none;
   }

@@ -54,9 +54,9 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     projects: {
       "safe-geocoding": {
-        title: `SAFE Geocoding Case Study | ${personName}`,
-        description: "Preparing company addresses for geocoding and checking location data at the Leibniz Institute SAFE. With an independent example: one invented address, two possible towns.",
-        entityName: "SAFE Geocoding Pipeline",
+        title: `Geocoding Pipeline Case Study | ${personName}`,
+        description: "Preparing company addresses for geocoding and checking location data at the Leibniz Institute for Financial Research SAFE. With an independent example on invented data.",
+        entityName: "Geocoding Pipeline",
       },
       "forecast-sites": {
         title: `FORECAST-sites Case Study | ${personName}`,
@@ -107,9 +107,9 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     projects: {
       "safe-geocoding": {
-        title: `Fallstudie SAFE-Geokodierung | ${personName}`,
-        description: "Unternehmensadressen für die Geokodierung aufbereiten und Standortdaten prüfen, am Leibniz-Institut SAFE. Dazu ein unabhängiges Beispiel: eine erfundene Adresse, zwei mögliche Orte.",
-        entityName: "SAFE Geocoding Pipeline",
+        title: `Fallstudie Geocoding Pipeline | ${personName}`,
+        description: "Unternehmensadressen für die Geokodierung aufbereiten und Standortdaten prüfen, am Leibniz Institute for Financial Research SAFE. Dazu ein unabhängiges Beispiel mit erfundenen Daten.",
+        entityName: "Geocoding Pipeline",
       },
       "forecast-sites": {
         title: `Fallstudie FORECAST-sites | ${personName}`,
@@ -160,9 +160,9 @@ export const seoContent: Record<Locale, LocaleSeoContent> = {
     },
     projects: {
       "safe-geocoding": {
-        title: `Caso studio SAFE Geocoding | ${personName}`,
-        description: "Preparare indirizzi aziendali per il geocoding e verificare dati di localizzazione all’Istituto Leibniz SAFE. Con un esempio indipendente: un indirizzo inventato, due località possibili.",
-        entityName: "SAFE Geocoding Pipeline",
+        title: `Caso studio Geocoding Pipeline | ${personName}`,
+        description: "Preparare indirizzi aziendali per il geocoding e verificare dati di localizzazione al Leibniz Institute for Financial Research SAFE. Con un esempio indipendente su dati inventati.",
+        entityName: "Geocoding Pipeline",
       },
       "forecast-sites": {
         title: `Caso studio FORECAST-sites | ${personName}`,

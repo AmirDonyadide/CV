@@ -1,6 +1,6 @@
 .pageShell {
   min-height: 100vh;
-  background: var(--graphite);
+  background: var(--ground);
 }
 
 .article {
@@ -109,7 +109,7 @@
 .summary {
   max-width: 41rem;
   margin: 2rem 0 0;
-  color: #bdc4c7;
+  color: var(--ink-3);
   font-size: clamp(1rem, 1.32vw, 1.35rem);
   line-height: 1.55;
   letter-spacing: -0.018em;
@@ -129,7 +129,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  color: #dde2e4;
+  color: var(--ink-2);
   font-size: 0.875rem;
   text-decoration: none;
 }
@@ -149,7 +149,7 @@
 
 .textAction {
   min-height: 2.8rem;
-  border-bottom: 1px solid #4a555b;
+  border-bottom: 1px solid var(--rule);
 }
 
 .heroLinks a:hover,
@@ -215,14 +215,14 @@
   color: var(--muted);
 }
 
-/* Of the two examples held side by side, the one that is not in play recedes:
-   its drawing dims. Its text keeps its full contrast, so it can be read at any time. */
+/* Of the two examples held side by side, the one that is not in play recedes: its drawing loses its
+   colour and nothing of its contrast, so what is written in it can be read at any time. */
 .examplesGrid figure[data-scroll-bound] [data-scene-stage] {
-  transition: opacity 260ms ease;
+  transition: filter 260ms ease;
 }
 
 .examplesGrid:has(figure[data-scroll-current]) figure[data-scroll-bound]:not([data-scroll-current]) [data-scene-stage] {
-  opacity: 0.5;
+  filter: grayscale(1);
 }
 
 .caseBody {
@@ -231,7 +231,7 @@
 
 .sectionTitle {
   margin: 0;
-  color: #e8ebec;
+  color: var(--ink-2);
   font-size: clamp(0.8rem, 0.95vw, 1rem);
   font-weight: 510;
 }
@@ -265,7 +265,7 @@
 .findingStatement {
   max-width: 24ch;
   margin: 0;
-  color: var(--paper);
+  color: var(--ink);
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: clamp(1.75rem, 3.1vw, 3.25rem);
   font-weight: 380;
@@ -277,7 +277,7 @@
 /* The study's own question: the largest words on the page after its title. */
 .findingStatement:has(+ .findingQuestion) {
   max-width: none;
-  color: #bcc3c6;
+  color: var(--ink-3);
   font-size: clamp(1.1rem, 1.5vw, 1.5rem);
   letter-spacing: -0.015em;
 }
@@ -313,14 +313,14 @@
 
 .findingCounts dt,
 .findingSplit dt {
-  color: #a7aeb2;
+  color: var(--ink-4);
   font-size: 0.75rem;
 }
 
 .findingCounts dd,
 .findingSplit dd {
   margin: 0;
-  color: var(--paper);
+  color: var(--ink);
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: clamp(1.25rem, 1.6vw, 1.6rem);
   font-weight: 400;
@@ -371,7 +371,7 @@
 }
 
 .findingSplit > div + div::before {
-  border: 1px dashed #7c888e;
+  border: 1px dashed var(--control);
   background: none;
 }
 
@@ -382,7 +382,7 @@
 .findingNote {
   max-width: 54ch;
   margin: clamp(1.4rem, 2vw, 2rem) 0 0;
-  color: #a7aeb2;
+  color: var(--ink-4);
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -393,7 +393,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: #bdc4c7;
+  color: var(--ink-3);
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -421,7 +421,7 @@
 
 .prose p,
 .examplesHeading > p {
-  color: #aeb6ba;
+  color: var(--ink-4);
   font-size: clamp(1rem, 1.15vw, 1.125rem);
   line-height: 1.7;
 }
@@ -441,7 +441,7 @@
 .stack p {
   max-width: 50ch;
   margin: 0.9rem 0 0;
-  color: #d5dadc;
+  color: var(--ink-2);
   font-size: 1rem;
   line-height: 1.65;
 }
@@ -459,7 +459,7 @@
 
 .dataList dd {
   margin: 0.45rem 0 0;
-  color: #c1c7ca;
+  color: var(--ink-3);
   font-size: 0.9375rem;
   line-height: 1.65;
 }
@@ -480,7 +480,7 @@
 }
 
 .methodList li + li {
-  border-top: 1px solid rgba(41, 49, 55, 0.84);
+  border-top: 1px solid var(--hairline);
 }
 
 .methodList li > span {
@@ -491,7 +491,7 @@
 
 .methodList h3 {
   margin: 0;
-  color: #e0e4e5;
+  color: var(--ink-2);
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: 1.05rem;
   font-weight: 450;
@@ -501,7 +501,7 @@
 .methodList p {
   max-width: 46rem;
   margin: 0;
-  color: #aeb6ba;
+  color: var(--ink-4);
   font-size: 0.9375rem;
   line-height: 1.65;
 }
@@ -536,7 +536,7 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.55rem;
-  color: #d5dadc;
+  color: var(--ink-2);
   font-size: 0.9375rem;
   line-height: 1.35;
   text-decoration: none;
@@ -616,7 +616,7 @@
 .linksSection > div > a {
   width: min(100%, 20rem);
   min-height: 3rem;
-  border-bottom: 1px solid #3b464c;
+  border-bottom: 1px solid var(--rule);
 }
 
 .nextProject {

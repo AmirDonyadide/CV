@@ -1,7 +1,7 @@
 .page {
   position: relative;
   min-height: 100vh;
-  background: var(--graphite);
+  background: var(--ground);
 }
 
 .main {
@@ -10,7 +10,7 @@
 
 /* The two columns of the page: the drawing and its text stand in them as they do in Selected Work. */
 .heading,
-.flagship {
+.project {
   display: grid;
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
   column-gap: clamp(3.25rem, 6vw, 7rem);
@@ -36,14 +36,14 @@
 .heading p {
   max-width: 46ch;
   margin: 0;
-  color: #bcc3c6;
+  color: var(--ink-3);
   font-size: clamp(0.95rem, 1.1vw, 1.08rem);
   line-height: 1.6;
 }
 
 /* All projects at a glance. A row leads to its project further down. */
 .index ol {
-  margin: 0 0 clamp(4.5rem, 10vh, 6.5rem);
+  margin: 0 0 clamp(2.75rem, 6vh, 4rem);
   padding: 0;
   border-top: 1px solid var(--hairline);
   list-style: none;
@@ -57,13 +57,13 @@
   gap: 0.15rem 2rem;
   padding: 0.72rem 0;
   border-bottom: 1px solid var(--hairline);
-  color: #a7aeb2;
+  color: var(--ink-4);
   font-size: 0.9375rem;
   line-height: 1.45;
 }
 
 .index a {
-  color: var(--paper);
+  color: var(--ink);
   font-family: "Geologica", "Helvetica Neue", sans-serif;
   font-size: clamp(1.15rem, 1.5vw, 1.45rem);
   font-weight: 400;
@@ -91,7 +91,7 @@
 .index svg {
   --icon-size: 1rem;
   align-self: center;
-  color: #56636a;
+  color: var(--control-quiet);
   transition: color 160ms ease;
 }
 
@@ -105,51 +105,54 @@
   color: var(--accent);
 }
 
-.flagship,
-.further {
+/* One continuous sequence: nine projects of one size, each under the rule that ends the one before. */
+.project {
+  grid-template-areas: "figure head" "figure body";
   scroll-margin-top: 3rem;
+  padding: clamp(2.75rem, 6vh, 4rem) 0 clamp(3.25rem, 7vh, 4.75rem);
+  border-top: 1px solid var(--hairline);
 }
 
-.flagship {
-  grid-template-areas: "figure head" "figure body";
-  padding-bottom: clamp(4.5rem, 10vh, 6.5rem);
+/* The list over it already ends with a rule. */
+.index + .project {
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* The text is as high as it is, and stands in the middle beside its drawing. */
-.flagshipHead {
+.projectHead {
   grid-area: head;
   align-self: end;
   /* The title is sized from its column, so a long German word stays whole. */
   container-type: inline-size;
 }
 
-.flagshipBody {
+.projectBody {
   grid-area: body;
   align-self: start;
 }
 
-.flagshipFigure {
+.projectFigure {
   grid-area: figure;
   align-self: center;
   min-width: 0;
 }
 
-.shortTitle,
-.kind,
+.label,
+.context,
 .note {
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.shortTitle {
+.label {
   margin: 0 0 0.72rem;
   color: var(--accent);
   font-size: 0.82rem;
 }
 
-.flagship h2,
-.further h3 {
+.project h2 {
   overflow-wrap: anywhere;
   margin: 0;
   font-family: "Geologica", "Helvetica Neue", sans-serif;
@@ -159,31 +162,18 @@
   text-wrap: balance;
 }
 
-.flagship h2 {
+.project h2 {
   --title-size: clamp(1.9rem, 2.75vw, 3.1rem);
   font-size: var(--title-size);
 }
 
 @supports (font-size: 1cqi) {
-  .flagship h2:lang(de) {
+  .project h2:lang(de) {
     font-size: min(var(--title-size), 11.2cqi);
   }
 }
 
-.otherProjects {
-  margin: 0 0 clamp(1.75rem, 3vw, 2.5rem);
-  font-family: "Geologica", "Helvetica Neue", sans-serif;
-  font-size: clamp(1.9rem, 3.4vw, 3.6rem);
-  font-weight: 410;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-}
-
-.further h3 {
-  font-size: clamp(1.6rem, 2.1vw, 2.3rem);
-}
-
-.kind {
+.context {
   margin: 0.95rem 0 0;
   color: var(--muted);
   font-size: var(--label-size);
@@ -193,7 +183,7 @@
 .description {
   max-width: 56ch;
   margin: 1.35rem 0 0;
-  color: #bcc3c6;
+  color: var(--ink-3);
   font-size: clamp(0.95rem, 1.1vw, 1.05rem);
   line-height: 1.6;
 }
@@ -211,7 +201,7 @@
 
 .tools li:not(:last-child)::after {
   margin: 0 0.5rem;
-  color: #56636a;
+  color: var(--control-quiet);
   content: "·";
   /* A separator for the eye: with an empty alternative it is not read out between the words. */
   content: "·" / "";
@@ -246,8 +236,8 @@
 }
 
 .outsideLink {
-  border-bottom: 1px solid #566066;
-  color: #dfe4e6;
+  border-bottom: 1px solid var(--control-quiet);
+  color: var(--ink-2);
 }
 
 .links a:hover,
@@ -256,7 +246,7 @@
 }
 
 .caseStudyLink:hover {
-  background: rgb(69 191 230 / 0.08);
+  background: rgb(var(--accent-rgb) / 0.08);
 }
 
 .note {
@@ -268,28 +258,10 @@
   font-size: var(--label-size);
 }
 
-/* Two beside each other. Their texts share one row and their drawings the next, so the drawings begin on one line. */
-.furtherProjects {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(3.25rem, 6vw, 7rem);
-}
-
-.further {
-  display: grid;
-  grid-row: span 2;
-  grid-template-rows: auto auto;
-  grid-template-rows: subgrid;
-  gap: 2.25rem;
-  min-width: 0;
-  padding: clamp(2rem, 4vh, 2.75rem) 0 clamp(3.5rem, 7vh, 5rem);
-  border-top: 1px solid var(--hairline);
-}
-
 /* The width from which Selected Work on the homepage mounts its stage as well (layoutMode.ts). */
 @media (max-width: 68.74875em) {
   .heading,
-  .flagship {
+  .project {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -298,32 +270,21 @@
   }
 
   /* The project is named before its drawing, so the drawing is never seen without context. */
-  .flagship {
+  .project {
     grid-template-areas: "head" "figure" "body";
     padding: clamp(2rem, 4vh, 2.75rem) 0 3.5rem;
-    border-top: 1px solid var(--hairline);
   }
 
-  .flagshipFigure {
+  .projectFigure {
     margin-top: 1.75rem;
   }
 
   .index ol {
-    margin-bottom: 4rem;
+    margin-bottom: 2.5rem;
   }
 }
 
 @media (max-width: 53.18625em) {
-  .furtherProjects {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .further {
-    grid-row: auto;
-    grid-template-rows: auto auto;
-    padding-bottom: 3.5rem;
-  }
-
   .index li {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) 1rem;
   }
@@ -352,7 +313,7 @@
     grid-column: 2;
   }
 
-  .flagship h2 {
+  .project h2 {
     --title-size: clamp(1.8rem, 8vw, 2.6rem);
   }
 }

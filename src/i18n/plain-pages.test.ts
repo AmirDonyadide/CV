@@ -69,6 +69,9 @@ test("the plain list of projects has all of them, each under the id the designed
     // The homepage leads there, also from the place its second section of projects had.
     const home = plainPage(locale, "/");
     assert.match(home, new RegExp(`<p id="additional-work"><strong><a href="${localizedPath("/projects", locale)}">[^<]*\\b${projectIds.length}\\b`));
+    // One collection: one heading for the page and one of the same level for each project, and none between them.
+    const index = plainPage(locale, "/projects");
+    assert.deepEqual([all(index, /<h1>([^<]+)<\/h1>/g).length, all(index, /<h2>([^<]+)<\/h2>/g).length, all(index, /<h3>([^<]+)<\/h3>/g).length], [1, projectIds.length, 0]);
     const list = JSON.stringify(structuredDataForRoute(locale, "/projects"));
     assert.equal(list.match(/"@type":"ListItem"/g)?.length, projectIds.length);
   }

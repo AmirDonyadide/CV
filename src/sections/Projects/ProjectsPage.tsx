@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { newTabLabels } from "../../components/a11y/a11y.copy";
 import { SkipLink } from "../../components/a11y/SkipLink";
 import { Icon } from "../../components/icons/Icon";
@@ -67,72 +67,82 @@ function CaseStudyLinks({ project, locale }: { project: FlagshipProject; locale:
   );
 }
 
-/** The drawing of a project with a case study. It plays while it crosses the window, as on the homepage. */
-function PassingPreview({ project, locale }: { project: FlagshipProject; locale: Locale }) {
+interface ProjectProps {
+  id: string;
+  /** Over the title: the project's short name, or what kind of project it is where the title is its name. */
+  label: string;
+  title: string;
+  /** Where it was done. */
+  context?: string;
+  description: string;
+  tools: readonly string[];
+  toolsLabel: string;
+  /** The way on: a case study, a repository, or a word on why there is neither. */
+  links: ReactNode;
+  drawing: ReactNode;
+}
+
+/** One project. All of them have the same place, the same size and the same parts; only their texts are as long as they are. */
+function Project({ id, label, title, context, description, tools, toolsLabel, links, drawing }: ProjectProps) {
+  return (
+    <article id={id} className={styles.project} aria-labelledby={`${id}-title`} tabIndex={-1}>
+      <header className={styles.projectHead}>
+        <p className={styles.label}>{label}</p>
+        <h2 id={`${id}-title`}>{title}</h2>
+        {context ? <p className={styles.context}>{context}</p> : null}
+      </header>
+      <div className={styles.projectFigure}>{drawing}</div>
+      <div className={styles.projectBody}>
+        <p className={styles.description}>{description}</p>
+        <Tools names={tools} label={toolsLabel} />
+        {links}
+      </div>
+    </article>
+  );
+}
+
+/** A project with a case study. Its drawing plays while it crosses the window, as on the homepage. */
+function CaseStudyProject({ project, locale }: { project: FlagshipProject; locale: Locale }) {
   const scene = projectPreviews[project.slug];
   return (
-    <SceneScrollTrack scenes={[scene]} kind="pass">
-      <ScenePreview id={scene} locale={locale} heading="p" />
-    </SceneScrollTrack>
+    <Project
+      id={project.slug}
+      label={project.shortTitle}
+      title={project.title}
+      context={project.context}
+      description={project.summary}
+      tools={project.technologies}
+      toolsLabel={project.technologiesLabel ?? additionalWorkCopy[locale].technologiesLabel}
+      links={<CaseStudyLinks project={project} locale={locale} />}
+      drawing={(
+        <SceneScrollTrack scenes={[scene]} kind="pass">
+          <ScenePreview id={scene} locale={locale} heading="p" />
+        </SceneScrollTrack>
+      )}
+    />
   );
 }
 
-/** A project that the homepage shows as well, over the whole width. */
-function Flagship({ project, locale }: { project: FlagshipProject; locale: Locale }) {
-  return (
-    <article id={project.slug} className={styles.flagship} aria-labelledby={`${project.slug}-title`} tabIndex={-1}>
-      <header className={styles.flagshipHead}>
-        <p className={styles.shortTitle}>{project.shortTitle}</p>
-        <h2 id={`${project.slug}-title`}>{project.title}</h2>
-        <p className={styles.kind}>{project.context}</p>
-      </header>
-      <div className={styles.flagshipFigure}>
-        <PassingPreview project={project} locale={locale} />
-      </div>
-      <div className={styles.flagshipBody}>
-        <p className={styles.description}>{project.summary}</p>
-        <Tools names={project.technologies} label={project.technologiesLabel ?? additionalWorkCopy[locale].technologiesLabel} />
-        <CaseStudyLinks project={project} locale={locale} />
-      </div>
-    </article>
-  );
-}
-
-/** Another project with a case study: half as wide, one of two beside each other. */
-function OtherCaseStudy({ project, locale }: { project: FlagshipProject; locale: Locale }) {
-  return (
-    <article id={project.slug} className={styles.further} aria-labelledby={`${project.slug}-title`} tabIndex={-1}>
-      <div className={styles.furtherText}>
-        <p className={styles.shortTitle}>{project.shortTitle}</p>
-        <h3 id={`${project.slug}-title`}>{project.title}</h3>
-        <p className={styles.kind}>{project.context}</p>
-        <p className={styles.description}>{project.summary}</p>
-        <Tools names={project.technologies} label={additionalWorkCopy[locale].technologiesLabel} />
-        <CaseStudyLinks project={project} locale={locale} />
-      </div>
-      <PassingPreview project={project} locale={locale} />
-    </article>
-  );
-}
-
-/** A project that is shown by one example. */
-function Further({ project, locale }: { project: AdditionalProject; locale: Locale }) {
+/** A project that is shown by one example, whose steps are chosen here. */
+function ExampleProject({ project, locale }: { project: AdditionalProject; locale: Locale }) {
   const { openProject, technologiesLabel } = additionalWorkCopy[locale];
   return (
-    <article id={project.id} className={styles.further} aria-labelledby={`${project.id}-title`} tabIndex={-1}>
-      <div className={styles.furtherText}>
-        <h3 id={`${project.id}-title`}>{project.title}</h3>
-        <p className={styles.kind}>{project.type}</p>
-        <p className={styles.description}>{project.description}</p>
-        <Tools names={project.technologies} label={technologiesLabel} />
+    <Project
+      id={project.id}
+      label={project.type}
+      title={project.title}
+      description={project.description}
+      tools={project.technologies}
+      toolsLabel={technologiesLabel}
+      links={(
         <div className={styles.links}>
           {project.href
             ? <OutsideLink href={project.href} label={openProject} project={project.title} locale={locale} />
             : <p className={styles.note}>{project.context}</p>}
         </div>
-      </div>
-      <SceneExample id={additionalScenes[project.id]} locale={locale} heading="h4" />
-    </article>
+      )}
+      drawing={<SceneExample id={additionalScenes[project.id]} locale={locale} heading="h3" />}
+    />
   );
 }
 
@@ -175,17 +185,10 @@ export function ProjectsPage({ locale, onLocaleChange }: ProjectsPageProps) {
           </ol>
         </nav>
 
-        {caseStudies.slice(0, homeProjects.length).map((project) => <Flagship key={project.slug} project={project} locale={locale} />)}
-
-        <section aria-labelledby="other-projects-title">
-          <h2 id="other-projects-title" className={styles.otherProjects}>{copy.otherProjects}</h2>
-          <div className={styles.furtherProjects}>
-            {caseStudies.slice(homeProjects.length).map((project) => <OtherCaseStudy key={project.slug} project={project} locale={locale} />)}
-            <SceneStartContext value={atResult}>
-              {further.map((project) => <Further key={project.id} project={project} locale={locale} />)}
-            </SceneStartContext>
-          </div>
-        </section>
+        {caseStudies.map((project) => <CaseStudyProject key={project.slug} project={project} locale={locale} />)}
+        <SceneStartContext value={atResult}>
+          {further.map((project) => <ExampleProject key={project.id} project={project} locale={locale} />)}
+        </SceneStartContext>
       </main>
 
       <PageFooter locale={locale} back={{ href: "/", label: copy.backHome }} />

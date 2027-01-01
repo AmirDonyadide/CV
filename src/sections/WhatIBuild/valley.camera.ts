@@ -1,112 +1,114 @@
-import { BLOCK_BASE, CELL, GROUND, SUMMIT, cellCentre, heightAt, type Cell } from "./valley.geometry.ts";
+import type { XY } from "../../geometry/polygon.ts";
+import { CELL, GROUND, cellCentre, type Cell } from "./valley.geometry.ts";
 
-// The story of the valley as a function of one value from 0 to 1, and the camera that looks at it.
+// The story of the map as a function of one value from 0 to 1, and the view it is seen in.
 //
-// The camera is a real one, only without perspective: it looks at the ground from the south-east at a low
-// angle, then climbs until it looks straight down and turns until north is up. Seen from there heights no
-// longer show, so the relief becomes a map by itself, and a cell never leaves its place on the ground.
+// The ground is always seen from straight above, with north up. The story begins close to one cell: the layers
+// come to lie on each other around it, the classes spread from it, and then the view draws back until the whole
+// map is in the picture. So a point of the picture is a point of the ground at every moment.
 
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const ease = (value: number) => value * value * (3 - 2 * value);
 const between = (from: number, to: number, value: number) => ease(clamp((value - from) / (to - from)));
 
-/** Shares of the story: where the classes start to spread and have covered the ground, and where the camera moves and arrives. */
-export const SPREAD = { from: 0.06, to: 0.42 } as const;
-export const CLIMB = { from: 0.49, to: 0.83 } as const;
+/** Shares of the story: where the layers come to lie on each other, where the classes spread, and where the view draws back. */
+export const ALIGN = { from: 0, to: 0.15 } as const;
+export const SPREAD = { from: 0.21, to: 0.49 } as const;
+export const ZOOM = { from: 0.55, to: 0.86 } as const;
 
 /** The three steps: what each one shows when it has arrived, as a place in the story. */
-export const STEP_STOPS = [0, 0.45, 1] as const;
-/** Where the second and the third step begin: with the first classes, and half way up to the map. */
-const STEP_STARTS = [0.1, 0.67] as const;
+export const STEP_STOPS = [0.17, 0.52, 1] as const;
+/** Where the second and the third step begin: with the first classes, and half way out to the map. */
+const STEP_STARTS = [0.2, 0.69] as const;
 export type StepIndex = 0 | 1 | 2;
 export const stepAt = (progress: number): StepIndex => (progress < STEP_STARTS[0] ? 0 : progress < STEP_STARTS[1] ? 1 : 2);
 /** How far a step has been played, for the line over its text. */
 export function stepShare(progress: number, step: StepIndex): number {
-  const [from, to] = [[0, STEP_STARTS[0]], STEP_STARTS, [STEP_STARTS[1], CLIMB.to]][step];
+  const [from, to] = [[0, STEP_STARTS[0]], STEP_STARTS, [STEP_STARTS[1], ZOOM.to]][step];
   return clamp((progress - from) / (to - from));
 }
-/** From here on the valley is a map: a point of the picture is a point of the ground. */
-export const isMap = (progress: number) => progress >= CLIMB.to;
+/** From here on the whole map is in the picture, and its cells can be chosen. */
+export const isMap = (progress: number) => progress >= ZOOM.to;
 
-/** The angle by which the ground is turned, and the angle from which it is seen: a quarter turn is straight from above. */
-const TURN = 0.56;
-const LOW = 0.56;
+/** How far a layer still lies beside its place, in cells: 1 when the story starts and 0 once the layers are aligned. */
+export const layerOffset = (progress: number) => 1 - between(ALIGN.from, ALIGN.to, progress);
+
+/** Pixels kept free around the map: at the top and on the left stand the numbers of its columns and rows. */
+export const MARGIN = { top: 18, right: 1, bottom: 1, left: 25 } as const;
+
+interface Frame { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 
 export interface View {
-  /** Position on the page of a point of the ground. */
-  readonly x: (x: number, y: number) => number;
-  readonly y: (x: number, y: number, z: number) => number;
   /** Pixels per unit of the ground. */
   readonly scale: number;
-  /** Where the middle of the ground stands on the page. */
-  readonly middle: number;
-  /** How much of a height still shows: 0 on the map. */
-  readonly rise: number;
-  /** Share of the way from the relief to the map. */
-  readonly flat: number;
-  /** The way from a point of the ground to the viewer: one step along the ground, and how far the line of sight climbs on it. */
-  readonly toViewer: { readonly x: number; readonly y: number; readonly climb: number };
+  /** Position on the page of a point of the ground. */
+  readonly x: (x: number) => number;
+  readonly y: (y: number) => number;
+  /** The part of the picture the map fills. */
+  readonly frame: Frame;
+  /** Share of the way from the first view to the whole map. */
+  readonly out: number;
 }
 
-/** Points that can stand out furthest above the middle of the picture: the two far corners of the ground and the summit. */
-const FAR_POINTS = [
-  [-GROUND.halfWidth, -GROUND.halfDepth, heightAt(-GROUND.halfWidth, -GROUND.halfDepth)],
-  [GROUND.halfWidth, -GROUND.halfDepth, heightAt(GROUND.halfWidth, -GROUND.halfDepth)],
-  [...SUMMIT.place, SUMMIT.height],
-] as const;
-/** The greatest of a few lengths, without the kink where one takes over from another. */
-const greatest = (...lengths: number[]) => lengths.reduce((sum, length) => sum + Math.max(0, length) ** 36, 0) ** (1 / 36);
+/** Pixels a cell measures in the first view: large enough to see the lines that run through it, with a few cells around it. */
+const closeCell = (width: number, height: number) => Math.min(clamp(width / 13, 38, 72), height / 4.6);
 
-/**
- * The camera at a moment of the story, for a picture of `width` by `height` pixels with `margin` left free
- * around the ground. It always holds the whole valley: on its way up it draws back a little and comes closer again.
- */
-export function viewAt(progress: number, width: number, height: number, margin = 1): View {
-  const flat = between(CLIMB.from, CLIMB.to, progress);
-  const [turn, tilt] = [TURN * (1 - flat), LOW + (Math.PI / 2 - LOW) * flat];
-  const [across, down, look] = [Math.cos(turn), Math.sin(turn), Math.sin(tilt)];
-  const rise = flat === 1 ? 0 : Math.cos(tilt);
+/** The view at a moment of the story, in a picture of `width` by `height` pixels, around the marked cell. */
+export function viewAt(progress: number, width: number, height: number, cell: Cell): View {
+  const area: Frame = { left: MARGIN.left, top: MARGIN.top, right: width - MARGIN.right, bottom: height - MARGIN.bottom };
+  const middle: XY = [(area.left + area.right) / 2, (area.top + area.bottom) / 2];
+  const [cellX, cellY] = cellCentre(cell);
+  const whole = Math.min((area.right - area.left) / (2 * GROUND.halfWidth), (area.bottom - area.top) / (2 * GROUND.halfDepth));
+  const close = Math.max(closeCell(width, height) / CELL, whole);
 
-  // The space the ground takes up per unit of scale: to either side, and above and below its middle.
-  const side = GROUND.halfWidth * across + GROUND.halfDepth * down;
-  const above = greatest(...FAR_POINTS.map(([x, y, z]) => z * rise - (down * x + across * y) * look));
-  const below = (GROUND.halfWidth * down + GROUND.halfDepth * across) * look - BLOCK_BASE * rise;
-  const scale = 1 / greatest((2 * side) / (width - 2 * margin), (above + below) / (height - 2 * margin));
-  const middle = height / 2 + ((above - below) / 2) * scale;
+  // The cell starts in the middle, a little low because its label stands over it, and never so far that the ground ends inside the picture.
+  const start = (at: number, wanted: number, half: number, low: number, high: number) => clamp(wanted, high - (half - at) * close, low + (half + at) * close);
+  const from: XY = [
+    start(cellX, middle[0], GROUND.halfWidth, area.left, area.right),
+    start(cellY, middle[1] + (area.bottom - area.top) * 0.08, GROUND.halfDepth, area.top, area.bottom),
+  ];
+  const to: XY = [middle[0] + cellX * whole, middle[1] + cellY * whole];
+
+  const out = between(ZOOM.from, ZOOM.to, progress);
+  // Each step of the way out makes the ground smaller by the same factor. The cell moves along with the scale: seen
+  // from the page the ground then grows and shrinks around one fixed point, and its edges come in from outside.
+  const scale = out === 1 ? whole : close ** (1 - out) * whole ** out;
+  const near = close === whole ? 0 : (scale - whole) / (close - whole);
+  const at: XY = [to[0] + (from[0] - to[0]) * near, to[1] + (from[1] - to[1]) * near];
+  const x = (value: number) => at[0] + (value - cellX) * scale;
+  const y = (value: number) => at[1] + (value - cellY) * scale;
   return {
-    x: (x, y) => width / 2 + (across * x - down * y) * scale,
-    y: (x, y, z) => middle + ((down * x + across * y) * look - z * rise) * scale,
     scale,
-    middle,
-    rise,
-    flat,
-    toViewer: { x: down, y: across, climb: rise === 0 ? Infinity : look / rise },
+    x,
+    y,
+    out,
+    frame: {
+      left: Math.max(area.left, x(-GROUND.halfWidth)), top: Math.max(area.top, y(-GROUND.halfDepth)),
+      right: Math.min(area.right, x(GROUND.halfWidth)), bottom: Math.min(area.bottom, y(GROUND.halfDepth)),
+    },
   };
 }
 
-/** Whether a hill stands between a cell and the viewer. */
-export function isHidden({ toViewer }: View, cell: Cell): boolean {
-  const [x, y, z] = cellCentre(cell);
-  if (toViewer.climb === Infinity) return false;
-  // Past the summit's height nothing can be in the way any more.
-  for (let way = CELL; z + way * toViewer.climb < SUMMIT.height; way += CELL / 2) {
-    const [towardsX, towardsY] = [x + toViewer.x * way, y + toViewer.y * way];
-    if (towardsX > GROUND.halfWidth || towardsY > GROUND.halfDepth) return false;
-    if (heightAt(towardsX, towardsY) > z + way * toViewer.climb + CELL * 0.08) return true;
-  }
-  return false;
+/** Where the middle of a cell stands in the picture. */
+export const middleOf = ({ x, y }: Pick<View, "x" | "y">, cell: Cell) => ({ x: x(cellCentre(cell)[0]), y: y(cellCentre(cell)[1]) });
+
+/** The point of the ground under a point of the picture: `viewAt` backwards. */
+export const groundAt = ({ scale, x, y }: View, pageX: number, pageY: number) => ({ x: (pageX - x(0)) / scale, y: (pageY - y(0)) / scale });
+
+/** Width of the edge of the spreading layer, in cells. */
+const FRONT = 1.6;
+/** Cells the layer has spread when the first view is full of it, and the share of its time that takes. The rest is covered out of sight. */
+const VISIBLE = { cells: 9.5, share: 0.8 } as const;
+/** How much of its class a cell shows, `distance` cells away from the marked one. */
+export function classShown(progress: number, distance: number): number {
+  const time = clamp((progress - SPREAD.from) / (SPREAD.to - SPREAD.from));
+  const farthest = Math.hypot((2 * GROUND.halfWidth) / CELL, (2 * GROUND.halfDepth) / CELL) + FRONT;
+  const reach = (time / VISIBLE.share) * VISIBLE.cells + farthest * ease(clamp((time - VISIBLE.share * 0.9) / (1 - VISIBLE.share * 0.9)));
+  return clamp((reach - distance) / FRONT);
 }
 
-/** The point of the ground under a point of the picture, once the valley is a map. */
-export const groundAt = ({ scale, middle }: View, width: number, pageX: number, pageY: number) => ({
-  x: (pageX - width / 2) / scale,
-  y: (pageY - middle) / scale,
-});
-
-/** Width of the edge of the spreading layer, as a share of the ground's length. */
-const FRONT = 0.1;
-/** How much of its class a cell shows at a distance from the followed cell, both as shares of the longest distance. */
-export function classShown(progress: number, distance: number): number {
-  const reach = between(SPREAD.from, SPREAD.to, progress) * (1 + FRONT);
-  return clamp((reach - distance) / FRONT);
+/** The scale bar: as many whole cells as make a length that can be read. */
+export function scaleBar({ scale }: View): { cells: number; width: number } {
+  const cells = [1, 2, 5, 10].find((count) => count * CELL * scale >= 52) ?? 10;
+  return { cells, width: cells * CELL * scale };
 }

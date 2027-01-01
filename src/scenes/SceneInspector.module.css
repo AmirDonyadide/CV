@@ -23,9 +23,9 @@
 .resume {
   min-height: 2.75rem;
   padding: 0 0.8rem;
-  border: 1px solid #5f6c73;
+  border: 1px solid var(--control-quiet);
   background: transparent;
-  color: #c4cbce;
+  color: var(--ink-3);
   cursor: pointer;
   font-size: 0.8125rem;
   transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
@@ -34,12 +34,12 @@
 .option:hover,
 .resume:hover:not(:disabled) {
   border-color: var(--muted);
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .option[aria-pressed="true"] {
   border-color: var(--accent);
-  background: rgb(69 191 230 / 0.09);
+  background: rgb(var(--accent-rgb) / 0.09);
   color: var(--accent);
 }
 
@@ -100,7 +100,7 @@
 
 .range output {
   min-width: 2.6rem;
-  color: #dfe4e6;
+  color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
 

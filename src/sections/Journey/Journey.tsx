@@ -1,4 +1,4 @@
-import { journeyNodes, journeySize } from "./journey.geometry";
+import { LINE_LENGTH, journeyNodes, journeySize } from "./journey.geometry";
 import { TimelineRail } from "../../geometry/TimelineRail";
 import { useRef, type CSSProperties } from "react";
 import type { Locale } from "../Hero/hero.types";
@@ -51,7 +51,7 @@ export function Journey({ locale }: JourneyProps) {
       </header>
 
       <div className={styles.routeStage} data-journey-stage>
-        <TimelineRail selector="[data-journey-entry]" accentSelector="[data-location=tehran], [data-location=milan]" terminalSelector="[data-location=bonn]" className={styles.mobileRail} />
+        <TimelineRail selector="[data-journey-entry]" accentSelector="[data-location=tehran], [data-location=milan]" terminalSelector="[data-location=bonn]" lineLength={LINE_LENGTH} className={styles.mobileRail} />
         <JourneyRoute label={copy.routeLabel} />
 
         {[tehran, milan].map((degree) => (

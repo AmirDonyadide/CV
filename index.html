@@ -5,8 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preload" href="/assets/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0b0d0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)" />
     <script>
       {
+        // The theme, before anything is painted: the visitor's own choice, or what their system prefers (see src/theme/theme.ts).
+        let theme = null;
+        try {
+          theme = window.localStorage.getItem("theme");
+        } catch {
+          // This browser keeps nothing for the site.
+        }
+        if (theme !== "light" && theme !== "dark") theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = theme === "light" ? "#f4f2ec" : "#0b0d0f";
         // 404.html is one file for every language: take the language from the path before the app mounts.
         const pathLocale = window.location.pathname.match(/^\/(de|it)(?:\/|$)/);
         if (pathLocale) document.documentElement.lang = pathLocale[1];
@@ -41,56 +53,60 @@
       }
     </script>
     <style>
-      html,body{margin:0;background:#0b0d0f;color:#f2f4f3}
+      html,body{margin:0;background:var(--ground);color:var(--ink)}
       .app-starts .plain[data-from-html]{display:none}
       .plain{box-sizing:border-box;max-width:46rem;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) 1.25rem 4rem;font-family:Manrope,"Helvetica Neue",Arial,sans-serif;line-height:1.6;overflow-wrap:break-word}
       .plain h1,.plain h2{font-family:Geologica,"Helvetica Neue",Arial,sans-serif;font-weight:420;line-height:1.15}
       .plain h1{margin:2.5rem 0 1rem;font-size:clamp(1.9rem,6vw,3.4rem);letter-spacing:.02em}
       .plain h2{margin:2.75rem 0 .75rem;font-size:1.5rem}
       .plain h3{margin:1.5rem 0 .25rem;font-size:1.05rem}
-      .plain :is(p,ul,ol){margin:.5rem 0;color:#a0a8ad}
+      .plain :is(p,ul,ol){margin:.5rem 0;color:var(--ink-4)}
       .plain :is(ul,ol){padding-left:1.25rem}
       .plain li{margin:.4rem 0}
-      .plain strong{color:#f2f4f3;font-weight:600}
-      .plain :is(a,button){color:#45bfe6}
+      .plain strong{color:var(--ink);font-weight:600}
+      .plain :is(a,button){color:var(--accent)}
       .plain nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
       .plain nav a{padding:.6rem 0}
-      .plain .plain-note{padding:.75rem 1rem;border:1px solid #737d83;color:#f2f4f3}
-      .plain-note button{padding:.6rem 1rem;border:1px solid #45bfe6;background:none;font:inherit;cursor:pointer}
+      .plain .plain-note{padding:.75rem 1rem;border:1px solid var(--control);color:var(--ink)}
+      .plain-note button{padding:.6rem 1rem;border:1px solid var(--accent);background:none;font:inherit;cursor:pointer}
     </style>
     <!-- prepaint -->
     <style>
       #hero-prepaint{display:none}
-      .hero-prepaint-enabled #hero-prepaint{position:fixed;inset:0;z-index:1000;display:block;overflow:hidden;background:#0b0d0f;color:#f2f4f3;font-family:Manrope,"Helvetica Neue",Arial,sans-serif;pointer-events:none}
+      .hero-prepaint-enabled #hero-prepaint{position:fixed;inset:0;z-index:1000;display:block;overflow:hidden;background:var(--ground);color:var(--ink);font-family:Manrope,"Helvetica Neue",Arial,sans-serif;pointer-events:none}
       .hero-prepaint-header{position:absolute;inset:0 0 auto;padding:clamp(1.35rem,2.7vw,2.9rem) clamp(1.35rem,3.2vw,3.35rem)}
       .hero-prepaint-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(2rem,4vw,5rem);min-height:2.2rem;font:clamp(.72rem,.82vw,.9rem)/1 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
-      .hero-prepaint-brand{color:#45bfe6;font-weight:650;letter-spacing:.14em}
+      .hero-prepaint-brand{color:var(--accent);font-weight:650;letter-spacing:.14em}
       .hero-prepaint-links,.hero-prepaint-tools{display:flex;align-items:center}
-      .hero-prepaint-links{gap:clamp(1.7rem,3.2vw,4.25rem);color:#c5cacc}
+      .hero-prepaint-links{gap:clamp(1.7rem,3.2vw,4.25rem);color:var(--ink-3)}
       .hero-prepaint-tools{gap:clamp(1rem,1.8vw,2rem)}
-      .hero-prepaint-languages{color:#8d969d;font-size:.6875rem}
-      .hero-prepaint-languages .hero-prepaint-active-language{color:#45bfe6;text-decoration:underline 1px;text-underline-offset:.45em}
-      .hero-prepaint-skip{padding:1px 6px;color:#c5cacc;line-height:normal;letter-spacing:normal;text-transform:none}
-      .hero-prepaint-quick{padding-bottom:.55rem;border-bottom:1px solid #45bfe6;white-space:nowrap}
-      .hero-prepaint-menu{display:none;width:2.75rem;height:2.75rem;border:1px solid #293137;place-items:center}
-      .hero-prepaint-menu::before,.hero-prepaint-menu::after{position:absolute;width:1.25rem;height:1px;background:#f2f4f3;content:"";transform:translateY(-4px)}
+      .hero-prepaint-languages{color:var(--muted);font-size:.6875rem}
+      .hero-prepaint-languages .hero-prepaint-active-language{color:var(--accent);text-decoration:underline 1px;text-underline-offset:.45em}
+      .hero-prepaint-theme{display:inline-flex;flex:none;padding:1px;border:1px solid var(--control)}
+      .hero-prepaint-theme svg{display:block;box-sizing:border-box;width:1.5rem;height:1.5rem;padding:.3rem;overflow:visible;border:1px solid transparent;fill:none;stroke:var(--muted);stroke-linejoin:round;stroke-width:1.75}
+      [data-theme="light"] .hero-prepaint-theme svg:first-child,[data-theme="dark"] .hero-prepaint-theme svg:last-child{border-color:var(--accent);fill:rgb(var(--accent-rgb) / .28);stroke:var(--accent)}
+      .hero-prepaint-skip{padding:1px 6px;color:var(--ink-3);line-height:normal;letter-spacing:normal;text-transform:none}
+      .hero-prepaint-quick{padding-bottom:.55rem;border-bottom:1px solid var(--accent);white-space:nowrap}
+      .hero-prepaint-menu{display:none;width:2.75rem;height:2.75rem;border:1px solid var(--hairline);place-items:center}
+      .hero-prepaint-menu::before,.hero-prepaint-menu::after{position:absolute;width:1.25rem;height:1px;background:var(--ink);content:"";transform:translateY(-4px)}
       .hero-prepaint-menu::after{transform:translateY(4px)}
       .hero-prepaint-identity{position:absolute;bottom:clamp(3rem,7.4vh,4.75rem);left:clamp(1.5rem,3.4vw,3.5rem);width:min(48rem,65vw)}
       .hero-prepaint-name{max-width:11ch;margin:0;font:420 clamp(3.7rem,5.15vw,6.25rem)/.86 Geologica,"Helvetica Neue",sans-serif;letter-spacing:.035em;text-transform:uppercase}
       .hero-prepaint-name span{display:block}
-      .hero-prepaint-role{margin:clamp(1rem,2.2vh,1.5rem) 0 0;color:#abb2b6;font-size:clamp(1.05rem,1.42vw,1.65rem);font-weight:600;letter-spacing:-.025em}
-      .hero-prepaint-tagline{margin:clamp(1rem,3.4vh,2.15rem) 0 0;color:#8d969d;font:clamp(.88rem,.95vw,1.12rem) ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.01em}
+      .hero-prepaint-role{margin:clamp(1rem,2.2vh,1.5rem) 0 0;color:var(--ink-4);font-size:clamp(1.05rem,1.42vw,1.65rem);font-weight:600;letter-spacing:-.025em}
+      .hero-prepaint-tagline{margin:clamp(1rem,3.4vh,2.15rem) 0 0;color:var(--muted);font:clamp(.88rem,.95vw,1.12rem) ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.01em}
       .hero-prepaint-actions{display:flex;align-items:stretch;gap:1rem;margin-top:clamp(1.8rem,5.8vh,3.65rem)}
-      .hero-prepaint-action{display:flex;align-items:center;justify-content:space-between;gap:2.2rem;box-sizing:border-box;min-width:15.5rem;min-height:3.25rem;padding:.75rem 1.4rem;border:1px solid #737d83;color:#c4c9cc;font:.78rem ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.01em}
-      .hero-prepaint-action:first-child{border-color:#45bfe6;color:#45bfe6}
+      .hero-prepaint-action{display:flex;align-items:center;justify-content:space-between;gap:2.2rem;box-sizing:border-box;min-width:15.5rem;min-height:3.25rem;padding:.75rem 1.4rem;border:1px solid var(--control);color:var(--ink-3);font:.78rem ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.01em}
+      .hero-prepaint-action:first-child{border-color:var(--accent);color:var(--accent)}
       .hero-prepaint-action-label{display:grid;gap:.28rem;line-height:normal}
-      .hero-prepaint-action small{color:#8d969d;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase}
+      .hero-prepaint-action small{color:var(--muted);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase}
       .hero-prepaint-action svg{flex:none;width:1.25rem;height:1.25rem;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.25}
       .hero-prepaint-action path{vector-effect:non-scaling-stroke}
       .hero-prepaint-meta{position:absolute;right:clamp(1.5rem,3.4vw,3.5rem);bottom:clamp(2.25rem,5vh,4.1rem);display:flex;align-items:center;gap:.3rem;height:1.4em;margin-bottom:calc(3.25rem - 1.4em);white-space:nowrap;font:clamp(.6875rem,.72vw,.8rem)/1.4 ui-monospace,"SFMono-Regular","Cascadia Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
-      .hero-prepaint-meta strong{margin-right:.55rem;color:#45bfe6;font-weight:500}
+      .hero-prepaint-meta strong{margin-right:.55rem;color:var(--accent);font-weight:500}
       .hero-prepaint-meta i{width:1.3rem;height:2px;background:#48606a}
-      .hero-prepaint-meta strong+i{background:#45bfe6}
+      [data-theme="light"] .hero-prepaint-meta i{background:#a9b6ba}
+      .hero-prepaint-meta strong+i,[data-theme="light"] .hero-prepaint-meta strong+i{background:var(--accent)}
       .hero-prepaint-still :is(.hero-prepaint-meta,.hero-prepaint-skip){display:none}
       @media(max-width: 74.99875em){.hero-prepaint-identity{width:min(44rem,76vw)}}
       @media(max-width: 65.62375em){.hero-prepaint-nav{grid-template-columns:1fr auto}.hero-prepaint-links,.hero-prepaint-languages,.hero-prepaint-skip{display:none}.hero-prepaint-menu{position:relative;display:grid}}
@@ -110,7 +126,6 @@
       name="description"
       content="Amir Donyadide — geospatial data pipelines, machine learning, and WebGIS. Explore projects, research, and experience."
     />
-    <meta name="theme-color" content="#0b0d0f" />
     <meta property="og:title" content="Amir Donyadide | Geospatial Data & Software Engineer" />
     <meta
       property="og:description"
@@ -146,6 +161,7 @@
           <div class="hero-prepaint-links"><span data-prepaint-key="work">WORK</span><span data-prepaint-key="experience">EXPERIENCE</span><span data-prepaint-key="education">EDUCATION</span><span data-prepaint-key="skills">SKILLS</span><span data-prepaint-key="contact">CONTACT</span></div>
           <div class="hero-prepaint-tools">
             <span class="hero-prepaint-languages"><span class="hero-prepaint-active-language" data-prepaint-language="en">EN</span>&nbsp;&nbsp; <span data-prepaint-language="de">DE</span>&nbsp;&nbsp; <span data-prepaint-language="it">IT</span></span>
+            <span class="hero-prepaint-theme"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.75 1.75M16.95 16.95l1.75 1.75M5.3 18.7l1.75-1.75M16.95 7.05l1.75-1.75" /></svg><svg viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" /></svg></span>
             <span class="hero-prepaint-skip" data-prepaint-key="skip">Skip intro</span>
             <span class="hero-prepaint-quick" data-prepaint-key="quickCv">QUICK CV</span>
             <span class="hero-prepaint-menu"></span>

@@ -89,14 +89,8 @@ function beamPath(from: { x: number; y: number }, spot: { x: number; y: number; 
   return `M${print(from.x)} ${print(from.y)}L${touch(towards + open)}A${print(spot.rx)} ${print(spot.ry)} 0 1 1 ${touch(towards - open)}Z`;
 }
 
-const AMBER = [255, 194, 119] as const;
-const LIGHT = [240, 248, 248] as const;
-const CYAN = [92, 214, 247] as const;
-/** From amber to cyan by way of white: half-way between the two themselves lies a dull grey. */
-const blend = (share: number) => {
-  const [from, to, part] = share < 0.5 ? [AMBER, LIGHT, share * 2] : [LIGHT, CYAN, share * 2 - 1];
-  return `rgb(${from.map((value, index) => Math.round(mix(value, to[index], part))).join(" ")})`;
-};
+/** From amber to the colour of the route by way of a neutral one: half-way between the two themselves lies a dull grey. The stylesheet has the three colours. */
+const turning = (share: number) => ({ "--neutral": `${print(Math.min(1, share * 2) * 100)}%`, "--reached": `${print(Math.max(0, share * 2 - 1) * 100)}%` });
 
 export function heroModel(progress: number): SceneFrame {
   const camera = cameraAt(progress);
@@ -168,7 +162,7 @@ export function heroModel(progress: number): SceneFrame {
     "route-line": { "stroke-dashoffset": print(ROUTE_LENGTH * (1 - drawn)) },
     "route-head": { transform: place(headX, headY), ...shown(drawn > 0 && drawn < 1 ? 1 : 0) },
     start: { transform: `${place(startX, startY)} scale(${print(markerSize)})` },
-    destination: { transform: `${place(endX, endY)} scale(${print(markerSize)})`, color: blend(arrived) },
+    destination: { transform: `${place(endX, endY)} scale(${print(markerSize)})`, ...turning(arrived) },
     arrival: { r: print(15 + 8 * arrived), ...shown(0.6 * arrived) },
   };
 

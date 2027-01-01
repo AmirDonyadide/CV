@@ -50,7 +50,7 @@ export default function PolygonMaskScene(props: SceneProps) {
     >
       <svg viewBox="0 0 720 400" focusable="false">
         {rasterCells.map((cell) => (
-          <rect key={`${cell.column}-${cell.row}`} x={cell.x} y={cell.y} width={SIZE} height={SIZE} fill={valueColour(cell.value)} />
+          <rect key={`${cell.column}-${cell.row}`} className={styles.valueCell} x={cell.x} y={cell.y} width={SIZE} height={SIZE} fill={valueColour(cell.value)} />
         ))}
         <g {...bind("changed")}>
           {selected.map((cell) => (

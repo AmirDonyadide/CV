@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/icons/Icon";
 import { localizedHref } from "../../i18n/routing";
 import { HEADER_ROW_QUERY } from "../../motion/layoutMode";
+import { ThemeSwitch } from "../../theme/ThemeSwitch";
 import type { HeroCopy, HeroNavigationTarget, Locale } from "./hero.types";
 import { useSiteHeader } from "./useSiteHeader";
 import styles from "./Hero.module.css";
@@ -165,6 +166,9 @@ export function HeroNavigation({
               </button>
             ))}
           </div>
+
+          {/* In view in every window: it stays in the bar where the languages move into the menu. */}
+          <ThemeSwitch locale={locale} />
 
           {introAvailable ? (
             <button className={styles.skipIntro} type="button" data-nav="skip-intro" onClick={skipIntro}>

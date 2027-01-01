@@ -15,27 +15,100 @@
 }
 
 :root {
-  color-scheme: dark;
   font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --graphite: #0b0d0f;
-  --graphite-raised: #13171a;
-  --paper: #f2f4f3;
-  --muted: #8d969d;
-  /* The palest grey for text: at least 5:1 on every ground of the site. */
-  --faded: #7f898f;
-  --accent-faded: #4a9dba;
-  --hairline: #293137;
-  --accent: #45bfe6;
-  --focus: #8adfff;
 
   /* Roles shared by every section, so one change keeps the routes in step. */
   --page-gutter: clamp(2rem, 4.7vw, 4.75rem);
   --section-title-size: clamp(2.1rem, 10.8vw, max(3.6rem, min(4vw, 4.5rem)));
   --section-title-tracking: 0.06em;
   --label-size: 0.6875rem;
+}
+
+/*
+ * The two themes. Every colour of the site has a name for what it does, and a value in each theme: graphite
+ * with off-white and cyan, and map paper with deep ink and petrol. index.html sets `data-theme` before the
+ * first paint (see src/theme/theme.ts). A drawing with materials of its own (the hero, the illustrations,
+ * the map of "What I Build") keeps its palette beside itself, also in both themes.
+ * The contrasts named here are checked by src/i18n/accessibility.test.ts.
+ */
+:root {
+  color-scheme: dark;
+  --ground: #0b0d0f;
+  /* Text, from headings to what is said last. The palest still has 4.5:1 on every ground of the site. */
+  --ink: #f2f4f3;
+  --ink-2: #dde2e4;
+  --ink-3: #c2c9cc;
+  --ink-4: #aab1b5;
+  --muted: #8d969d;
+  --faded: #7f898f;
+  /* Rules that part things, and edges of what can be pressed: those have 3:1. */
+  --hairline: #293137;
+  --rule: #3a454b;
+  --control: #737d83;
+  --control-quiet: #5f6c73;
+  /* What leads. */
+  --accent: #45bfe6;
+  --accent-faded: #4a9dba;
+  --focus: #8adfff;
+  /* In a drawing: the object it acts on, and what comes of it. */
+  --target: #ffc277;
+  --result: #66dbc4;
+  /* The same colours for washes, as rgb(var(--accent-rgb) / 0.1). */
+  --ground-rgb: 11 13 15;
+  --ink-rgb: 223 230 232;
+  --accent-rgb: 69 191 230;
+  --target-rgb: 255 194 119;
+  --result-rgb: 102 219 196;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f4f2ec;
+  --ink: #14212b;
+  --ink-2: #263642;
+  --ink-3: #394a56;
+  --ink-4: #485864;
+  --muted: #54636e;
+  --faded: #5e6d77;
+  --hairline: #d3d1c7;
+  --rule: #b3b6b1;
+  --control: #697781;
+  --control-quiet: #7b8890;
+  --accent: #0b6582;
+  --accent-faded: #3a6e82;
+  --focus: #064f69;
+  --target: #985000;
+  --result: #0d6f61;
+  --ground-rgb: 244 242 236;
+  --ink-rgb: 38 54 66;
+  --accent-rgb: 11 101 130;
+  --target-rgb: 190 104 10;
+  --result-rgb: 13 111 97;
+}
+
+/* Without scripts nothing has set a theme: the plain page then follows the system by itself. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --ground: #f4f2ec;
+    --ink: #14212b;
+    --ink-4: #485864;
+    --muted: #54636e;
+    --control: #697781;
+    --hairline: #d3d1c7;
+    --accent: #0b6582;
+    --focus: #064f69;
+  }
+}
+
+/* A change of theme is one change: nothing fades after it (theme.ts). */
+[data-theme-changes] *,
+[data-theme-changes] *::before,
+[data-theme-changes] *::after {
+  transition: none !important;
 }
 
 @media (max-width: 43.74875em) {
@@ -50,7 +123,7 @@
 }
 
 html {
-  background: var(--graphite);
+  background: var(--ground);
   scroll-behavior: auto;
 }
 
@@ -59,8 +132,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
-  background: var(--graphite);
-  color: var(--paper);
+  background: var(--ground);
+  color: var(--ink);
 }
 
 button,
@@ -91,7 +164,7 @@ picture {
 /*
  * Items of which one leads while the others step back (the jobs, the stations
  * of the route, the project index) and items that come to light as the page
- * reaches them. They step back in colour and not in opacity: over the dark
+ * reaches them. They step back in colour and not in opacity: on the
  * ground, half-transparent text fell to 2:1 and stayed there wherever the page
  * came to rest. `--lit` runs from 0, stepped back, to 1. At 0 every text still
  * has a contrast of at least 4.5:1.
@@ -99,9 +172,9 @@ picture {
 @supports (color: color-mix(in srgb, red, blue)) {
   [data-lit] {
     --lit-share: calc(var(--lit, 1) * 100%);
-    --lit-lead: color-mix(in srgb, var(--paper) var(--lit-share), var(--muted));
-    --lit-text: color-mix(in srgb, var(--lit-text-full, #aeb5b9) var(--lit-share), var(--lit-text-rest, var(--muted)));
-    --lit-strong: color-mix(in srgb, #d0d6d8 var(--lit-share), var(--muted));
+    --lit-lead: color-mix(in srgb, var(--ink) var(--lit-share), var(--muted));
+    --lit-text: color-mix(in srgb, var(--lit-text-full, var(--ink-4)) var(--lit-share), var(--lit-text-rest, var(--muted)));
+    --lit-strong: color-mix(in srgb, var(--ink-2) var(--lit-share), var(--muted));
     --lit-label: color-mix(in srgb, var(--muted) var(--lit-share), var(--faded));
     --lit-accent: color-mix(in srgb, var(--accent) var(--lit-share), var(--accent-faded));
   }
@@ -114,12 +187,12 @@ picture {
 
 ::selection {
   background: var(--accent);
-  color: var(--graphite);
+  color: var(--ground);
 }
 
 .route-loading {
   min-height: 100svh;
-  background: var(--graphite);
+  background: var(--ground);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -133,19 +206,33 @@ picture {
   }
 }
 
-/* On paper the ground is white and the ink dark. Browsers leave backgrounds out by themselves, and then
-   made the off-white headings a pale grey. */
+/* On paper the ground is white and the ink dark, whichever theme is on the screen. Browsers leave
+   backgrounds out by themselves, and then made the off-white headings a pale grey. */
 @media print {
-  :root {
+  :root,
+  :root[data-theme] {
     color-scheme: light;
-    --graphite: #fff;
-    --graphite-raised: #fff;
-    --paper: #14181b;
+    --ground: #fff;
+    --ink: #14181b;
+    --ink-2: #23292d;
+    --ink-3: #2f373c;
+    --ink-4: #3d464c;
     --muted: #3d464c;
     --faded: #525c62;
     --hairline: #b4bcc1;
+    --rule: #b4bcc1;
+    --control: #525c62;
+    --control-quiet: #6f7a80;
     --accent: #0b5a76;
     --accent-faded: #0b5a76;
+    --focus: #0b5a76;
+    --target: #8a4700;
+    --result: #0b6357;
+    --ground-rgb: 255 255 255;
+    --ink-rgb: 38 54 66;
+    --accent-rgb: 11 90 118;
+    --target-rgb: 190 104 10;
+    --result-rgb: 11 99 87;
   }
 
   html,

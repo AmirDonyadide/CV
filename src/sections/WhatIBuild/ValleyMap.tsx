@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { fillCellText, type ValleyCopy } from "./whatIBuild.copy";
-import { SPREAD, groundAt, isMap, viewAt } from "./valley.camera";
+import { useTheme } from "../../theme/useTheme";
+import { SPREAD, groundAt, isMap, middleOf, scaleBar, viewAt, type View } from "./valley.camera";
 import { COLUMNS, FOLLOWED_CELL, ROWS, cellAt, cellBeside, classAt, slopeOf, type Cell } from "./valley.geometry";
-import { BLEED, CLASS_COLOURS, cssColour, paintValley } from "./valley.paint";
+import { markBox, placeLabel, placeScale } from "./valley.labels";
+import { BLEED, PALETTES, cssColour, paintValley, type ValleyPicture } from "./valley.paint";
 import styles from "./WhatIBuild.module.css";
 
 export interface ValleyMapHandle {
@@ -24,16 +26,16 @@ const STRIDE = { one: 1, many: 5 } as const;
 const ARROWS: Readonly<Record<string, readonly [columns: number, rows: number]>> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };
-/** Pixels between the ring round the marked cell and its label, at best and at least, and between the label and the edge of the picture. */
-const LABEL = { away: 26, least: 5, edge: 4 } as const;
+/** The box of the scale bar in pixels: its height, the room its longest words need, and what it has on both sides together. */
+const SCALE_BOX = { height: 34, words: 62, around: 14 } as const;
 /** Pixels a finger may move between touching and letting go and still have tapped. */
 const TAP = 8;
 
 const classValues = (cell: Cell) => ({ class: classAt(cell), slope: slopeOf(cell), column: cell.column + 1, row: cell.row + 1 });
 
 /**
- * The valley and the cell that is followed through it. The picture is painted outside React, for every place
- * in the story; React knows only the chosen cell, and whether the picture is a map. On the map a cell is
+ * The map and the cell that is followed on it. The picture is painted outside React, for every place in the
+ * story; React knows only the chosen cell, and whether the whole map is shown. On the whole map a cell is
  * chosen by pointer, or with two native sliders that lie unseen over the picture: they work with a keyboard,
  * and with the gestures of a screen reader on a phone.
  */
@@ -41,6 +43,8 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
+  const scaleRef = useRef<HTMLDivElement>(null);
+  const theme = useTheme();
   const [cell, setCell] = useState<Cell>(FOLLOWED_CELL);
   const [open, setOpen] = useState(false);
   const [classed, setClassed] = useState(false);
@@ -50,28 +54,34 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
   const [announced, setAnnounced] = useState<{ text: string; copy: ValleyCopy } | null>(null);
   const firstSliderRef = useRef<HTMLInputElement>(null);
   const lending = useRef(false);
-  const picture = useRef({ width: 0, height: 0, progress: 0, cell: FOLLOWED_CELL as Cell });
+  const picture = useRef<ValleyPicture>({ width: 0, height: 0, progress: 0, cell: FOLLOWED_CELL, theme });
+  // The view of the last picture: a press is read with the very same one.
+  const seen = useRef<View | null>(null);
   const pressed = useRef<{ x: number; y: number } | null>(null);
   const [descriptionId, hintId] = [useId(), useId()];
 
   const paint = useCallback(() => {
     const context = canvasRef.current?.getContext("2d");
     const label = labelRef.current;
-    const { width } = picture.current;
-    if (!context || !label || width === 0) return;
-    const at = paintValley(context, picture.current);
-    // The label stands over the cell and keeps inside the picture. Near the upper edge its stem gets shorter,
-    // and only where it would lie on the ring it changes to the other side.
-    const [half, tall] = [label.offsetWidth / 2, label.offsetHeight];
-    const top = at.y - at.radius;
-    const over = Math.max(LABEL.edge, top - LABEL.away - tall);
-    const below = over + tall > top - LABEL.least;
-    const x = Math.min(width - half - LABEL.edge, Math.max(half + LABEL.edge, at.x));
-    const y = below ? at.y + at.radius + LABEL.away : over;
-    label.style.transform = `translate(${Math.round(x - half)}px, ${Math.round(y)}px)`;
-    label.style.setProperty("--stem", `${Math.round(at.x - x + half)}px`);
-    label.style.setProperty("--stem-length", `${Math.round(below ? LABEL.away : top - over - tall)}px`);
+    if (!context || !label || picture.current.width === 0) return;
+    const { width, height, cell: marked } = picture.current;
+    const { view, mark } = paintValley(context, picture.current);
+    seen.current = view;
+
+    const whole = viewAt(1, width, height, marked);
+    const { box, below, stem } = placeLabel(view, mark, whole, middleOf(whole, marked), { width: label.offsetWidth, height: label.offsetHeight });
+    label.style.transform = `translate(${Math.round(box.left)}px, ${Math.round(box.top)}px)`;
+    label.style.setProperty("--stem", `${Math.round(mark.x - box.left)}px`);
+    label.style.setProperty("--stem-length", `${Math.round(stem)}px`);
     label.toggleAttribute("data-below", below);
+
+    const [bar, { cells, width: length }] = [scaleRef.current, scaleBar(view)];
+    if (!bar) return;
+    const place = placeScale(view, { width: Math.max(length, SCALE_BOX.words) + SCALE_BOX.around, height: SCALE_BOX.height }, [markBox(view, mark), box]);
+    bar.toggleAttribute("data-shown", place !== null);
+    if (place) bar.style.transform = `translate(${Math.round(place.left)}px, ${Math.round(place.top)}px)`;
+    bar.style.setProperty("--length", `${Math.round(length)}px`);
+    bar.dataset.cells = String(cells);
   }, []);
 
   const show = useCallback((progress: number) => {
@@ -80,7 +90,7 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
     // The first cell to take its class is the marked one.
     setClassed(progress > SPREAD.from + 0.03);
     if (progress === state.progress) return;
-    state.progress = progress;
+    picture.current = { ...state, progress };
     paint();
   }, [paint]);
   useImperativeHandle(ref, () => ({ show }), [show]);
@@ -96,7 +106,7 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
       canvas.width = Math.round((width + 2 * BLEED) * density);
       canvas.height = Math.round((height + 2 * BLEED) * density);
       canvas.getContext("2d")?.setTransform(density, 0, 0, density, BLEED * density, BLEED * density);
-      Object.assign(picture.current, { width, height });
+      picture.current = { ...picture.current, width, height };
       paint();
     };
     fit();
@@ -107,10 +117,11 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
 
   // The class stands first and the input it depends on most below it: both belong to the one marked cell.
   const labelText = fillCellText(`${classed ? copy.className : copy.cell}\n${copy.input}`, classValues(cell));
+  // Another cell, other words or another theme: the picture of this very moment is painted again.
   useLayoutEffect(() => {
-    picture.current.cell = cell;
+    picture.current = { ...picture.current, cell, theme };
     paint();
-  }, [cell, labelText, paint]);
+  }, [cell, theme, labelText, paint]);
 
   const choose = (next: Cell) => {
     if (!open) onOpenMap();
@@ -124,10 +135,9 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
     const start = pressed.current;
     pressed.current = null;
     // A finger that moved was scrolling the page.
-    if (!open || !start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP) return;
-    const { width, height, progress } = picture.current;
+    if (!open || !start || !seen.current || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP) return;
     const box = event.currentTarget.getBoundingClientRect();
-    const place = groundAt(viewAt(progress, width, height), width, event.clientX - box.left, event.clientY - box.top);
+    const place = groundAt(seen.current, event.clientX - box.left, event.clientY - box.top);
     const next = cellAt(place.x, place.y);
     if (!next) return;
     setCell(next);
@@ -195,7 +205,7 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
             <span>{copy.susceptibility}</span>
             <span className={styles.classes}>
               {copy.lower}
-              {CLASS_COLOURS.map((colour) => <i key={cssColour(colour)} style={{ background: cssColour(colour) }} />)}
+              {PALETTES[theme].classes.map((colour) => <i key={cssColour(colour)} style={{ background: cssColour(colour) }} />)}
               {copy.higher}
             </span>
           </span>
@@ -208,6 +218,9 @@ export function ValleyMap({ ref, copy, onOpenMap, onLeaveMap }: ValleyMapProps) 
         {slider(copy.westToEast, cell.column + 1, COLUMNS, (value) => choose({ ...cell, column: value - 1 }), firstSliderRef)}
         {slider(copy.northToSouth, cell.row + 1, ROWS, (value) => choose({ ...cell, row: value - 1 }))}
         <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+        <div ref={scaleRef} className={styles.scale} aria-hidden="true">
+          {[1, 2, 5, 10].map((count) => <span key={count} data-count={count}>{count === 1 ? copy.scaleOne : copy.scaleMany.replace("{n}", String(count))}</span>)}
+        </div>
         <div ref={labelRef} className={styles.cellLabel} aria-hidden="true">{labelText}</div>
       </div>
 

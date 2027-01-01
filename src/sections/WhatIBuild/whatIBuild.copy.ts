@@ -24,7 +24,11 @@ export interface ValleyCopy {
   illustrative: string;
   /** What is invented. */
   note: string;
+  /** Names the layers of the first step. */
   relief: string;
+  /** What the scale bar measures: one cell, or `{n}` of them. */
+  scaleOne: string;
+  scaleMany: string;
   susceptibility: string;
   lower: string;
   higher: string;
@@ -52,10 +56,12 @@ export const whatIBuildCopy: Record<Locale, WhatIBuildCopy> = {
       { name: "WebGIS", detail: "I published the team’s result as an OpenLayers WebGIS.", invitation: "On this map you can select any cell and read its class." },
     ],
     map: {
-      description: "Drawing of an invented valley with a river, a road, a bridge and a few houses. First its relief with contour lines and one marked cell on a steep slope. Then four susceptibility classes spread over the same relief from that cell, the higher ones on the steep slopes. Last the same ground from straight above, as a map.",
+      description: "Map of an invented hillside, seen from straight above. First a close view of a few cells: contour lines and the sample grid come to lie on each other around one marked cell on a steep slope. Then four susceptibility classes spread from that cell, the higher ones on the steep slopes. Last the view draws back to the whole map, with a river and a road, and the marked cell stays in view.",
       illustrative: "Illustrative example",
-      note: "Valley and classes are invented. They show neither the study area nor the project’s result.",
-      relief: "Contour lines, river, road",
+      note: "Hillside and classes are invented. They show neither the study area nor the project’s result.",
+      relief: "Contour lines, sample grid",
+      scaleOne: "1 cell",
+      scaleMany: "{n} cells",
       susceptibility: "Susceptibility",
       lower: "lower",
       higher: "higher",
@@ -79,10 +85,12 @@ export const whatIBuildCopy: Record<Locale, WhatIBuildCopy> = {
       { name: "WebGIS", detail: "Das Ergebnis des Teams habe ich als OpenLayers-WebGIS veröffentlicht.", invitation: "Auf dieser Karte können Sie jede Zelle auswählen und ihre Klasse ablesen." },
     ],
     map: {
-      description: "Zeichnung eines erfundenen Tals mit Fluss, Straße, Brücke und einigen Häusern. Zuerst sein Relief mit Höhenlinien und einer markierten Zelle an einem steilen Hang. Dann breiten sich von dieser Zelle aus vier Suszeptibilitätsklassen über dasselbe Relief aus, die höheren an den steilen Hängen. Zuletzt dasselbe Gelände senkrecht von oben, als Karte.",
+      description: "Karte eines erfundenen Hangs, senkrecht von oben gesehen. Zuerst eine Nahansicht weniger Zellen: Höhenlinien und Zellraster legen sich um eine markierte Zelle an einem steilen Hang passgenau übereinander. Dann breiten sich von dieser Zelle aus vier Suszeptibilitätsklassen aus, die höheren an den steilen Hängen. Zuletzt weitet sich der Ausschnitt zur ganzen Karte mit Fluss und Straße, und die markierte Zelle bleibt im Bild.",
       illustrative: "Illustratives Beispiel",
-      note: "Tal und Klassen sind erfunden. Sie zeigen weder das Untersuchungsgebiet noch das Ergebnis des Projekts.",
-      relief: "Höhenlinien, Fluss, Straße",
+      note: "Hang und Klassen sind erfunden. Sie zeigen weder das Untersuchungsgebiet noch das Ergebnis des Projekts.",
+      relief: "Höhenlinien, Zellraster",
+      scaleOne: "1 Zelle",
+      scaleMany: "{n} Zellen",
       susceptibility: "Suszeptibilität",
       lower: "niedriger",
       higher: "höher",
@@ -106,10 +114,12 @@ export const whatIBuildCopy: Record<Locale, WhatIBuildCopy> = {
       { name: "WebGIS", detail: "Ho pubblicato il risultato del team come WebGIS OpenLayers.", invitation: "Su questa mappa puoi selezionare qualsiasi cella e leggerne la classe." },
     ],
     map: {
-      description: "Disegno di una valle inventata con un fiume, una strada, un ponte e alcune case. Prima il rilievo con le curve di livello e una cella evidenziata su un pendio ripido. Poi, a partire da quella cella, quattro classi di suscettibilità si estendono sullo stesso rilievo, le più alte sui pendii ripidi. Infine lo stesso terreno visto dall’alto, come mappa.",
+      description: "Mappa di un versante inventato, visto dall’alto in verticale. Prima una vista ravvicinata di poche celle: le curve di livello e la griglia delle celle si allineano intorno a una cella evidenziata su un pendio ripido. Poi, a partire da quella cella, si estendono quattro classi di suscettibilità, le più alte sui pendii ripidi. Infine la vista si allarga all’intera mappa, con un fiume e una strada, e la cella evidenziata resta visibile.",
       illustrative: "Esempio illustrativo",
-      note: "Valle e classi sono inventate. Non mostrano né l’area di studio né il risultato del progetto.",
-      relief: "Curve di livello, fiume, strada",
+      note: "Versante e classi sono inventati. Non mostrano né l’area di studio né il risultato del progetto.",
+      relief: "Curve di livello, griglia delle celle",
+      scaleOne: "1 cella",
+      scaleMany: "{n} celle",
       susceptibility: "Suscettibilità",
       lower: "minore",
       higher: "maggiore",

@@ -8,8 +8,8 @@
   max-width: calc(100vw - 1.5rem);
   padding: 0.7rem 1rem;
   border: 1px solid var(--accent);
-  background: var(--graphite);
-  color: var(--paper);
+  background: var(--ground);
+  color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
   font-size: 0.78rem;
   letter-spacing: 0.035em;
@@ -19,7 +19,7 @@
 
 .skipLink:focus,
 .skipLink:focus-visible {
-  outline: 2px solid var(--paper);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
   transform: translate(-50%, 0);
 }

@@ -78,7 +78,7 @@ export default function NdviScene(props: SceneProps) {
           const { x, y } = cellOrigin(grid, cell.column, cell.row);
           return value === null
             ? <rect key={`${grid}-${cell.column}-${cell.row}`} className={styles.cellEmpty} x={x} y={y} width={SIZE} height={SIZE} fill={`url(#${hatch})`} />
-            : <rect key={`${grid}-${cell.column}-${cell.row}`} x={x} y={y} width={SIZE} height={SIZE} fill={bandColour(value)} />;
+            : <rect key={`${grid}-${cell.column}-${cell.row}`} className={styles.valueCell} x={x} y={y} width={SIZE} height={SIZE} fill={bandColour(value)} />;
         }))}
 
         {/* The index grid: empty cells first, the computed ones revealed over them. */}
@@ -90,7 +90,7 @@ export default function NdviScene(props: SceneProps) {
           {indexCells.map((cell) => {
             const { x, y } = cellOrigin(2, cell.column, cell.row);
             const key = `index-${cell.column}-${cell.row}`;
-            if (cell.index.kind === "value") return <rect key={key} x={x} y={y} width={SIZE} height={SIZE} fill={indexColour(cell.index.value)} />;
+            if (cell.index.kind === "value") return <rect key={key} className={styles.valueCell} x={x} y={y} width={SIZE} height={SIZE} fill={indexColour(cell.index.value)} />;
             return (
               <g key={key}>
                 <rect className={styles.cellBlank} x={x} y={y} width={SIZE} height={SIZE} />

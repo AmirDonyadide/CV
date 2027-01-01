@@ -8,7 +8,7 @@ const line = (tools: string[], ...usedIn: string[]): SkillLine => ({ tools, used
 // Which project uses which tool, under the names the projects carry on the page. Each entry was checked
 // against the project's public code or its case study. A tool that no project here shows stands without one.
 const programming = [
-  line(["Python"], "SAFE Geocoding Pipeline", "NL2MAP", "SE4G", "LandsatToolkit", "LayerAlterator", CLASSIFIER),
+  line(["Python"], "Geocoding Pipeline", "NL2MAP", "SE4G", "LandsatToolkit", "LayerAlterator", CLASSIFIER),
   line(["SQL"], "SE4G"),
   line(["JavaScript"], "NL2MAP", "Landslide"),
   line(["TypeScript"], "PoliYoga"),

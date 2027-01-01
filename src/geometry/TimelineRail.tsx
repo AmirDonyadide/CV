@@ -1,16 +1,17 @@
-import { useId, useLayoutEffect, useState, useRef } from "react";
+import { useLayoutEffect, useState, useRef } from "react";
 
 interface TimelineRailProps {
   selector: string;
   accentSelector: string;
   className: string;
   terminalSelector?: string;
+  /** What the length of the travelled line counts as, for the timeline that draws it. */
+  lineLength: number;
 }
 
 // HTML rows have intrinsic heights (translations, wrapping, fonts). Measure those
 // anchors once per layout change; keep the entire structural rail in one SVG.
-export function TimelineRail({ selector, accentSelector, className, terminalSelector }: TimelineRailProps) {
-  const id = useId();
+export function TimelineRail({ selector, accentSelector, className, terminalSelector, lineLength }: TimelineRailProps) {
   const railRef = useRef<SVGSVGElement>(null);
   const [layout, setLayout] = useState({
     height: 0,
@@ -42,6 +43,7 @@ export function TimelineRail({ selector, accentSelector, className, terminalSele
   const x = 0.32 * layout.unit;
   const strokeWidth = 1;
   const radius = (0.7 * layout.unit - strokeWidth) / 2;
+  const way = layout.nodes.length > 0 ? `M${x} ${layout.nodes[0].y}V${layout.nodes.at(-1)!.y}` : null;
   return (
     <svg
       ref={railRef}
@@ -51,29 +53,16 @@ export function TimelineRail({ selector, accentSelector, className, terminalSele
       focusable="false"
       data-timeline-rail
     >
-      <defs>
-        <linearGradient
-          id={id}
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          y1={layout.nodes[0]?.y ?? 0}
-          x2="0"
-          y2={layout.nodes.at(-1)?.y ?? 1}
-        >
-          <stop stopColor="var(--accent)" />
-          <stop offset="1" stopColor="#48545a" />
-        </linearGradient>
-      </defs>
-      {layout.nodes.length > 0 && (
-        <path d={`M${x} ${layout.nodes[0].y}V${layout.nodes.at(-1)!.y}`} fill="none" stroke={`url(#${id})`} />
-      )}
+      {/* The whole way, and over it the part that is travelled: one line of a set length, of which a timeline draws a share. */}
+      {way ? <path data-rail-base d={way} fill="none" strokeWidth="1.5" /> : null}
+      {way ? <path data-journey-travelled d={way} pathLength={lineLength} fill="none" stroke="var(--accent)" strokeWidth="2.25" /> : null}
       {layout.nodes.map((node) => (
         <g key={node.id} transform={`translate(${x} ${node.y})`} data-rail-node>
           {(node.accent || node.terminal) && <circle r={0.35 * layout.unit + (node.terminal ? 0.3 : 0.35) * layout.unit} fill="var(--accent)" opacity="0.08" />}
           <circle
             r={radius}
-            fill={node.accent ? "var(--accent)" : "var(--graphite)"}
-            stroke={node.accent || node.terminal ? "var(--accent)" : "#6a767c"}
+            fill={node.accent ? "var(--accent)" : "var(--ground)"}
+            stroke={node.accent || node.terminal ? "var(--accent)" : "var(--station)"}
           />
         </g>
       ))}
